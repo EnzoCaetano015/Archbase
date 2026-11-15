@@ -15,6 +15,10 @@
   <a href="https://hub.xerj.org/contributors/EnzoCaetano015"><img src="https://hub.xerj.org/contributors/EnzoCaetano015/badge.svg" alt="XERJ Corpus Hub contributor"></a>
 </p>
 
+<p align="center">
+  <a href="https://ai.lounge.ai/@enzocaetano015/archbase"><img src="https://lounge.ai/api/badge/enzocaetano015" alt=ArchBase on AI Lounge" height="28"></a>
+</p>
+
 Archbase is an open-source Go CLI (`arc`) for sharing code patterns and architecture rules with developers and AI coding agents.
 
 - **Patterns** define how a type of code is structured.
