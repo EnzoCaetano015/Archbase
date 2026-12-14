@@ -2,8 +2,34 @@ name: Skills
 
 on:
   pull_request:
+    paths:
+      - 'skills/**'
+      - 'internal/skillbundle/**'
+      - 'internal/patterns/**'
+      - 'internal/contracts/**'
+      - 'schemas/**'
+      - 'registry/**'
+      - 'scripts/verify-skills.ps1'
+      - 'go.mod'
+      - 'go.sum'
+      - '.gitattributes'
+      - 'LICENSE'
+      - '.github/workflows/skills.yml'
   push:
     branches: [main]
+    paths:
+      - 'skills/**'
+      - 'internal/skillbundle/**'
+      - 'internal/patterns/**'
+      - 'internal/contracts/**'
+      - 'schemas/**'
+      - 'registry/**'
+      - 'scripts/verify-skills.ps1'
+      - 'go.mod'
+      - 'go.sum'
+      - '.gitattributes'
+      - 'LICENSE'
+      - '.github/workflows/skills.yml'
   workflow_dispatch:
 
 permissions:

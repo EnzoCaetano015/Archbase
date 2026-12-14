@@ -9,7 +9,26 @@ permissions:
   contents: read
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      cli: ${{ steps.paths.outputs.cli }}
+      installer: ${{ steps.paths.outputs.installer }}
+      policies: ${{ steps.paths.outputs.policies }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test workflow routing
+        run: python3 -m unittest discover -s .github/scripts -p 'test_workflow_scope.py'
+      - name: Detect affected checks
+        id: paths
+        run: python3 .github/scripts/workflow_scope.py
+
   verify:
+    needs: scope
+    if: needs.scope.outputs.cli == 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -88,12 +107,21 @@ jobs:
           }
 
   installer-syntax:
+    needs: scope
+    if: needs.scope.outputs.installer == 'true' || needs.scope.outputs.policies == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - name: Check published installer copies
+        if: needs.scope.outputs.installer == 'true'
+        run: |
+          cmp site/install.sh site/public/install.sh
+          cmp site/install.ps1 site/public/install.ps1
       - name: Validate POSIX installer syntax
+        if: needs.scope.outputs.installer == 'true'
         run: sh -n site/install.sh
       - name: Validate PowerShell installer syntax
+        if: needs.scope.outputs.installer == 'true'
         shell: pwsh
         run: |
           $tokens = $null
@@ -108,6 +136,7 @@ jobs:
             exit 1
           }
       - name: Validate public release policies
+        if: needs.scope.outputs.policies == 'true'
         shell: bash
         run: |
           require_text() {
@@ -133,3 +162,39 @@ jobs:
           require_text docs/privacy.md 'does not collect, transmit, or store personal data, telemetry, analytics'
           require_text docs/installation.md '## Uninstall'
           test -f LICENSE
+
+  merge-gate:
+    name: CI result
+    if: always()
+    needs: [scope, verify, installer-syntax]
+    runs-on: ubuntu-latest
+    env:
+      SCOPE_RESULT: ${{ needs.scope.result }}
+      EXPECT_CLI: ${{ needs.scope.outputs.cli }}
+      EXPECT_INSTALLER: ${{ needs.scope.outputs.installer }}
+      EXPECT_POLICIES: ${{ needs.scope.outputs.policies }}
+      CLI_RESULT: ${{ needs.verify.result }}
+      INSTALLER_RESULT: ${{ needs.installer-syntax.result }}
+    steps:
+      - name: Require all selected checks to have passed
+        shell: bash
+        run: |
+          set -euo pipefail
+          require_result() {
+            if [[ "$2" != "$3" ]]; then
+              echo "::error::$1 returned '$2'; expected '$3'."
+              exit 1
+            fi
+          }
+          require_result "Change detection" "$SCOPE_RESULT" success
+          for value in "$EXPECT_CLI" "$EXPECT_INSTALLER" "$EXPECT_POLICIES"; do
+            [[ "$value" == true || "$value" == false ]] || exit 1
+          done
+          if [[ "$EXPECT_CLI" == true ]]; then cli=success; else cli=skipped; fi
+          if [[ "$EXPECT_INSTALLER" == true || "$EXPECT_POLICIES" == true ]]; then
+            installer=success
+          else
+            installer=skipped
+          fi
+          require_result "CLI matrix" "$CLI_RESULT" "$cli"
+          require_result "Installer and policy checks" "$INSTALLER_RESULT" "$installer"
