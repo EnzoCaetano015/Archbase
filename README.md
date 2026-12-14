@@ -13,6 +13,7 @@
   <a href="./LICENSE"><img src="https://img.shields.io/github/license/EnzoCaetano015/Archbase" alt="MIT license"></a>
   <a href="https://www.agensi.io/creators/enzo-rodrigues"><img src="https://img.shields.io/badge/Agensi-11%20published%20skills-147d5a" alt="Archbase skills on Agensi"></a>
   <a href="https://hub.xerj.org/contributors/EnzoCaetano015"><img src="https://hub.xerj.org/contributors/EnzoCaetano015/badge.svg" alt="XERJ Corpus Hub contributor"></a>
+  <a href="https://toolindex.net/tools/archbase"><img src="https://img.shields.io/badge/Tool%20Index-Archbase-555" alt="Archbase on Tool Index"></a>
 </p>
 
 <p align="center">
