@@ -29,9 +29,11 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v6
+        id: checkout
         with:
           fetch-depth: 0
       - uses: actions/setup-go@v6
+        id: setup_go
         with:
           go-version: ${{ matrix.go-version }}
           cache: true
@@ -39,7 +41,10 @@ jobs:
       - run: go vet ./...
       - run: go build -trimpath ./cmd/arc
       - name: Validate Windows VERSIONINFO
-        if: runner.os == 'Windows' && matrix.go-version == '1.26.x'
+        # Report packaging failures independently of the installer and other Go tests.
+        if: >-
+          ${{ !cancelled() && runner.os == 'Windows' && matrix.go-version == '1.26.x'
+          && steps.checkout.outcome == 'success' && steps.setup_go.outcome == 'success' }}
         shell: pwsh
         run: |
           $sourceEpoch = git show -s --format=%ct HEAD
@@ -47,8 +52,8 @@ jobs:
 
           $amd64Dir = Join-Path $env:RUNNER_TEMP 'archbase-versioninfo-amd64'
           $arm64Dir = Join-Path $env:RUNNER_TEMP 'archbase-versioninfo-arm64'
-          Expand-Archive dist-versioninfo/arc_v9.8.7_windows_amd64.zip $amd64Dir
-          Expand-Archive dist-versioninfo/arc_v9.8.7_windows_arm64.zip $arm64Dir
+          [System.IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $PWD 'dist-versioninfo/arc_v9.8.7_windows_amd64.zip'), $amd64Dir)
+          [System.IO.Compression.ZipFile]::ExtractToDirectory((Join-Path $PWD 'dist-versioninfo/arc_v9.8.7_windows_arm64.zip'), $arm64Dir)
 
           function Assert-VersionInfo([string] $Path) {
             $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($Path)

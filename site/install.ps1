@@ -158,7 +158,11 @@ try {
         Fail "SHA-256 checksum mismatch for $asset"
     }
 
-    Expand-Archive -LiteralPath $archivePath -DestinationPath $extractDir
+    # Windows PowerShell 5.1 may load an Expand-Archive module that expects newer .NET overloads.
+    if ($PSVersionTable.PSEdition -eq 'Desktop') {
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+    }
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($archivePath, $extractDir)
     $downloadedBinary = Join-Path $extractDir 'arc.exe'
     if (-not (Test-Path -LiteralPath $downloadedBinary -PathType Leaf)) {
         Fail 'release archive does not contain arc.exe'
