@@ -5,6 +5,9 @@ on:
     paths:
       - 'site/**'
       - 'registry/**'
+      - 'docs/**'
+      - '!docs/proposals/**'
+      - '.gitattributes'
       - '.github/workflows/portal.yml'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
