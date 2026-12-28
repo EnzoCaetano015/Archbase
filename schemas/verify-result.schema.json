@@ -1,0 +1,574 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archbase.dev/schemas/v1/verify-result.schema.json",
+  "title": "Archbase verification, history and migration plan",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "state",
+        "baseline",
+        "unassessed",
+        "errors",
+        "command",
+        "toolVersion",
+        "projectRoot",
+        "scopes",
+        "files",
+        "findings",
+        "metrics"
+      ],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "state": {
+          "enum": [
+            "complete",
+            "partial",
+            "not-applicable",
+            "error"
+          ]
+        },
+        "baseline": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/baseline" }
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "unassessed": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/unassessed" }
+        },
+        "errors": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/error" }
+        },
+        "command": { "const": "verify" },
+        "toolVersion": { "type": "string", "minLength": 1 },
+        "projectRoot": { "const": "." },
+        "scopes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/file" }
+        },
+        "findings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/finding" }
+        },
+        "metrics": { "$ref": "#/$defs/metrics" },
+        "evolution": { "$ref": "#/$defs/evolution" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": { "const": "complete" }
+            }
+          },
+          "then": {
+            "properties": {
+              "errors": {
+                "maxItems": 0
+              },
+              "unassessed": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": { "const": "not-applicable" }
+            }
+          },
+          "then": {
+            "properties": {
+              "errors": {
+                "maxItems": 0
+              },
+              "unassessed": {
+                "maxItems": 0
+              },
+              "findings": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": { "const": "partial" }
+            }
+          },
+          "then": {
+            "properties": {
+              "errors": {
+                "maxItems": 0
+              },
+              "unassessed": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": { "const": "error" }
+            }
+          },
+          "then": {
+            "properties": {
+              "errors": {
+                "minItems": 1
+              },
+              "unassessed": {
+                "maxItems": 0
+              },
+              "findings": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "state",
+        "baseline",
+        "unassessed",
+        "errors",
+        "command",
+        "target",
+        "steps"
+      ],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "state": {
+          "enum": [
+            "complete",
+            "partial",
+            "not-applicable",
+            "error"
+          ]
+        },
+        "baseline": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/baseline" }
+        },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "unassessed": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/unassessed" }
+        },
+        "errors": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/error" }
+        },
+        "command": { "const": "migrate plan" },
+        "target": { "enum": [ "current", "local" ] },
+        "steps": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/step" }
+        },
+        "guidance": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": { "const": "complete" }
+            }
+          },
+          "then": {
+            "properties": {
+              "errors": {
+                "maxItems": 0
+              },
+              "unassessed": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": { "const": "not-applicable" }
+            }
+          },
+          "then": {
+            "properties": {
+              "errors": {
+                "maxItems": 0
+              },
+              "unassessed": {
+                "maxItems": 0
+              },
+              "steps": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": { "const": "partial" }
+            }
+          },
+          "then": {
+            "properties": {
+              "errors": {
+                "maxItems": 0
+              },
+              "unassessed": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": { "const": "error" }
+            }
+          },
+          "then": {
+            "properties": {
+              "errors": {
+                "minItems": 1
+              },
+              "unassessed": {
+                "maxItems": 0
+              },
+              "steps": {
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "array",
+      "items": { "$ref": "#/$defs/snapshot" }
+    }
+  ],
+  "$defs": {
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruleId",
+        "version",
+        "source",
+        "sha256",
+        "adoption"
+      ],
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9._-]*$"
+        },
+        "version": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "adoption": { "enum": [ "managed-document", "verified-scope-origin" ] }
+      }
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "state"
+      ],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "state": {
+          "enum": [
+            "conforming",
+            "nonconforming",
+            "unevaluated",
+            "ignored",
+            "no-checks"
+          ]
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ruleId",
+        "checkId",
+        "kind",
+        "severity",
+        "message",
+        "evidence"
+      ],
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9._-]*$"
+        },
+        "checkId": { "type": "string", "minLength": 1 },
+        "kind": {
+          "enum": [
+            "name",
+            "path",
+            "required-file",
+            "go-import"
+          ]
+        },
+        "severity": { "enum": [ "low", "medium", "high" ] },
+        "message": { "type": "string", "minLength": 1 },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "actual",
+            "expected"
+          ],
+          "properties": {
+            "path": { "$ref": "#/$defs/path" },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "line": { "type": "integer", "minimum": 1 },
+            "actual": { "type": "string", "minLength": 1 },
+            "expected": { "type": "string", "minLength": 1 }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": { "const": "go-import" }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "required": [
+                  "line"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "unassessed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checkId",
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9._-]*$"
+        },
+        "checkId": { "type": "string", "minLength": 1 },
+        "path": { "$ref": "#/$defs/path" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path",
+        "message"
+      ],
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "path": { "$ref": "#/$defs/path" },
+        "message": { "type": "string", "minLength": 1 }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "discovered",
+        "ignored",
+        "withoutChecks",
+        "eligible",
+        "evaluated",
+        "unevaluated",
+        "conforming",
+        "nonconforming",
+        "violations",
+        "bySeverity",
+        "byCheck",
+        "coverage",
+        "conformity"
+      ],
+      "properties": {
+        "discovered": { "type": "integer", "minimum": 0 },
+        "ignored": { "type": "integer", "minimum": 0 },
+        "withoutChecks": { "type": "integer", "minimum": 0 },
+        "eligible": { "type": "integer", "minimum": 0 },
+        "evaluated": { "type": "integer", "minimum": 0 },
+        "unevaluated": { "type": "integer", "minimum": 0 },
+        "conforming": { "type": "integer", "minimum": 0 },
+        "nonconforming": { "type": "integer", "minimum": 0 },
+        "violations": { "type": "integer", "minimum": 0 },
+        "bySeverity": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 1 }
+        },
+        "byCheck": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 1 }
+        },
+        "coverage": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "conformity": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "evolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "previous",
+        "conformityDeltaPP",
+        "fixed",
+        "regressions",
+        "added",
+        "removed"
+      ],
+      "properties": {
+        "previous": { "type": "string", "format": "date-time" },
+        "conformityDeltaPP": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -100,
+          "maximum": 100
+        },
+        "fixed": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "regressions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "added": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/path" }
+        },
+        "removed": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/path" }
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "timestamp",
+        "fingerprint",
+        "files",
+        "violations"
+      ],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/file" }
+        },
+        "violations": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "dependsOn",
+        "category",
+        "finding",
+        "action",
+        "risk",
+        "checkpoint",
+        "validation"
+      ],
+      "properties": {
+        "id": { "type": "integer", "minimum": 1 },
+        "dependsOn": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 }
+        },
+        "category": { "enum": [ "review", "guidance", "deterministic" ] },
+        "finding": { "$ref": "#/$defs/finding" },
+        "action": { "type": "string", "minLength": 1 },
+        "risk": { "type": "string", "minLength": 1 },
+        "checkpoint": { "type": "string", "minLength": 1 },
+        "validation": { "type": "string", "minLength": 1 }
+      }
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^[^/\\\\:\\x00-\\x1f\\x7f]+(/[^/\\\\:\\x00-\\x1f\\x7f]+)*$",
+      "anyOf": [
+        { "const": "." },
+        {
+          "not": {
+            "pattern": "(^|/)\\.{1,2}(/|$)"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -19,6 +19,20 @@
       }
     },
     "rules": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+    "checks": {
+      "type": "array", "minItems": 1, "maxItems": 256,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "kind", "severity", "files", "value"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9._-]*$", "maxLength": 80 },
+          "kind": { "enum": ["path", "name", "required-file", "go-import"] },
+          "severity": { "enum": ["high", "medium", "low"] },
+          "files": { "type": "string", "minLength": 1, "maxLength": 256 },
+          "value": { "type": "string", "minLength": 1, "maxLength": 256 }
+        }
+      }
+    },
     "metadata": { "type": "object", "additionalProperties": true }
   },
   "$defs": {

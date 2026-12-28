@@ -205,7 +205,7 @@ const basePages: DocPage[] = [
             {
                 id: "boundaries",
                 title: "Command availability",
-                body: "The terminal exposes implemented CLI operations. arc audit remains a proposal. arc doctor is implemented in source; use a release that includes it.",
+                body: "Source builds include arc doctor for configuration diagnostics and arc verify for architecture checks. Check your installed release for command availability.",
                 callout: "For exact flags, use the command help shipped with your installed release.",
             },
         ],
@@ -693,7 +693,7 @@ const simple: Record<string, {
             {
                 id: "help",
                 title: "Version-specific help",
-                body: "Use the help bundled with your release for its exact flags. This portal does not document proposed arc audit or arc doctor commands as available.",
+                body: "Use the help bundled with your release for its exact flags. Run arc verify --help for architecture checks and arc migrate plan --help for migration options.",
             },
         ],
     },
@@ -1089,7 +1089,15 @@ const cli = merge("cli", "CLI & registries", "Guides", "docs/terminal-ui.md", [
     "registry-configuration",
 ]);
 cli.sections = [
-    { id: "doctor", title: "Read-only configuration diagnostics", body: "arc doctor is implemented in source and in releases that include it. It checks workspace/scopes, local bundles, owned rules and active agent indices offline, without repairs or registry refresh. An unconfigured workspace is a warning; blocked checks remain explicit. arc audit is still a proposal.", code: "arc doctor\narc doctor --json\narc doctor --project-root /absolute/path/to/project --json", language: "bash", links: [{ label: "Doctor checks, safety and exit codes", href: sourceRoot + "docs/doctor.md" }] },
+    { id: "doctor", title: "Read-only configuration diagnostics", body: "arc doctor checks workspace scopes, local bundles, owned rules and active agent indices offline. It reports an unconfigured workspace as a warning and identifies blocked checks.", code: "arc doctor\narc doctor --json\narc doctor --project-root /absolute/path/to/project --json", language: "bash", links: [{ label: "Doctor checks, safety and exit codes", href: sourceRoot + "docs/doctor.md" }] },
+    {
+        id: "verify",
+        title: "Architecture verification and migration",
+        body: "arc verify checks explicit rules offline and reports conformity and coverage separately. Complete scans save local history by default. Use --no-history to disable it. arc migrate plan proposes steps against a selected architecture without editing the project.",
+        code: "arc verify\narc verify --list\narc verify --file internal/domain/order.go --json\narc verify --history\narc migrate plan --target current",
+        language: "bash",
+        links: [{ label: "Checks, history and migration planning", href: sourceRoot + "docs/verify.md" }],
+    },
 
     {
         id: "terminal",
@@ -1128,7 +1136,7 @@ cli.sections = [
     {
         id: "help",
         title: "Version-specific help",
-        body: "Use --help in your installed release for exact flags. arc audit remains a proposal. arc doctor is available in source and requires a release containing it. Updates are covered under Installation & updates.",
+        body: "Use --help in your installed release for exact flags. Source builds include arc doctor, arc verify and arc migrate plan. Updates are covered under Installation & updates.",
     },
 ];
 const agents = merge("agents", "Agent instructions", "Guides", "docs/rules.md", ["agent-integrations"]);
@@ -1199,7 +1207,7 @@ project.sections = [
     {
         id: "contributing",
         title: "Contribute to the public core and catalog",
-        body: "CLI, MCP, official patterns/rules, fixes and Starter stay MIT. Preserve local precedence, required-file validation and agent-neutral rule documents. See the development guide for checks and release gates. Architecture diagnostics proposals do not imply implemented CLI commands.",
+        body: "CLI, MCP, official patterns/rules, fixes and Starter stay MIT. Preserve local precedence, required-file validation and agent-neutral rule documents. See the development guide for checks and release gates.",
         links: [
             { label: "Development guide", href: sourceRoot + "docs/development.md" },
             {

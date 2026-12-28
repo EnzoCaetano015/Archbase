@@ -420,6 +420,15 @@ func (s *Service) Resolve(ctx context.Context, target string) (Resolution, error
 	if err != nil {
 		return Resolution{}, err
 	}
+	chosen := NearestScope(index, rel)
+	if chosen == nil {
+		return Resolution{}, fmt.Errorf("%w for %q", ErrScopeNotFound, target)
+	}
+	return s.resolveScope(ctx, root, *chosen)
+}
+
+// NearestScope selects a scope from an already validated workspace index.
+func NearestScope(index contracts.Workspace, rel string) *contracts.Scope {
 	var chosen *contracts.Scope
 	for i := range index.Scopes {
 		scope := &index.Scopes[i]
@@ -428,10 +437,7 @@ func (s *Service) Resolve(ctx context.Context, target string) (Resolution, error
 			chosen = scope
 		}
 	}
-	if chosen == nil {
-		return Resolution{}, fmt.Errorf("%w for %q", ErrScopeNotFound, target)
-	}
-	return s.resolveScope(ctx, root, *chosen)
+	return chosen
 }
 func (s *Service) resolveScope(ctx context.Context, root string, scope contracts.Scope) (Resolution, error) {
 	s = s.WithProjectRoot(root)

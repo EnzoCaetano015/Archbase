@@ -25,6 +25,7 @@ type documentMetadata struct {
 	Version     string                `yaml:"version"`
 	Source      string                `yaml:"source"`
 	Scopes      []contracts.RuleScope `yaml:"scopes"`
+	Checks      []contracts.RuleCheck `yaml:"checks,omitempty"`
 }
 
 func documentPath(id string) string { return path.Join(".archbase", "rules", ruleSlug(id)+".md") }
@@ -33,7 +34,7 @@ func renderDocument(rule Rule) (Artifact, error) {
 	if _, err := contracts.EncodeRule(rule.Definition); err != nil {
 		return Artifact{}, err
 	}
-	m := documentMetadata{ID: rule.Definition.ID, Name: rule.Definition.Name, Description: rule.Definition.Description, Version: rule.Definition.Version, Source: rule.Source, Scopes: rule.Definition.Scopes}
+	m := documentMetadata{ID: rule.Definition.ID, Name: rule.Definition.Name, Description: rule.Definition.Description, Version: rule.Definition.Version, Source: rule.Source, Scopes: rule.Definition.Scopes, Checks: rule.Definition.Checks}
 	if m.Source == "" {
 		m.Source = rule.Entry.Source
 	}
@@ -90,7 +91,7 @@ func readDocument(relative string, content []byte) (documentMetadata, error) {
 		return m, errors.New("document source is required")
 	}
 	// Reuse the canonical identity, SemVer and scope validators without parsing prose.
-	_, err = contracts.EncodeRule(contracts.Rule{SchemaVersion: 1, ID: m.ID, Name: m.Name, Description: m.Description, Version: m.Version, Scopes: m.Scopes, Rules: []string{"Document body is Markdown."}})
+	_, err = contracts.EncodeRule(contracts.Rule{SchemaVersion: 1, ID: m.ID, Name: m.Name, Description: m.Description, Version: m.Version, Scopes: m.Scopes, Checks: m.Checks, Rules: []string{"Document body is Markdown."}})
 	return m, err
 }
 

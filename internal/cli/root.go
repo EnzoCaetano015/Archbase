@@ -32,6 +32,8 @@ Available commands:
   arc version    Show the CLI version
   arc update     Update Archbase to the latest stable release
   arc doctor     Inspect local configuration offline, without changes
+  arc verify     Check architecture and review local verification history
+  arc migrate plan  Plan changes against a selected architecture
 
 Workspace: add/create use the current directory as the project root.
 Use --project-root to select another root. Scopes live in .archbase/scopes.yaml;
@@ -158,6 +160,7 @@ func NewRootCommand(cliVersion string, supplied ...Dependencies) *cobra.Command 
 	root.AddCommand(newAddCommand(dependencies, &options), newCreateCommand(dependencies, &options), newResolveCommand(dependencies, &options), newInspectCommand(dependencies, &options), newRulesCommand(dependencies, &options), newRemoveCommand(dependencies), newMCPCommand(dependencies, &options, cliVersion))
 	root.AddCommand(newUpdateCommand(dependencies, cliVersion))
 	root.AddCommand(newDoctorCommand(&options, cliVersion))
+	root.AddCommand(newVerifyCommand(&options, cliVersion), newMigrateCommand(&options, cliVersion))
 	root.AddCommand(&cobra.Command{Use: "version", Short: "Show the CLI version", Args: cobra.NoArgs, Run: func(cmd *cobra.Command, _ []string) {
 		fmt.Fprintf(cmd.OutOrStdout(), "arc %s\n", cliVersion)
 	}})
@@ -377,7 +380,7 @@ func Execute(args []string, stdout, stderr io.Writer, cliVersion string, depende
 		} else {
 			fmt.Fprintln(stderr, err)
 		}
-		if executed != nil && executed.Name() == "doctor" {
+		if executed != nil && (executed.Name() == "doctor" || executed.Name() == "verify" || executed.Name() == "plan" || executed.Name() == "migrate") {
 			return 2
 		}
 		return 1

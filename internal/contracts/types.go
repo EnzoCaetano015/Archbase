@@ -72,7 +72,17 @@ type Rule struct {
 	Version       string      `yaml:"version" json:"version"`
 	Scopes        []RuleScope `yaml:"scopes" json:"scopes"`
 	Rules         []string    `yaml:"rules" json:"rules"`
+	Checks        []RuleCheck `yaml:"checks,omitempty" json:"checks,omitempty"`
 	Metadata      Metadata    `yaml:"metadata,omitempty" json:"metadata,omitempty"`
+}
+
+// RuleCheck is an explicit executable constraint. Rules remains human guidance.
+type RuleCheck struct {
+	ID       string `yaml:"id" json:"id"`
+	Kind     string `yaml:"kind" json:"kind"`
+	Severity string `yaml:"severity" json:"severity"`
+	Files    string `yaml:"files" json:"files"`
+	Value    string `yaml:"value" json:"value"`
 }
 
 type RuleScope struct {

@@ -30,7 +30,8 @@ for (const entry of rules.rules) {
         if (!file.required && error.code === "ENOENT") continue
         throw error
       }
-      const fence = text.trim().match(/^(`{3,})([^\n]*)\n([\s\S]*)\n\1$/)
+      const normalized = text.replace(/\r\n/g, "\n")
+      const fence = normalized.trim().match(/^(`{3,})([^\n]*)\n([\s\S]*)\n\1$/)
       if (file.format === "markdown-code" && !fence)
         throw new Error(`Invalid typed example: ${source}`)
       examples.push({
@@ -41,7 +42,7 @@ for (const entry of rules.rules) {
         manifestUrl: github + manifestPath,
         destination: file.destination,
         language: fence ? fence[2].trim() : "text",
-        code: fence ? fence[3].replace(/\r\n/g, "\n") : text,
+        code: fence ? fence[3] : normalized,
         sha256: createHash("sha256").update(text).digest("hex"),
       })
     }

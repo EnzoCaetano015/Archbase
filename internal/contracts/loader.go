@@ -11,8 +11,10 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"unicode"
 
 	"github.com/EnzoCaetano015/Archbase/schemas"
+	"github.com/bmatcuk/doublestar/v4"
 	"github.com/goccy/go-yaml"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
@@ -255,6 +257,20 @@ func validateManifestPaths(sourcePath string, manifest Manifest) error {
 }
 
 func validateRuleSemantics(sourcePath string, rule Rule) error {
+	ids := make(map[string]bool, len(rule.Checks))
+	for i, check := range rule.Checks {
+		valid := !ids[check.ID] && safeCheckPath(check.Files) && safeCheckPath(check.Value)
+		switch check.Kind {
+		case "name":
+			valid = valid && !strings.Contains(check.Value, "/")
+		case "required-file", "go-import":
+			valid = valid && !strings.ContainsAny(check.Value, "*?[]{}")
+		}
+		if !valid {
+			return &ValidationError{Kind: RuleKind, Path: sourcePath, Field: fmt.Sprintf("/checks/%d", i), Cause: errors.New("duplicate check ID or invalid check path, glob or value")}
+		}
+		ids[check.ID] = true
+	}
 	associations := make(map[string]int, len(rule.Scopes))
 	for index, scope := range rule.Scopes {
 		if !safeRulePath(scope.Path) {
@@ -287,6 +303,10 @@ func validateRuleSemantics(sourcePath string, rule Rule) error {
 		}
 	}
 	return nil
+}
+
+func safeCheckPath(value string) bool {
+	return fs.ValidPath(value) && value != "." && !strings.ContainsAny(value, "\\:") && strings.IndexFunc(value, unicode.IsControl) < 0 && doublestar.ValidatePattern(value)
 }
 
 func safeRulePath(value string) bool {
