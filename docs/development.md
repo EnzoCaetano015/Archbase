@@ -17,9 +17,9 @@ On Windows, run the binary with `.\arc.exe help`. Source builds report `arc dev`
 
 ## Contribute
 
-Future diagnostics are specified separately in the planning-only proposals for
-[`arc audit --json`](proposals/audit-json.md) and [`arc doctor`](proposals/doctor.md).
-These commands are not implemented; draft schemas are not stable runtime contracts.
+See [architecture verification and migration](verify.md) and [configuration diagnostics](doctor.md)
+for the runtime interfaces. The public schemas live in `schemas/`. The proposals
+under `docs/proposals/` preserve the original design and example contracts.
 
 Skill delivery tooling lives under `internal/skillbundle`, separately from `arc`.
 See [Architecture Starter and skill delivery](skills.md) for versioned JSON

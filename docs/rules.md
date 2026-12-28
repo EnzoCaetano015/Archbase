@@ -44,7 +44,7 @@ The destination defaults to the invocation directory. Global Git registry flags 
 
 ## One document, four native entry points
 
-Each RuleID is stored once in `.archbase/rules/<normalized-id>.md`. For example, `architecture/next-modular@1` becomes `architecture-next-modular-1.md`. Its frontmatter contains `id`, `name`, `description`, `version`, `source`, and `scopes`; the body contains the complete architecture, pattern references, restrictions, and inspection commands, never pattern example code. An Archbase ownership marker carries the original RuleID. Canonical YAML schemas are unchanged.
+Each RuleID is stored once in `.archbase/rules/<normalized-id>.md`. For example, `architecture/next-modular@1` becomes `architecture-next-modular-1.md`. Its frontmatter contains `id`, `name`, `description`, `version`, `source`, `scopes` and optional [executable checks](verify.md#executable-checks). The body contains the architecture, pattern references, restrictions and inspection commands. An Archbase ownership marker carries the original RuleID.
 
 | Format | Entry point | Link prefix |
 | --- | --- | --- |

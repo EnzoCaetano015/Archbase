@@ -134,6 +134,25 @@ metadata:
 	}
 }
 
+func TestRuleChecksValidation(t *testing.T) {
+	check := RuleCheck{ID: "no-storage", Kind: "go-import", Severity: "high", Files: "internal/**", Value: "example.com/storage"}
+	rule := Rule{SchemaVersion: 1, ID: "architecture/example@1", Version: "1.0.0", Name: "Example",
+		Scopes: []RuleScope{{Path: "internal/**", Pattern: "local/domain@1"}}, Rules: []string{"Keep storage separate."}}
+	for _, checks := range [][]RuleCheck{
+		{check, check},
+		{{ID: "path", Kind: "path", Severity: "low", Files: "../**", Value: "src/**"}},
+		{{ID: "name", Kind: "name", Severity: "low", Files: "**", Value: "src/*.go"}},
+		{{ID: "required", Kind: "required-file", Severity: "medium", Files: "**", Value: "go.*"}},
+		{{ID: "import", Kind: "go-import", Severity: "high", Files: "**", Value: "../storage"}},
+		{{ID: "invalid", Kind: "script", Severity: "high", Files: "**", Value: "test"}},
+	} {
+		rule.Checks = checks
+		if _, err := EncodeRule(rule); err == nil {
+			t.Fatalf("accepted invalid checks: %+v", checks)
+		}
+	}
+}
+
 func TestRuleSemanticValidation(t *testing.T) {
 	valid := `schemaVersion: 1
 id: architecture/example@1

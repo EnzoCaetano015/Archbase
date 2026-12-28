@@ -3,7 +3,20 @@ package rules
 import (
 	"bytes"
 	"errors"
+
+	"github.com/EnzoCaetano015/Archbase/internal/contracts"
 )
+
+// InstalledRule exposes only validated metadata. Markdown is never executable.
+func InstalledRule(relative string, content []byte) (Rule, error) {
+	m, err := readDocument(relative, content)
+	if err != nil {
+		return Rule{}, err
+	}
+	return Rule{Source: m.Source, Content: content, Definition: contracts.Rule{
+		ID: m.ID, Version: m.Version, Scopes: m.Scopes, Checks: m.Checks,
+	}}, nil
+}
 
 // InspectDocument reuses the exporter's ownership and canonical metadata
 // validators without writing files or interpreting rule prose.

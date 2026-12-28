@@ -36,7 +36,8 @@ must support it before accepting new runner output. See [skill delivery](skills.
 - `manifest.schema.json` supports a single-file `pattern` and a multi-file `pattern-bundle`. Source and destination paths must be relative and remain inside the pattern root.
 - `workspace.schema.json` defines the central `.archbase/scopes.yaml` index, a sorted, unique array of scope documents with directory paths relative to the project root.
 - `scope.schema.json` describes an applicable path, its local or registry pattern, optional origin, and deterministic behavior. Local patterns require `pattern.root`.
-- `rule.schema.json` is the agent-neutral initial architecture rule model: metadata, path-to-pattern associations, and textual restrictions. Exporter-specific fields do not belong in this contract.
+- `rule.schema.json` defines metadata, path-to-pattern associations, textual restrictions and optional executable `checks`. Check IDs are unique per rule. The installer preserves checks in managed frontmatter.
+- `verify-result.schema.json` defines the runtime JSON for verification, history and migration planning. See [verification](verify.md) for the supported checks, metric definitions and exit codes.
 
 Schemas are strict at every core object level. Only `metadata` accepts arbitrary extension keys.
 

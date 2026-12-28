@@ -1,11 +1,11 @@
-# Proposal: deterministic architecture diagnostics (`arc audit --json`)
+# Architecture diagnostics (`arc verify --json`)
 
-Status: specification for Premium tracking issue #25. **Not implemented or an
-available command.** The public implementation belongs under `internal/`; no
-Premium copy or AI API is required. Draft JSON schemas in this directory are
-design artifacts, not additions to the stable public schema catalog.
+The [runtime guide](../verify.md) and [public schema](../../schemas/verify-result.schema.json)
+define the implemented interface. The draft below records the original design.
+Its example and schema remain available for historical contract checks.
 
-Future runtime work is tracked separately in [OSS issue #4](https://github.com/EnzoCaetano015/Archbase/issues/4).
+The auditor is shared by [issue #4](https://github.com/EnzoCaetano015/Archbase/issues/4)
+and the [Verify epic](https://github.com/EnzoCaetano015/Archbase/issues/22).
 
 ## Problem and first delivery
 
@@ -24,7 +24,7 @@ Never convert prose rules or filename guesses into automatic findings.
 
 ## Proposed invocation and boundaries
 
-`arc audit --json [path] --project-root <root>` would use the invocation directory
+`arc verify --json [--file <path>] --project-root <root>` uses the invocation directory
 when the root is omitted. It must not discover a Git ancestor. The optional target
 is confined to that root. Resolve the nearest scope through the root
 `.archbase/scopes.yaml`; invalid children cannot fall back to ancestors.
@@ -47,10 +47,10 @@ or a verified compatible scope origin establish the initial machine baseline;
 arbitrary AGENTS text remains human policy, not a parsed authority or script.
 Preserve local rule contents and record their exact identity/hash.
 
-## Draft output contract
+## Historical draft output contract
 
 See [audit-result.schema.json](schemas/audit-result.schema.json) and
-[the valid example](examples/audit.json). `schemaVersion: 1` is the proposed
+[the historical example](examples/audit.json). `schemaVersion: 1` was the proposed
 version. All paths use project-relative POSIX separators; the root is represented
 as `.` rather than leaking the absolute customer path. JSON is one object on
 stdout, with operational progress only on stderr. JSON strings must be encoded

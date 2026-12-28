@@ -49,10 +49,15 @@ func AcquireWorkspaceLock(ctx context.Context, root string, fsys LockFileSystem)
 			}
 			retries++
 		} else {
-			retries = 0
 			info, e := fsys.Lstat(p)
-			if e != nil && !errors.Is(e, fs.ErrNotExist) {
+			// Windows can report access denied while the previous holder is
+			// deleting the lock between exclusive creation and inspection.
+			if runtime.GOOS == "windows" && errors.Is(e, fs.ErrPermission) && retries < 10 {
+				retries++
+			} else if e != nil && !errors.Is(e, fs.ErrNotExist) {
 				return nil, fmt.Errorf("inspect lock %q: %w", p, e)
+			} else {
+				retries = 0
 			}
 			if e == nil && !info.Mode().IsRegular() {
 				return nil, fmt.Errorf("workspace lock %q must be a regular file, not a symlink or directory", p)
