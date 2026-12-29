@@ -98,7 +98,7 @@ func write(t *testing.T, root, name, value string) {
 
 func TestCursorApproval(t *testing.T) {
 	t.Setenv("ARCHBASE_WATCH", "0")
-	for _, mode := range []string{"unsupported", "decline", "cancel", "unchecked", "automatic", "incorrect", "stale", "approve"} {
+	for _, mode := range []string{"unsupported", "decline", "cancel", "unexpected-fields", "stale", "approve"} {
 		t.Run(mode, func(t *testing.T) {
 			p := project(t)
 			write(t, p.root, "source.go", "package old")
@@ -108,22 +108,20 @@ func TestCursorApproval(t *testing.T) {
 					if !strings.Contains(req.Params.Message, p.root) {
 						t.Error("missing project root")
 					}
-					_, code, found := strings.Cut(req.Params.Message, "Confirmation code: ")
-					if !found || len(code) != 8 {
-						t.Error("missing confirmation code")
+					schema, _ := req.Params.RequestedSchema.(map[string]any)
+					fields, ok := schema["properties"].(map[string]any)
+					if !ok || len(fields) != 0 {
+						t.Error("confirmation must have no input fields")
 					}
-					content := map[string]any{"approve": mode != "unchecked", "confirmation": code}
 					switch mode {
-					case "automatic":
-						delete(content, "confirmation")
-					case "incorrect":
-						content["confirmation"] = "wrong"
+					case "unexpected-fields":
+						return &mcp.ElicitResult{Action: "accept", Content: map[string]any{"approve": true}}, nil
 					case "decline", "cancel":
 						return &mcp.ElicitResult{Action: mode}, nil
 					case "stale":
 						write(t, p.root, "source.go", "package newer")
 					}
-					return &mcp.ElicitResult{Action: "accept", Content: content}, nil
+					return &mcp.ElicitResult{Action: "accept", Content: map[string]any{}}, nil
 				}}
 			}
 			c := connect(t, p, options)
@@ -144,6 +142,13 @@ func TestCursorApproval(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+func TestExpiredReview(t *testing.T) {
+	r := reviews{pending: map[string]pending{"expired": {expires: time.Now().Add(-time.Second)}}}
+	if _, err := r.consume(nil, "expired"); err == nil {
+		t.Fatal("expired review accepted")
 	}
 }
 

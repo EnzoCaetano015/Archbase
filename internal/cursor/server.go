@@ -19,13 +19,12 @@ import (
 )
 
 type pending struct {
-	op        operation
-	digest    string
-	session   *mcp.ServerSession
-	expires   time.Time
-	reviewID  string
-	challenge string
-	changes   []change
+	op       operation
+	digest   string
+	session  *mcp.ServerSession
+	expires  time.Time
+	reviewID string
+	changes  []change
 }
 
 type reviews struct {
@@ -82,15 +81,10 @@ func approvalForm(root string, item pending) *mcp.ElicitParams {
 	}
 	return &mcp.ElicitParams{
 		Mode:    "form",
-		Message: fmt.Sprintf("Apply the reviewed %s change in %s? Review %s, fingerprint %s.%s\nConfirmation code: %s", item.op.Action, root, item.reviewID, item.digest, summary.String(), item.challenge),
+		Message: fmt.Sprintf("Apply the reviewed %s change in %s? Review %s, fingerprint %s.%s", item.op.Action, root, item.reviewID, item.digest, summary.String()),
+		// Cursor's native accept and cancel actions are the entire form.
 		RequestedSchema: map[string]any{
-			// Let the server reject a missing code as a tool error, so the
-			// client can display the refusal instead of a protocol error.
-			"type": "object", "required": []string{"approve"},
-			"properties": map[string]any{
-				"approve":      map[string]any{"type": "boolean", "title": "I reviewed the diff and authorize this change", "default": false},
-				"confirmation": map[string]any{"type": "string", "title": "Type the one-time confirmation code shown above"},
-			},
+			"type": "object", "properties": map[string]any{},
 		},
 	}
 }
@@ -110,11 +104,6 @@ func (r *reviews) confirm(ctx context.Context, req *mcp.CallToolRequest, root, i
 		return pending{}, nil, err
 	}
 	var result *mcp.ElicitResult
-	// Keep the code out of the preview and tool arguments. An automatic
-	// acceptance of the checkbox alone must never authorize a write.
-	if key == id {
-		item.challenge = rand.Text()[:8]
-	}
 	if params.ProtocolVersion >= "2026-07-28" {
 		if key == id {
 			if len(req.Params.InputResponses) != 0 || item.reviewID != id {
@@ -141,8 +130,7 @@ func (r *reviews) confirm(ctx context.Context, req *mcp.CallToolRequest, root, i
 	if err != nil {
 		return pending{}, nil, fmt.Errorf("Cursor confirmation unavailable: %w", err)
 	}
-	if result == nil || result.Action != "accept" || len(result.Content) != 2 ||
-		result.Content["approve"] != true || result.Content["confirmation"] != item.challenge {
+	if result == nil || result.Action != "accept" || len(result.Content) != 0 {
 		return pending{}, nil, errors.New("change not approved")
 	}
 	return item, nil, ctx.Err()

@@ -68,8 +68,8 @@ test("packaged agent, confirmation, restart, verification and pre-push", {
       const reply = JSON.parse(value)
       if (reply.method === "elicitation/create") {
         assert.match(reply.params.message, /fingerprint/)
-        const [, confirmation] = reply.params.message.match(/Confirmation code: ([A-Z2-7]{8})$/)
-        const result = approve ? { action: "accept", content: { approve: true, confirmation } } : { action: "decline" }
+        assert.deepEqual(reply.params.requestedSchema.properties, {})
+        const result = approve ? { action: "accept", content: {} } : { action: "decline" }
         send({ id: reply.id, result })
       } else if (reply.id === id) {
         assert.ok(!reply.error, JSON.stringify(reply.error))
