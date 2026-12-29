@@ -59,6 +59,17 @@ jobs:
       - run: go test ./...
       - run: go vet ./...
       - run: go build -trimpath ./cmd/arc
+      - uses: actions/setup-node@v6
+        if: runner.os == 'macOS' && matrix.go-version == '1.26.x'
+        with:
+          node-version: "24"
+      - name: Test the packaged Cursor Agent on macOS
+        if: runner.os == 'macOS' && matrix.go-version == '1.26.x'
+        env:
+          ARCHBASE_TEST_RELEASE: ${{ runner.temp }}/archbase-test-release
+        run: |
+          go run ./internal/release/cmd/package -tag v9.8.7 -source-epoch "$(git show -s --format=%ct HEAD)" -output "$ARCHBASE_TEST_RELEASE"
+          node --test plugins/archbase-agent/test/*.test.mjs
       - name: Validate Windows VERSIONINFO
         # Report packaging failures independently of the installer and other Go tests.
         if: >-

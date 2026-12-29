@@ -121,6 +121,16 @@ func OpenRoot(ctx context.Context, name string, limits Limits) (Reader, error) {
 	return &rootReader{ctx: ctx, root: current, absolute: absolute, identity: identity, limits: limits, directories: map[string][]fs.DirEntry{}, snapshots: map[string]fs.FileInfo{}}, nil
 }
 
+// ConfinedRoot opens a project for a transaction using the same no-link
+// component walk as the diagnostic reader. The caller owns the handle.
+func ConfinedRoot(ctx context.Context, name string) (*os.Root, error) {
+	reader, err := OpenRoot(ctx, name, DefaultLimits)
+	if err != nil {
+		return nil, err
+	}
+	return reader.(*rootReader).root, nil
+}
+
 func (r *rootReader) Close() error { return r.root.Close() }
 func (r *rootReader) Lstat(name string) (fs.FileInfo, error) {
 	if err := r.ctx.Err(); err != nil {

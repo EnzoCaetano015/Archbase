@@ -101,6 +101,7 @@ It remains MIT licensed alongside the CLI, MCP, patterns and official rules.
 | [Registry](docs/registry.md) | Pattern catalog, public Git sources, caching, and validation. |
 | [Architecture rules](docs/rules.md) | Shared rules and synchronized indices for AGENTS, Claude, Cursor, and Copilot. |
 | [MCP](docs/mcp.md) | Read-only tools, client configuration, and project boundaries. |
+| [Archbase Agent for Cursor](docs/cursor-agent.md) | Local plugin packaging, reviewed changes, verification, migration and Git guard. |
 | [Doctor](docs/doctor.md) | Offline, read-only configuration diagnostics, JSON results and exit codes; available in source and releases that include the command. |
 | [Verify and migrate](docs/verify.md) | Architecture checks, coverage, local history and migration planning with `arc verify` and `arc migrate plan`. |
 | [Schemas](docs/schemas.md) | Public YAML contracts and versioning. |

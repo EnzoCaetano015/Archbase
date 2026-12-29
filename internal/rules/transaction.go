@@ -10,6 +10,31 @@ import (
 	"sort"
 )
 
+// ReviewedFile binds a transaction to the exact bytes seen during review.
+type ReviewedFile struct {
+	Path            string
+	Before, After   []byte
+	Existed, Remove bool
+}
+
+// ApplyReviewed reuses the rule transaction and rollback logic. The caller
+// owns the project lock and has already validated the proposed operations.
+func (e *Exporter) ApplyReviewed(ctx context.Context, root string, files []ReviewedFile) ([]string, error) {
+	changes := make(map[string]fileChange, len(files))
+	for _, f := range files {
+		c, err := e.read(root, f.Path)
+		if err != nil {
+			return nil, err
+		}
+		if c.existed != f.Existed || !bytes.Equal(c.original, f.Before) {
+			return nil, fmt.Errorf("file changed since review: %s", f.Path)
+		}
+		c.updated, c.remove = f.After, f.Remove
+		changes[c.path] = c
+	}
+	return e.applyChanges(ctx, root, changes)
+}
+
 type fileChange struct {
 	path              string
 	original, updated []byte
@@ -110,6 +135,10 @@ func (e *Exporter) applyChanges(ctx context.Context, root string, changes map[st
 			err = e.fs.WriteFileAtomic(c.path, c.updated, c.existed)
 		}
 		if err != nil {
+			if !c.existed && errors.Is(err, fs.ErrExist) {
+				// A concurrent creator owns the target. It was never ours to remove.
+				applied = applied[:len(applied)-1]
+			}
 			return rollback(fmt.Errorf("update rule file %q: %w", c.path, err))
 		}
 		if err := ctx.Err(); err != nil {

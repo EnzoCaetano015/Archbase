@@ -30,11 +30,9 @@ type MigrationStep struct {
 }
 
 func Plan(ctx context.Context, root, version, target string) (Migration, int) {
-	plan := Migration{SchemaVersion: 1, Command: "migrate plan", Target: "current", Steps: []MigrationStep{}}
 	options := VerifyOptions{}
 	if target != "" && target != "current" {
 		options.Target = target
-		plan.Target = "local"
 	}
 	var result Verification
 	if target == "" {
@@ -43,6 +41,20 @@ func Plan(ctx context.Context, root, version, target string) (Migration, int) {
 	} else {
 		result = Verify(ctx, root, version, options)
 	}
+	plan := PlanFromVerification(ctx, result)
+	if options.Target != "" {
+		plan.Target = "local"
+	}
+	if ctx.Err() != nil {
+		return plan, 130
+	}
+	return plan, result.ExitCode()
+}
+
+// PlanFromVerification lets the Cursor adapter plan against a staged
+// architecture without re-reading the source tree or applying changes.
+func PlanFromVerification(ctx context.Context, result Verification) Migration {
+	plan := Migration{SchemaVersion: 1, Command: "migrate plan", Target: "current", Steps: []MigrationStep{}}
 	plan.State = result.State
 	plan.Baseline = result.Baseline
 	plan.Fingerprint = result.Fingerprint
@@ -66,7 +78,7 @@ func Plan(ctx context.Context, root, version, target string) (Migration, int) {
 		if ctx.Err() != nil {
 			plan.State = "partial"
 			plan.Unassessed = append(plan.Unassessed, Unassessed{Path: ".", CheckID: "migration", Reason: "cancelled"})
-			return plan, 130
+			return plan
 		}
 		evidence := finding.Evidence
 		step := MigrationStep{ID: len(plan.Steps) + 1, DependsOn: []int{}, Finding: finding,
@@ -92,7 +104,7 @@ func Plan(ctx context.Context, root, version, target string) (Migration, int) {
 		}
 		plan.Steps = append(plan.Steps, step)
 	}
-	return plan, result.ExitCode()
+	return plan
 }
 
 func migrationPriority(kind string) int {

@@ -29,9 +29,17 @@ func Verify(ctx context.Context, root, version string, options VerifyOptions) (r
 	if options.Limits.Files <= 0 {
 		options.Limits = DefaultLimits
 	}
-	if options.File != "" && (!safeName(options.File) || options.File == ".") {
-		result.fail("invalid-file", ".", "Select a project-relative file without traversal")
-		return
+	files := slices.Clone(options.Files)
+	if options.File != "" {
+		files = append(files, options.File)
+	}
+	slices.Sort(files)
+	files = slices.Compact(files)
+	for _, name := range files {
+		if !safeName(name) || name == "." {
+			result.fail("invalid-file", ".", "Select a project-relative file without traversal")
+			return
+		}
 	}
 	if options.Target != "" {
 		if strings.HasPrefix(options.Target, "//") || strings.HasPrefix(options.Target, "\\\\") {
@@ -76,16 +84,20 @@ func Verify(ctx context.Context, root, version string, options VerifyOptions) (r
 		return
 	}
 	scan := scanner{ctx: ctx, reader: reader, config: config, options: options, result: &result}
-	if options.File != "" {
-		info, e := reader.Lstat(options.File)
-		if e != nil || !info.Mode().IsRegular() {
-			if e == nil {
-				e = ErrBoundary
+	if len(files) > 0 {
+		for _, name := range files {
+			info, e := reader.Lstat(name)
+			if e != nil || !info.Mode().IsRegular() {
+				if e == nil {
+					e = ErrBoundary
+				}
+				result.fail(reason(e), name, "Select a regular project file")
+				return
 			}
-			result.fail(reason(e), options.File, "Select a regular project file")
-			return
 		}
-		scan.file(options.File)
+		for _, name := range files {
+			scan.file(name)
+		}
 	} else {
 		scan.walk(".")
 	}
@@ -106,6 +118,11 @@ type scanner struct {
 	config  architecture
 	options VerifyOptions
 	result  *Verification
+}
+
+// ProjectPath restricts agent-supplied source paths to the auditor's boundary.
+func ProjectPath(name string) bool {
+	return safeName(name) && name != "." && !ignoredPath(name)
 }
 
 func ignoredPath(name string) bool {

@@ -109,6 +109,41 @@ func (s *Service) Create(ctx context.Context, name, target, from string) (Instal
 	bundle.Manifest.ID, bundle.Manifest.Name = id, name
 	return s.install(ctx, target, bundle, origin, warnings)
 }
+
+// Customize creates a new local bundle from the active pattern. The existing
+// bundle stays available and install enforces collision and scope checks.
+func (s *Service) Customize(ctx context.Context, target, name, source string, code []byte) (Installed, error) {
+	current, err := s.Resolve(ctx, target)
+	if err != nil {
+		return Installed{}, err
+	}
+	if current.ScopeDirectory != target || current.Scope.Pattern.Source != "local" {
+		return Installed{}, errors.New("select an exact local scope")
+	}
+	bundle := current.Pattern.Bundle
+	bundle.Manifest.ID = "local/" + name + "@1"
+	bundle.Manifest.Name = name
+	if _, err := registry.ParsePatternID(bundle.Manifest.ID); err != nil {
+		return Installed{}, err
+	}
+	for i, file := range bundle.Files {
+		if file.Spec.Source != source {
+			continue
+		}
+		if file.Spec.Format != "markdown-code" {
+			return Installed{}, errors.New("customize a typed Markdown source")
+		}
+		content, language, err := patterns.DecodeDocument(source, code)
+		if err != nil {
+			return Installed{}, err
+		}
+		file.Content, file.DocumentContent, file.Language, file.Present = content, code, language, true
+		bundle.Files[i] = file
+		return s.install(ctx, target, bundle, current.Scope.Origin, nil)
+	}
+	return Installed{}, errors.New("unknown pattern source")
+}
+
 func safeLocalRoot(value string) (string, error) {
 	if value == "" || strings.ContainsAny(value, "\\:") || strings.HasPrefix(value, "/") || path.Clean(value) != value || value == ".." || strings.HasPrefix(value, "../") || value == "." {
 		return "", fmt.Errorf("%q escapes or is not normalized", value)

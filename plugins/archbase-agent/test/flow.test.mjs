@@ -1,0 +1,146 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { spawn, spawnSync } from "node:child_process"
+import { mkdtemp, mkdir, readFile, writeFile, rm, realpath } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { createInterface } from "node:readline"
+import { once } from "node:events"
+import { pack } from "../package.mjs"
+import { assetName, platform, provision } from "../scripts/runtime.mjs"
+
+// A local protocol fixture exercises the packaged launcher and the same
+// elicitation flow as the IDE. No model, credentials or remote Git service.
+test("packaged agent, confirmation, restart, verification and pre-push", {
+  skip: !process.env.ARCHBASE_TEST_RELEASE, timeout: 90000,
+}, async t => {
+  const parent = await mkdtemp(join(await realpath(tmpdir()), "archbase-agent-flow-"))
+  const root = join(parent, "workspace")
+  const remote = join(parent, "remote.git")
+  const plugin = join(parent, "package")
+  const release = process.env.ARCHBASE_TEST_RELEASE
+  const env = { ...process.env, HOME: parent, USERPROFILE: parent, ARCHBASE_WATCH: "0",
+    GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: join(parent, "gitconfig") }
+  let server
+  async function close() {
+    if (!server || server.exitCode !== null) return
+    const ended = once(server, "exit")
+    server.stdin.end()
+    await ended
+  }
+  t.after(async () => {
+    await close()
+    await rm(parent, { recursive: true, force: true })
+  })
+  await mkdir(root)
+  await pack("v9.8.7", await readFile(join(release, "arc_v9.8.7_SHA256SUMS.txt"), "utf8"), plugin)
+  const lock = JSON.parse(await readFile(join(plugin, "runtime.json")))
+  await provision(lock, { parent, fetchArchive: () => readFile(join(release, assetName(lock.tag, platform()))) })
+  function git(args, expected = 0, extra = {}) {
+    const result = spawnSync("git", args, { cwd: root, env: { ...env, ...extra }, encoding: "utf8", timeout: 15000 })
+    assert.equal(result.status, expected, result.stderr || result.error?.message)
+    return result.stderr
+  }
+  git(["init", "-b", "main"])
+  git(["init", "--bare", remote])
+  git(["config", "user.name", "Archbase test"])
+  git(["config", "user.email", "test@archbase.local"])
+  git(["config", "core.hooksPath", ".hooks"])
+  git(["remote", "add", "origin", remote])
+  await mkdir(join(root, ".hooks"))
+  const hook = join(root, ".hooks", "pre-push")
+  const existing = "#!/bin/sh\necho existing-hook >&2\n"
+  await writeFile(hook, existing, { mode: 0o755 })
+  const source = join(root, "main.go")
+  await writeFile(source, 'package demo\nimport _ "example.com/storage"\n')
+
+  let nextID = 0
+  let lines
+  function send(message) {
+    server.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n")
+  }
+  async function request(method, params, approve = false) {
+    const id = ++nextID
+    send({ id, method, params })
+    for (;;) {
+      const { value, done } = await lines.next()
+      assert.ok(!done, "server exited before responding")
+      const reply = JSON.parse(value)
+      if (reply.method === "elicitation/create") {
+        assert.match(reply.params.message, /fingerprint/)
+        assert.deepEqual(reply.params.requestedSchema.properties, {})
+        const result = approve ? { action: "accept", content: {} } : { action: "decline" }
+        send({ id: reply.id, result })
+      } else if (reply.id === id) {
+        assert.ok(!reply.error, JSON.stringify(reply.error))
+        return reply.result
+      }
+    }
+  }
+  async function start() {
+    server = spawn(process.execPath, [join(plugin, "scripts", "launch.mjs"), root], {
+      cwd: root, env, stdio: ["pipe", "pipe", "inherit"], windowsHide: true,
+    })
+    lines = createInterface({ input: server.stdout })[Symbol.asyncIterator]()
+    await request("initialize", { protocolVersion: "2025-06-18", capabilities: { elicitation: { form: {} } }, clientInfo: { name: "test", version: "1" } })
+    send({ method: "notifications/initialized" })
+  }
+  async function tool(name, args, approve = false) {
+    return request("tools/call", { name, arguments: args }, approve)
+  }
+  async function change(args, approve = true) {
+    const preview = await tool("preview_change", args)
+    assert.ok(!preview.isError, JSON.stringify(preview.content))
+    assert.ok(preview.structuredContent.changes.length)
+    const result = await tool("apply_change", { reviewId: preview.structuredContent.reviewId }, approve)
+    assert.equal(Boolean(result.isError), !approve, JSON.stringify(result.content))
+    if (!approve) {
+      assert.equal(result.structuredContent, undefined)
+      assert.equal(JSON.parse(result.content[0].text).code, "approval_required")
+    }
+    return result.structuredContent
+  }
+
+  await start()
+  await change({ action: "create_pattern", name: "demo", scope: "." }, false)
+  await assert.rejects(readFile(join(root, ".archbase", "scopes.yaml")), /ENOENT/)
+  await change({ action: "create_pattern", name: "demo", scope: "." })
+  await change({ action: "create_rule", rule: "local/demo@1", yaml: `schemaVersion: 1
+id: local/demo@1
+name: Demo
+version: 1.0.0
+scopes:
+  - path: "**"
+    pattern: local/demo@1
+rules:
+  - Keep storage separate.
+checks:
+  - id: storage
+    kind: go-import
+    files: "**/*.go"
+    value: example.com/storage
+    severity: high
+` })
+  await close()
+  await start()
+  const verified = await tool("verify_architecture", { files: ["main.go"] })
+  assert.equal(verified.structuredContent.findings.length, 1)
+  const plan = await tool("plan_migration", {})
+  assert.equal(plan.structuredContent.target.steps.length, 1)
+  await change({ action: "install_guard" })
+  await close()
+  git(["add", "main.go"])
+  git(["commit", "-m", "fixture"])
+  assert.match(git(["push", "origin", "main"], 1), /push blocked/)
+  assert.match(git(["push", "origin", "main"], 0, { ARCHBASE_SKIP_VERIFY: "1" }), /existing-hook/)
+  await start()
+  const fixed = await change({ action: "correct", file: "main.go", before: "example.com/storage", after: "example.com/port" })
+  assert.equal(fixed.verification.findings.length, 0)
+  await close()
+  git(["add", "main.go"])
+  git(["commit", "-m", "corrected"])
+  assert.match(git(["push", "origin", "main"]), /existing-hook/)
+  await start()
+  await change({ action: "remove_guard" })
+  assert.equal(await readFile(hook, "utf8"), existing)
+})
