@@ -11,6 +11,7 @@ import (
 type VerifyOptions struct {
 	Options
 	File            string
+	Files           []string
 	Include, Ignore []string
 	// Target is a separate, local project root containing the desired architecture.
 	Target string

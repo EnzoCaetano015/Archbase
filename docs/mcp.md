@@ -1,6 +1,8 @@
 # Archbase MCP server
 
-Archbase exposes its validated pattern, scope, and rule core to AI agents through the Model Context Protocol. The first server uses stdio and starts from the same `arc` binary:
+This guide covers the six read-only tools of `arc mcp serve`. For the separate, explicitly authorized Cursor integration, see [Archbase Agent for Cursor](cursor-agent.md).
+
+The standard server uses stdio and starts from the `arc` binary:
 
 ```bash
 arc mcp serve --project-root .

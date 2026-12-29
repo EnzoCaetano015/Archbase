@@ -39,7 +39,7 @@
 - Every rule export path remains confined to its destination and multi-file exports must roll back on failure.
 - Rule removal is offline and may delete only owned central documents and recognized legacy exports/blocks. Synchronize active indices, preserve external bytes and the native entry files, and never infer deletion authority from Markdown links.
 - Pattern and rule writes share the project workspace lock with cancellation; document, indices, scopes initialization, and legacy cleanup must roll back together.
-- MCP tools are read-only, use stdio, and must keep protocol output isolated on stdout.
+- The standard `arc mcp serve` tools are read-only. Only the dedicated Cursor Agent server may write, after an explicit, single-use Cursor confirmation tied to the reviewed diff and workspace state. Both servers use stdio and isolate protocol output on stdout.
 - MCP project paths remain confined to the configured project root and must reject traversal and symlinks.
 
 ## Command presentation

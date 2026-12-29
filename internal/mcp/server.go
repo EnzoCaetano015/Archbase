@@ -7,13 +7,18 @@ import (
 )
 
 func NewServer(service *Service, version string) (*mcpsdk.Server, error) {
+	return NewServerWithOptions(service, version, &mcpsdk.ServerOptions{Instructions: "Patterns define code structure; rules define architecture. Resolve the nearest project scope before creating files."})
+}
+
+// NewServerWithOptions shares the original read-only tool registrations.
+func NewServerWithOptions(service *Service, version string, options *mcpsdk.ServerOptions) (*mcpsdk.Server, error) {
 	if service == nil {
 		return nil, errNilService
 	}
 	server := mcpsdk.NewServer(&mcpsdk.Implementation{
 		Name: "archbase", Title: "Archbase", Version: version,
 		Description: "Resolve structural patterns and architecture rules for a local project.",
-	}, &mcpsdk.ServerOptions{Instructions: "Patterns define code structure; rules define architecture. Resolve the nearest project scope before creating files."})
+	}, options)
 	annotation := readOnlyAnnotations()
 	mcpsdk.AddTool(server, &mcpsdk.Tool{Name: "search_patterns", Description: "Search available structural patterns by ID, name, or description.", Annotations: annotation}, func(ctx context.Context, _ *mcpsdk.CallToolRequest, input SearchPatternsInput) (*mcpsdk.CallToolResult, SearchPatternsOutput, error) {
 		output, err := service.SearchPatterns(ctx, input)

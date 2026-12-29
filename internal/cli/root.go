@@ -29,6 +29,7 @@ Available commands:
   arc rules      List, inspect, and export architecture rules
   arc remove     Remove one or all managed rule exports
   arc mcp serve  Start the project-scoped MCP server over stdio
+  arc mcp cursor Start the dedicated Cursor Agent server with reviewed writes
   arc version    Show the CLI version
   arc update     Update Archbase to the latest stable release
   arc doctor     Inspect local configuration offline, without changes
@@ -192,6 +193,7 @@ func newMCPCommand(dependencies Dependencies, options *RegistryOptions, cliVersi
 		return dependencies.MCPRunner(cmd.Context(), mcpService, cliVersion)
 	}}
 	command.AddCommand(serve)
+	command.AddCommand(newCursorCommand(options, cliVersion))
 	return command
 }
 

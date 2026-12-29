@@ -1,0 +1,60 @@
+import test from "node:test"
+import assert from "node:assert/strict"
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { pack } from "../package.mjs"
+import { assetName, platform, provision, workspaceRoot } from "../scripts/runtime.mjs"
+
+const tag = "v9.8.7"
+const manifest = ["linux", "darwin", "win32"].flatMap(os =>
+  ["x64", "arm64"].map(cpu => "a".repeat(64) + "  " + assetName(tag, platform(os, cpu)))
+).join("\n")
+
+async function directory(t) {
+  const dir = await mkdtemp(join(tmpdir(), "archbase-agent-"))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  return dir
+}
+
+test("package pins all six release archives and refuses an incomplete manifest", async t => {
+  const parent = await directory(t)
+  const output = join(parent, "plugin")
+  await pack(tag, manifest, output)
+  const lock = JSON.parse(await readFile(join(output, "runtime.json")))
+  assert.equal(Object.keys(lock.assets).length, 6)
+  for (const file of ["mcp.json", ".cursor-plugin/plugin.json", "hooks/hooks.json"]) {
+    assert.ok(JSON.parse(await readFile(join(output, file))))
+  }
+  await assert.rejects(pack(tag, manifest, output), /EEXIST/)
+  await assert.rejects(pack(tag, "", join(parent, "missing")), /checksum/)
+  await assert.rejects(pack(tag, manifest + "\n" + manifest, join(parent, "duplicate")), /duplicate/)
+  assert.throws(() => platform("unsupported", "x64"))
+  assert.throws(() => assetName("v1.0.0-rc.1", platform()))
+  await assert.rejects(workspaceRoot("../outside"))
+})
+
+test("first use rejects a mismatched archive and offline use cannot download", async t => {
+  const parent = await directory(t)
+  const lock = { tag, assets: { [assetName(tag, platform())]: "a".repeat(64) } }
+  const fetchArchive = async address => {
+    assert.match(address, /^https:\/\/github.com\/EnzoCaetano015\/Archbase\/releases\/download\//)
+    return Buffer.from("corrupt")
+  }
+  await assert.rejects(provision(lock, { parent, fetchArchive }), /SHA-256/)
+  await assert.rejects(provision(lock, { parent, offline: true, fetchArchive }), /ENOENT/)
+})
+
+test("verified runtime is cached, reused offline and checked for tampering", { skip: !process.env.ARCHBASE_TEST_RELEASE }, async t => {
+  const parent = await directory(t)
+  const release = process.env.ARCHBASE_TEST_RELEASE
+  const packaged = join(parent, "plugin")
+  await pack(tag, await readFile(join(release, `arc_${tag}_SHA256SUMS.txt`), "utf8"), packaged)
+  const lock = JSON.parse(await readFile(join(packaged, "runtime.json")))
+  const fetchArchive = async () => readFile(join(release, assetName(tag, platform())))
+  const [first, second] = await Promise.all([provision(lock, { parent, fetchArchive }), provision(lock, { parent, fetchArchive })])
+  assert.equal(first, second)
+  assert.equal(await provision(lock, { parent, offline: true }), first)
+  await writeFile(first, "unexpected")
+  await assert.rejects(provision(lock, { parent, offline: true }), /differs/)
+})

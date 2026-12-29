@@ -1,0 +1,9 @@
+{
+  "name": "archbase-agent",
+  "displayName": "Archbase Agent",
+  "version": "0.1.0",
+  "description": "Configure, verify and migrate local project architecture in Cursor.",
+  "author": { "name": "Archbase contributors" },
+  "license": "MIT",
+  "keywords": ["architecture", "archbase", "mcp", "verification"]
+}

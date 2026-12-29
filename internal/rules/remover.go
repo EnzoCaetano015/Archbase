@@ -108,6 +108,19 @@ func (e *Exporter) RemoveContext(ctx context.Context, id string, options RemoveO
 	return result, nil
 }
 
+// ManagedCandidate identifies files that may contain owned instructions.
+func ManagedCandidate(relative string) bool {
+	if isAgentsPath(relative) || filepath.Base(relative) == "CLAUDE.md" || isOwnedExportPath(relative) {
+		return true
+	}
+	for _, entry := range entryPaths {
+		if relative == entry {
+			return true
+		}
+	}
+	return false
+}
+
 func isAgentsPath(relative string) bool {
 	return filepath.Base(filepath.FromSlash(relative)) == "AGENTS.md"
 }
