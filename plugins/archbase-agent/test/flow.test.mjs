@@ -33,7 +33,8 @@ test("packaged agent, confirmation, restart, verification and pre-push", {
     await rm(parent, { recursive: true, force: true })
   })
   await mkdir(root)
-  await pack("v9.8.7", await readFile(join(release, "arc_v9.8.7_SHA256SUMS.txt"), "utf8"), plugin)
+  const tag = process.env.ARCHBASE_TEST_TAG ?? "v9.8.7"
+  await pack(tag, await readFile(join(release, `arc_${tag}_SHA256SUMS.txt`), "utf8"), plugin)
   const lock = JSON.parse(await readFile(join(plugin, "runtime.json")))
   await provision(lock, { parent, fetchArchive: () => readFile(join(release, assetName(lock.tag, platform()))) })
   function git(args, expected = 0, extra = {}) {
@@ -101,6 +102,16 @@ test("packaged agent, confirmation, restart, verification and pre-push", {
     return result.structuredContent
   }
 
+  function feedback(event, watch = "1") {
+    const result = spawnSync(process.execPath, [join(plugin, "scripts", "check.mjs")], {
+      cwd: root, env: { ...env, ARCHBASE_WATCH: watch }, encoding: "utf8", timeout: 20000,
+      input: JSON.stringify({ workspace_roots: [root], ...event }),
+    })
+    assert.equal(result.status, 0, result.stderr || result.error?.message)
+    assert.equal(result.stderr, "")
+    return JSON.parse(result.stdout)
+  }
+  const edit = { hook_event_name: "postToolUse", tool_name: "Write", tool_input: { file_path: source } }
   await start()
   await change({ action: "create_pattern", name: "demo", scope: "." }, false)
   await assert.rejects(readFile(join(root, ".archbase", "scopes.yaml")), /ENOENT/)
@@ -125,6 +136,9 @@ checks:
   await start()
   const verified = await tool("verify_architecture", { files: ["main.go"] })
   assert.equal(verified.structuredContent.findings.length, 1)
+  assert.match(feedback(edit).additional_context, /main\.go:2 local\/demo@1\/storage \(high\)/)
+  assert.match(feedback({ hook_event_name: "sessionStart" }).additional_context, /main\.go:2/)
+  assert.deepEqual(feedback(edit, "0"), {})
   const plan = await tool("plan_migration", {})
   assert.equal(plan.structuredContent.target.steps.length, 1)
   await change({ action: "install_guard" })
@@ -136,6 +150,7 @@ checks:
   await start()
   const fixed = await change({ action: "correct", file: "main.go", before: "example.com/storage", after: "example.com/port" })
   assert.equal(fixed.verification.findings.length, 0)
+  assert.deepEqual(feedback(edit), {})
   await close()
   git(["add", "main.go"])
   git(["commit", "-m", "corrected"])

@@ -96,6 +96,22 @@ func write(t *testing.T, root, name, value string) {
 	}
 }
 
+func TestCursorInvalidCallKeepsSessionOpen(t *testing.T) {
+	t.Setenv("ARCHBASE_WATCH", "0")
+	client := connect(t, project(t), nil)
+	_, err := client.CallTool(t.Context(), &mcp.CallToolParams{
+		Name: "unknown_tool", Arguments: map[string]any{},
+	})
+	if err == nil {
+		t.Fatal("unknown tool was accepted")
+	}
+	call(t, client, "architecture_catalog", map[string]any{}, false)
+	selected := call(t, client, "architecture_catalog", map[string]any{"ruleId": "architecture/next-modular@1"}, false)
+	if !strings.Contains(selected.Content[0].(*mcp.TextContent).Text, "schemaVersion: 1") {
+		t.Fatal("expected readable YAML in the selected rule")
+	}
+}
+
 func TestCursorApproval(t *testing.T) {
 	t.Setenv("ARCHBASE_WATCH", "0")
 	for _, mode := range []string{"unsupported", "decline", "cancel", "unexpected-fields", "stale", "approve"} {
@@ -172,6 +188,8 @@ func TestCursorSetupAndManagement(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	client := connect(t, p, nil)
+	call(t, client, "architecture_catalog", map[string]any{"ruleId": "architecture/next-modular@1"}, false)
 	state, err := p.catalog(t.Context(), "architecture/next-modular@1")
 	if err != nil || len(state.Installed) != 1 || !strings.Contains(strings.Join(state.Evidence, " "), "package.json: next") {
 		t.Fatal(state, err)

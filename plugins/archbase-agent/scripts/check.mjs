@@ -13,9 +13,10 @@ async function check() {
   if (event.workspace_roots?.length !== 1) return {}
   const root = await workspaceRoot(event.workspace_roots[0])
   const flags = ["verify", "--project-root", root, "--json", "--no-history"]
-  if (event.file_path) {
-    if (!isAbsolute(event.file_path)) return {}
-    const file = relative(root, event.file_path).replaceAll("\\", "/")
+  const edited = event.tool_input?.file_path ?? event.file_path
+  if (edited) {
+    if (typeof edited !== "string" || !isAbsolute(edited)) return {}
+    const file = relative(root, edited).replaceAll("\\", "/")
     if (!file || file.startsWith("../") || isAbsolute(file)) return {}
     flags.push("--file", file)
   }
