@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { spawn, spawnSync } from "node:child_process"
-import { mkdtemp, mkdir, readFile, writeFile, rm } from "node:fs/promises"
+import { mkdtemp, mkdir, readFile, writeFile, rm, realpath } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createInterface } from "node:readline"
@@ -14,7 +14,7 @@ import { assetName, platform, provision } from "../scripts/runtime.mjs"
 test("packaged agent, confirmation, restart, verification and pre-push", {
   skip: !process.env.ARCHBASE_TEST_RELEASE, timeout: 90000,
 }, async t => {
-  const parent = await mkdtemp(join(tmpdir(), "archbase-agent-flow-"))
+  const parent = await mkdtemp(join(await realpath(tmpdir()), "archbase-agent-flow-"))
   const root = join(parent, "workspace")
   const remote = join(parent, "remote.git")
   const plugin = join(parent, "package")

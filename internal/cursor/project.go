@@ -101,6 +101,17 @@ type plan struct {
 
 type snapshot map[string][]byte
 
+// macOS exposes its temporary directory through /var, a link to /private/var.
+// Resolve only the system scratch parent before creating a private directory.
+// Project paths still go through the strict no-link component walk.
+func scratchDir(pattern string) (string, error) {
+	parent, err := filepath.EvalSymlinks(os.TempDir())
+	if err != nil {
+		return "", err
+	}
+	return os.MkdirTemp(parent, pattern)
+}
+
 // Copy only managed inputs into a private scratch workspace. Never copy the
 // project tree, credentials, dependencies, Git data or verification history.
 func capture(ctx context.Context, root string) (snapshot, error) {
@@ -226,7 +237,7 @@ func (p *Project) prepare(ctx context.Context, op operation) (plan, error) {
 	if err != nil {
 		return plan{}, err
 	}
-	dir, err := os.MkdirTemp("", "archbase-cursor-*")
+	dir, err := scratchDir("archbase-cursor-*")
 	if err != nil {
 		return plan{}, err
 	}

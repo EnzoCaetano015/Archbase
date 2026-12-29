@@ -24,7 +24,7 @@ func (p *Project) migration(ctx context.Context, input migrationInput) (migratio
 		if input.Scope != "" && input.Scope != "." && !diagnostics.ProjectPath(input.Scope) {
 			return migrationResult{}, diagnostics.ErrBoundary
 		}
-		dir, err := os.MkdirTemp("", "archbase-target-*")
+		dir, err := scratchDir("archbase-target-*")
 		if err != nil {
 			return migrationResult{}, err
 		}

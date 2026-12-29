@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -200,6 +201,15 @@ checks:
 
 func TestCursorVerificationMigrationAndCorrection(t *testing.T) {
 	p := project(t)
+	if runtime.GOOS != "windows" {
+		// Reproduce the linked system temp directory used by macOS.
+		temp := t.TempDir()
+		alias := filepath.Join(t.TempDir(), "temp")
+		if err := os.Symlink(temp, alias); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("TMPDIR", alias)
+	}
 	apply(t, p, operation{Action: "create_pattern", Scope: "internal", Name: "services"})
 	apply(t, p, operation{Action: "create_rule", Rule: "local/domain@1", YAML: ruleText})
 	apply(t, p, operation{Action: "edit_rule", Rule: "local/domain@1", YAML: strings.Replace(ruleText, "high", "medium", 1)})
