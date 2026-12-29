@@ -6,7 +6,7 @@ import { join } from "node:path"
 import { pack } from "../package.mjs"
 import { assetName, platform, provision, workspaceRoot } from "../scripts/runtime.mjs"
 
-const tag = "v9.8.7"
+const tag = process.env.ARCHBASE_TEST_TAG ?? "v9.8.7"
 const manifest = ["linux", "darwin", "win32"].flatMap(os =>
   ["x64", "arm64"].map(cpu => "a".repeat(64) + "  " + assetName(tag, platform(os, cpu)))
 ).join("\n")

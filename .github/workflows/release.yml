@@ -108,6 +108,9 @@ jobs:
         with:
           go-version: "1.27.x"
           cache: true
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
       - name: Validate stable release tag
         id: release
         env:
@@ -150,6 +153,8 @@ jobs:
           source_epoch="$(git show -s --format=%ct "$GITHUB_SHA")"
           go run ./internal/release/cmd/package -tag "$RELEASE_TAG" -source-epoch "$source_epoch" -output dist
           go run ./internal/release/cmd/package -tag "$RELEASE_TAG" -source-epoch "$source_epoch" -output dist-repeat
+          python3 .github/scripts/package_cursor.py "$RELEASE_TAG" dist
+          python3 .github/scripts/package_cursor.py "$RELEASE_TAG" dist-repeat
       - name: Verify reproducibility, checksums, and injected version
         env:
           RELEASE_TAG: ${{ inputs.version }}
@@ -159,6 +164,8 @@ jobs:
           version="${RELEASE_TAG#v}"
           checksum="dist/arc_v${version}_SHA256SUMS.txt"
           (cd dist && sha256sum --check "$(basename "$checksum")")
+          (cd dist && sha256sum --check "archbase-agent_${RELEASE_TAG}_cursor.zip.sha256")
+          ARCHBASE_TEST_TAG="$RELEASE_TAG" ARCHBASE_TEST_RELEASE="$PWD/dist" node --test plugins/archbase-agent/test/*.test.mjs
           mkdir release-smoke
           tar -xzf "dist/arc_v${version}_linux_amd64.tar.gz" -C release-smoke
           test "$(./release-smoke/arc version)" = "arc ${version}"
@@ -223,6 +230,7 @@ jobs:
           - Linux: official distribution.
           - macOS: unsigned preview; Gatekeeper may warn or block the executable.
           - Windows: unsigned preview; Smart App Control may block the executable.
+          - Cursor: extract the `archbase-agent_*_cursor.zip` package into `~/.cursor/plugins/local/` and reload Cursor. See the [installation guide](https://github.com/EnzoCaetano015/Archbase/blob/main/docs/cursor-agent.md).
           EOF
           } > "$notes_file"
           gh release create "$RELEASE_TAG" dist/* --verify-tag --generate-notes --notes-file "$notes_file" --title "Archbase $RELEASE_TAG"

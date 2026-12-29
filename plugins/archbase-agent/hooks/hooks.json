@@ -1,11 +1,11 @@
 {
   "version": 1,
   "hooks": {
-    "afterFileEdit": [
+    "sessionStart": [
       { "command": "node \"${CURSOR_PLUGIN_ROOT}/scripts/check.mjs\"" }
     ],
-    "beforeSubmitPrompt": [
-      { "command": "node \"${CURSOR_PLUGIN_ROOT}/scripts/check.mjs\"" }
+    "postToolUse": [
+      { "matcher": "^(Write|Delete)$", "command": "node \"${CURSOR_PLUGIN_ROOT}/scripts/check.mjs\"" }
     ]
   }
 }

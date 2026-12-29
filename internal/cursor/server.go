@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/EnzoCaetano015/Archbase/internal/contracts"
 	"github.com/EnzoCaetano015/Archbase/internal/diagnostics"
 	archmcp "github.com/EnzoCaetano015/Archbase/internal/mcp"
 	"github.com/EnzoCaetano015/Archbase/internal/rules"
@@ -160,7 +161,7 @@ func (p *Project) Server(ctx context.Context) (*mcp.Server, error) {
 	server.AddReceivingMiddleware(func(next mcp.MethodHandler) mcp.MethodHandler {
 		return func(callCtx context.Context, method string, req mcp.Request) (mcp.Result, error) {
 			result, err := next(callCtx, method, req)
-			if failed, ok := result.(*mcp.CallToolResult); ok && failed.IsError {
+			if failed, ok := result.(*mcp.CallToolResult); ok && failed != nil && failed.IsError {
 				// The SDK fills structuredContent with the zero value of the
 				// success type. Cursor validates that field even on errors.
 				// Keep the JSON diagnostic in the text content only.
@@ -225,10 +226,23 @@ type catalogInput struct {
 	ID string `json:"ruleId,omitempty" jsonschema:"optional rule ID to inspect"`
 }
 
+// The MCP schema treats []byte as an array, but JSON encodes it as base64.
+// Send the canonical YAML as text so the agent can inspect and edit it.
+type catalogRule struct {
+	Entry      rules.Entry
+	Definition contracts.Rule
+	Content    string
+	Source     string
+}
+
+func describeRule(rule rules.Rule) catalogRule {
+	return catalogRule{Entry: rule.Entry, Definition: rule.Definition, Content: string(rule.Content), Source: rule.Source}
+}
+
 type catalogResult struct {
 	Choices   []rules.Entry `json:"choices"`
-	Installed []rules.Rule  `json:"installed"`
-	Selected  *rules.Rule   `json:"selected,omitempty"`
+	Installed []catalogRule `json:"installed"`
+	Selected  *catalogRule  `json:"selected,omitempty"`
 	Evidence  []string      `json:"evidence"`
 }
 
@@ -290,16 +304,20 @@ func (p *Project) catalog(ctx context.Context, id string) (catalogResult, error)
 	if err != nil {
 		return catalogResult{}, err
 	}
-	result := catalogResult{Choices: listed.Entries, Installed: installed, Evidence: []string{}}
+	result := catalogResult{Choices: listed.Entries, Installed: make([]catalogRule, 0, len(installed)), Evidence: []string{}}
+	for _, rule := range installed {
+		result.Installed = append(result.Installed, describeRule(rule))
+	}
 	if id != "" {
 		if i := slices.IndexFunc(installed, func(rule rules.Rule) bool { return rule.Definition.ID == id }); i >= 0 {
-			result.Selected = &installed[i]
+			result.Selected = &result.Installed[i]
 		} else {
 			selected, err := p.rules.Resolve(ctx, id)
 			if err != nil {
 				return catalogResult{}, err
 			}
-			result.Selected = &selected.Rule
+			rule := describeRule(selected.Rule)
+			result.Selected = &rule
 		}
 	}
 	reader, err := diagnostics.OpenRoot(ctx, p.root, diagnostics.DefaultLimits)

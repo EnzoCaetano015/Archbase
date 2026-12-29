@@ -4,7 +4,7 @@ The plugin connects a single local Cursor workspace to the Go core. It uses the 
 
 ## Installation and compatibility
 
-Use a packaged plugin directory containing `.cursor-plugin/plugin.json` and `runtime.json`. The latter pins a compatible stable Archbase tag and the SHA-256 of each release archive. The source directory is a packaging input. A release containing the Cursor server is required for public installation.
+Download `archbase-agent_<tag>_cursor.zip` and its `.zip.sha256` file from the [Archbase release](https://github.com/EnzoCaetano015/Archbase/releases/latest). Compare the archive's SHA-256 with the checksum file before extraction. The package includes `.cursor-plugin/plugin.json` and `runtime.json`, which pins the matching stable Archbase tag and each runtime archive's SHA-256.
 
 | Platform | Architectures | Distribution |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Use a packaged plugin directory containing `.cursor-plugin/plugin.json` and `run
 
 The launcher uses Node.js 22 or later on the existing PATH and the system `tar` utility. Git is required for the optional local guard. The plugin needs no manually installed `arc` and makes no PATH changes. It requires a Cursor client with local stdio MCP, workspace and plugin path expansion, and form elicitation. Use a single local project folder. A remote or multi-root workspace needs a separately selected local folder.
 
-1. Install the packaged directory through Cursor's local plugin mechanism. In **Customize → MCPs**, check that `archbase-agent` is connected. If the project server is disabled, review its command and enable the source for that workspace. Start a new chat and check that the skill is available.
+1. Extract the ZIP into `~/.cursor/plugins/local/` so the manifest is at `~/.cursor/plugins/local/archbase-agent/.cursor-plugin/plugin.json`. On Windows, use `%USERPROFILE%\.cursor\plugins\local`. Reload Cursor, open one local project and check **Customize → Plugins** for Archbase Agent. In **Customize → MCPs**, check that `archbase-agent` is connected. If the server is disabled, review its command and enable the source. Start a new chat and check that the skill is available.
 2. On first use, allow access to the official GitHub release. The launcher selects the OS and CPU archive, verifies the pinned digest, extracts only `arc` or `arc.exe`, checks its version and publishes it to `~/.archbase-cursor/<tag>-<os>-<arch>/`. The archive and executable are checked again on reuse. Once provisioned, the server and guard work offline.
 3. In the chat, ask “Configure the architecture of this project with Archbase.” Choose a pattern, rule and scope from the detected options. Review the proposed changes and confirm only the intended operation in the Cursor form.
 
@@ -68,7 +68,7 @@ For a correction, review the exact replacement before confirming. The server rej
 
 ## Continuous feedback
 
-The server polls bounded file metadata every two seconds while connected, groups nearby changes and rechecks only when the snapshot changes. It retains the latest result in memory. Agent hooks check edited files and can supply context to the chat before a prompt. The client controls whether MCP log notifications appear in the UI. Use `latest_diagnostics` or `verify_architecture` to inspect results explicitly. Set `ARCHBASE_WATCH=0` in the local Cursor process environment and restart to disable background checks and hooks.
+The server polls bounded file metadata every two seconds while connected, groups nearby changes and rechecks only when the snapshot changes. It retains the latest result in memory, including manual saves. The `sessionStart` hook checks the project when a conversation starts. The `postToolUse` hook checks agent writes and deletions and supplies findings to the chat. Cursor controls whether MCP log notifications appear in the UI. Use `latest_diagnostics` or `verify_architecture` to inspect results explicitly. Set `ARCHBASE_WATCH=0` in the local Cursor process environment and restart to disable background checks and hooks.
 
 Structural checks work across languages. Import checks currently cover Go. Prose-only rules, unsupported languages, partial checks and files with no applicable checks have the same limits as the CLI. Monitoring does not save verification history.
 
@@ -96,12 +96,12 @@ To update, install the new plugin package. A different pinned tag provisions a s
 
 ## Packaging and validation
 
-Use a stable release checksum manifest from the matching build. The output directory must be new.
+The release workflow builds the ZIP and its checksum twice and compares both outputs. For a local build, use the checksum manifest from the matching stable release and a directory without an existing plugin archive.
 
 ```sh
-node plugins/archbase-agent/package.mjs vX.Y.Z dist/arc_vX.Y.Z_SHA256SUMS.txt dist/archbase-agent
+python3 .github/scripts/package_cursor.py vX.Y.Z dist
+ARCHBASE_TEST_TAG=vX.Y.Z ARCHBASE_TEST_RELEASE="$PWD/dist" node --test plugins/archbase-agent/test/*.test.mjs
 go test ./internal/cursor ./internal/mcp ./internal/diagnostics
-node --test plugins/archbase-agent/test/*.test.mjs
 ```
 
 For the full local fixture, build `v9.8.7` with `internal/release/cmd/package` in a temporary directory and set `ARCHBASE_TEST_RELEASE` to that directory. The fixture uses a local MCP client, a bare Git remote and local release archives. It tests refusal, installation, restart, verification, planning, a blocked push, an explicit bypass, correction and removal. Test the same flow in the actual Cursor chat before public distribution, including automatic tool approval with a declined form.
