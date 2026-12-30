@@ -121,16 +121,16 @@ func (o Operations) Run(ctx context.Context, r Request) (Result, error) {
 		listed, err := patterns.List(ctx)
 		result.Patterns, result.Warnings = listed.Entries, listed.Warnings
 		if err == nil && r.WithNames {
-			result.Names = make(map[string]string)
+			result.Names = make(map[string]string, len(listed.Entries))
 			for _, entry := range listed.Entries {
 				if err := ctx.Err(); err != nil {
 					return result, err
 				}
-				resolved, err := patterns.Resolve(ctx, entry.ID.String())
+				resolved, err := patterns.ResolveManifest(ctx, entry.ID.String())
 				if err != nil {
 					return result, err
 				}
-				result.Names[entry.ID.String()] = resolved.Pattern.Bundle.Manifest.Name
+				result.Names[entry.ID.String()] = resolved.Manifest.Name
 			}
 		}
 		return result, err
@@ -165,7 +165,7 @@ func (o Operations) Run(ctx context.Context, r Request) (Result, error) {
 			listed, err := rules.List(ctx)
 			result.Rules, result.Warnings = listed.Entries, listed.Warnings
 			if err == nil && r.WithNames {
-				result.Names = make(map[string]string)
+				result.Names = make(map[string]string, len(listed.Entries))
 				for _, entry := range listed.Entries {
 					if err := ctx.Err(); err != nil {
 						return result, err
