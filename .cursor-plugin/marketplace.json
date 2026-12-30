@@ -1,0 +1,11 @@
+{
+  "name": "archbase",
+  "owner": { "name": "Archbase contributors" },
+  "plugins": [
+    {
+      "name": "archbase-agent",
+      "source": "plugins/archbase-agent",
+      "description": "Configure, verify and migrate local project architecture in Cursor."
+    }
+  ]
+}

@@ -4,6 +4,16 @@ The plugin connects a single local Cursor workspace to the Go core. It uses the 
 
 ## Installation and compatibility
 
+The repository's [marketplace manifest](../.cursor-plugin/marketplace.json) points to the [Archbase Agent plugin](../plugins/archbase-agent/README.md). Once the listing is approved, open **Customize → Browse Marketplace** in Cursor and select **Archbase Agent → Add to Cursor → Add to Project**. Use a single local project. If the editor reports `Workspace collection is not available`, use **Agents Window → Customize** to install it for that project, then open the project in the editor.
+
+Before installation, check **Customize → MCPs** for existing `archbase-agent` sources. Remove old test copies and disable any standalone server with the same name in your test projects. A duplicate server can answer a tool call using another project's configuration. In the editor, confirm that the plugin provides the server and that `list_project_scopes` matches the project's `.archbase/scopes.yaml` before requesting changes.
+
+### Test the repository before publication
+
+With the desired commit checked out in a local Git repository, open **Customize → Plugins → Add → From Local Repository** and select the repository root containing `.cursor-plugin/marketplace.json`. Select **Archbase Agent** from the imported catalog and install it for the test project. In Cursor 3.36.19 on Windows this route worked when automatic discovery of the extracted ZIP did not. If Git reports `missing config value GIT_CONFIG_VALUE_0` when resolving the local repository, restart Cursor from the Windows Start menu and reopen the project.
+
+### Local installation from a release
+
 Download `archbase-agent_<tag>_cursor.zip` and its `.zip.sha256` file from the [Archbase release](https://github.com/EnzoCaetano015/Archbase/releases/latest). Compare the archive's SHA-256 with the checksum file before extraction. The package includes `.cursor-plugin/plugin.json` and `runtime.json`, which pins the matching stable Archbase tag and each runtime archive's SHA-256.
 
 | Platform | Architectures | Distribution |
@@ -14,7 +24,7 @@ Download `archbase-agent_<tag>_cursor.zip` and its `.zip.sha256` file from the [
 
 The launcher uses Node.js 22 or later on the existing PATH and the system `tar` utility. Git is required for the optional local guard. The plugin needs no manually installed `arc` and makes no PATH changes. It requires a Cursor client with local stdio MCP, workspace and plugin path expansion, and form elicitation. Use a single local project folder. A remote or multi-root workspace needs a separately selected local folder.
 
-1. Extract the ZIP into `~/.cursor/plugins/local/` so the manifest is at `~/.cursor/plugins/local/archbase-agent/.cursor-plugin/plugin.json`. On Windows, use `%USERPROFILE%\.cursor\plugins\local`. Reload Cursor, open one local project and check **Customize → Plugins** for Archbase Agent. In **Customize → MCPs**, check that `archbase-agent` is connected. If the server is disabled, review its command and enable the source. Start a new chat and check that the skill is available.
+1. Extract the ZIP into `~/.cursor/plugins/local/` so the manifest is at `~/.cursor/plugins/local/archbase-agent/.cursor-plugin/plugin.json`. On Windows, use `%USERPROFILE%\.cursor\plugins\local`. Reload Cursor and open one local project. In clients that discover local plugins automatically, check **Customize → Plugins** for Archbase Agent. In **Customize → MCPs**, check that `archbase-agent` is connected. If the server is disabled, review its command and enable the source. Start a new chat and check that the skill is available.
 2. On first use, allow access to the official GitHub release. The launcher selects the OS and CPU archive, verifies the pinned digest, extracts only `arc` or `arc.exe`, checks its version and publishes it to `~/.archbase-cursor/<tag>-<os>-<arch>/`. The archive and executable are checked again on reuse. Once provisioned, the server and guard work offline.
 3. In the chat, ask “Configure the architecture of this project with Archbase.” Choose a pattern, rule and scope from the detected options. Review the proposed changes and confirm only the intended operation in the Cursor form.
 
@@ -92,7 +102,7 @@ On Windows, use Git Bash for this example. The guard is local and removable. It 
 
 - **Missing runtime or checksum mismatch** — Check that the package includes `runtime.json` and that the matching official release is available. Verify the installation directory and executable permissions. Do not run a failed download.
 - **No confirmation form** — Check the client's MCP form support and reopen the project. Missing or declined approval leaves the project untouched.
-- **`workspace_mismatch`** — In the intended window, open **Customize → MCPs → archbase-agent → Reload**. Retry the read before requesting a new preview. Check the project path in the confirmation form. Use only the server supplied by the plugin.
+- **`workspace_mismatch` or missing tools** — Open the intended local folder in the editor and use **Customize → MCPs → archbase-agent → Reload**. The standalone Agents window may not supply a workspace path to the plugin. Retry the read before requesting a new preview. Check the project path in the confirmation form. Use only the server supplied by the plugin.
 - **Stale review** — Request a new diff after edits or restarting the IDE.
 - **No measurable checks** — Inspect the active scope and add explicit checks to an applicable rule. An architecture described only in prose has no executable checks.
 - **Guard unavailable** — Confirm Git is installed, the hook is inside the workspace and the runtime still exists. Remove the guard before deleting its runtime.
@@ -100,6 +110,8 @@ On Windows, use Git Bash for this example. The guard is local and removable. It 
 To update, install the new plugin package. A different pinned tag provisions a separate cache entry. Remove and reinstall the guard to point it at the new runtime. To uninstall, first request `remove_guard` if it was installed, then remove the plugin from Cursor. Optional cache cleanup is safe after closing the runtime and checking that no other project uses it. Keep `.archbase/` and all project instructions.
 
 ## Packaging and validation
+
+For Marketplace submission, use the public repository URL. Before submission or a plugin update, check that the committed `plugins/archbase-agent/runtime.json` matches the `runtime.json` in the published plugin ZIP and that the plugin scripts target that release. Update the plugin manifest version when publishing changes. Test with `ARCHBASE_TEST_TAG` set to the pinned tag and `ARCHBASE_TEST_RELEASE` set to the directory containing its official archives and checksum manifest. The [publisher application](https://cursor.com/marketplace/publish) requires a signed-in account. The store reviews submissions before listing them.
 
 The release workflow builds the ZIP and its checksum twice and compares both outputs. For a local build, use the checksum manifest from the matching stable release and a directory without an existing plugin archive.
 
