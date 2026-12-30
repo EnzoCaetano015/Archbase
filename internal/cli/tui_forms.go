@@ -103,28 +103,18 @@ func (m *uiModel) focusField(index int) tea.Cmd {
 
 func (m *uiModel) updateForm(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if key, ok := msg.(tea.KeyPressMsg); ok {
-		switch key.String() {
+		action := key.String()
+		switch action {
 		case "tab":
 			return m, m.focusField(m.focus + 1)
 		case "shift+tab":
 			return m, m.focusField(m.focus - 1)
 		case "ctrl+s":
 			return m.reviewForm()
-		case "enter":
-			if m.focus == len(m.fields) {
+		case "enter", "left", "right", " ", "space":
+			if m.focus == len(m.fields) && action == "enter" {
 				return m.reviewForm()
 			}
-			field := &m.fields[m.focus]
-			if field.checkbox {
-				field.checked = !field.checked
-				return m, nil
-			}
-			if len(field.choices) > 0 {
-				field.choice = (field.choice + 1) % len(field.choices)
-				return m, nil
-			}
-			return m, m.focusField(m.focus + 1)
-		case "left", "right", " ", "space":
 			if m.focus < len(m.fields) {
 				field := &m.fields[m.focus]
 				if field.checkbox {
@@ -133,11 +123,14 @@ func (m *uiModel) updateForm(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 				if len(field.choices) > 0 {
 					delta := 1
-					if key.String() == "left" {
+					if action == "left" {
 						delta = len(field.choices) - 1
 					}
 					field.choice = (field.choice + delta) % len(field.choices)
 					return m, nil
+				}
+				if action == "enter" {
+					return m, m.focusField(m.focus + 1)
 				}
 			}
 		}

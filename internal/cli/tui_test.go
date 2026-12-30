@@ -262,6 +262,80 @@ func TestUIPaletteSearchAndEscapePreserveForm(t *testing.T) {
 	}
 }
 
+func TestUICatalogAndPaletteSelection(t *testing.T) {
+	m := testUI(t)
+	m.screen = catalogScreen
+	for _, key := range []rune{tea.KeyDown, tea.KeyPgDown, tea.KeyUp, tea.KeyPgUp, tea.KeyEnter} {
+		if _, cmd := m.Update(keyPress(key)); cmd != nil || m.selected != 0 {
+			t.Fatal("empty catalog moved or submitted")
+		}
+	}
+	m.entries = make([]catalogEntry, 7)
+	m.entries[0].name = "Example"
+	m.Update(keyPress(tea.KeyPgDown))
+	if m.selected != 5 {
+		t.Fatal("page size changed")
+	}
+	m.Update(keyPress(tea.KeyPgDown))
+	if m.selected != 6 {
+		t.Fatal("selection exceeded the catalog")
+	}
+	m.Update(keyPress('/'))
+	m.Update(tea.PasteMsg{Content: " EXAMPLE "})
+	if m.selected != 0 || len(m.filteredEntries()) != 1 {
+		t.Fatal("catalog search must trim spaces and reset selection")
+	}
+	m.Update(ctrl('p'))
+	m.Update(keyPress(tea.KeyDown))
+	m.Update(tea.PasteMsg{Content: "  registry  "})
+	if m.paletteSelected != 0 || len(m.paletteItems()) != 0 {
+		t.Fatal("palette search must preserve spaces and reset selection")
+	}
+	if _, cmd := m.Update(keyPress(tea.KeyEnter)); cmd != nil || !m.palette {
+		t.Fatal("empty palette submitted an action")
+	}
+}
+
+func TestUIFormNavigationAndControls(t *testing.T) {
+	m := testUI(t)
+	m.openForm("rules add", "architecture/next-modular@1")
+	m.Update(keyPress(tea.KeyEnter))
+	if m.focus != 1 || m.fields[0].input.Focused() {
+		t.Fatal("enter must advance from the text field")
+	}
+	for _, tc := range []struct {
+		key  rune
+		want string
+	}{{tea.KeyLeft, "copilot"}, {tea.KeyRight, "agents"}, {tea.KeyEnter, "claude"}, {' ', "cursor"}} {
+		m.Update(keyPress(tc.key))
+		if m.formValue("format") != tc.want || m.focus != 1 {
+			t.Fatalf("choice after %v: %s", tc.key, m.formValue("format"))
+		}
+	}
+	m.Update(keyPress(tea.KeyTab))
+	if !m.fields[2].input.Focused() {
+		t.Fatal("tab did not focus the path input")
+	}
+	m.Update(keyPress(tea.KeyTab))
+	m.Update(keyPress(' '))
+	if m.formValue("overwrite") != "true" {
+		t.Fatal("space did not toggle the checkbox")
+	}
+	m.Update(keyPress(tea.KeyEnter))
+	if m.formValue("overwrite") != "false" || m.focus != 3 {
+		t.Fatal("enter did not toggle the checkbox")
+	}
+	m.Update(keyPress(tea.KeyTab))
+	m.Update(keyPress(tea.KeyTab))
+	if m.focus != 0 || !m.fields[0].input.Focused() {
+		t.Fatal("focus did not wrap to the first field")
+	}
+	m.Update(tea.KeyPressMsg{Code: tea.KeyTab, Mod: tea.ModShift})
+	if m.focus != len(m.fields) {
+		t.Fatal("reverse focus did not wrap to the review button")
+	}
+}
+
 func TestUISettingsAreSessionOnlyAndValidateBeforeCommit(t *testing.T) {
 	m := testUI(t)
 	m.openForm("settings", "")
