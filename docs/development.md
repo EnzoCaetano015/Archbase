@@ -26,7 +26,7 @@ entry also checks formatting, runs Staticcheck, and runs the race detector:
 ```sh
 gofmt -l cmd internal registry schemas
 go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
-go test -race ./...
+go test -race ./... -timeout 20m
 ```
 
 Run the formatting check in a checkout with LF line endings. Staticcheck

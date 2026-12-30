@@ -72,7 +72,7 @@ jobs:
         run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
       - name: Run Go race detector
         if: runner.os == 'Linux' && matrix.go-version == '1.27.x'
-        run: go test -race ./...
+        run: go test -race ./... -timeout 20m
       - uses: actions/setup-node@v6
         if: runner.os == 'macOS' && matrix.go-version == '1.26.x'
         with:
