@@ -87,7 +87,16 @@ test("packaged agent, confirmation, restart, verification and pre-push", {
     send({ method: "notifications/initialized" })
   }
   async function tool(name, args, approve = false) {
-    return request("tools/call", { name, arguments: args }, approve)
+    const hook = spawnSync(process.execPath, [join(plugin, "scripts", "workspace.mjs")], {
+      cwd: root, env, encoding: "utf8", timeout: 10000,
+      input: JSON.stringify({
+        workspace_roots: [process.platform === "win32" ? root.slice(0, 3) + root : root],
+        tool_name: `MCP:${name}`,
+        tool_input: Object.keys(args).length ? args : undefined,
+      }),
+    })
+    assert.equal(hook.status, 0, hook.stderr)
+    return request("tools/call", { name, arguments: JSON.parse(hook.stdout).updated_input }, approve)
   }
   async function change(args, approve = true) {
     const preview = await tool("preview_change", args)
@@ -113,6 +122,11 @@ test("packaged agent, confirmation, restart, verification and pre-push", {
   }
   const edit = { hook_event_name: "postToolUse", tool_name: "Write", tool_input: { file_path: source } }
   await start()
+  for (const args of [{}, { _archbaseWorkspace: remote }]) {
+    const rejected = await request("tools/call", { name: "list_project_scopes", arguments: args })
+    assert.equal(rejected.isError, true)
+    assert.equal(JSON.parse(rejected.content[0].text).code, "workspace_mismatch")
+  }
   await change({ action: "create_pattern", name: "demo", scope: "." }, false)
   await assert.rejects(readFile(join(root, ".archbase", "scopes.yaml")), /ENOENT/)
   await change({ action: "create_pattern", name: "demo", scope: "." })

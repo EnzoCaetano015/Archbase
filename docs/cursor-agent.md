@@ -33,7 +33,7 @@ flowchart LR
   Guard[Optional Git pre-push] --> Audit
 ```
 
-The launcher supplies the project root once. Tool arguments cannot switch it. Source paths must be project-relative. Project reads use the confined diagnostic reader and exclude credentials, dependency trees and Git internals. Guard management is restricted to the resolved pre-push hook inside the project. The plugin does not execute project code, fetch registry data or start an HTTP listener.
+The launcher supplies the project root once. The plugin's `preToolUse` hook adds the active window's root to every Archbase tool call. The server checks it before processing the request and rejects missing or mismatched roots. This protects against a stale connection when several Cursor windows are open. The check never changes the configured project. Source paths must be project-relative. Project reads use the confined diagnostic reader and exclude credentials, dependency trees and Git internals. Guard management is restricted to the resolved pre-push hook inside the project. The plugin does not execute project code, fetch registry data or start an HTTP listener.
 
 `preview_change` validates a typed request and returns changes with a single-use review ID. For architecture changes, the service prepares a private scratch copy of the managed inputs, runs the same workspace and rule services used by the CLI, and compares the resulting files. The scratch directory is removed after preparation. The actual workspace is untouched by the preview.
 
@@ -68,7 +68,11 @@ For a correction, review the exact replacement before confirming. The server rej
 
 ## Continuous feedback
 
-The server polls bounded file metadata every two seconds while connected, groups nearby changes and rechecks only when the snapshot changes. It retains the latest result in memory, including manual saves. The `sessionStart` hook checks the project when a conversation starts. The `postToolUse` hook checks agent writes and deletions and supplies findings to the chat. Cursor controls whether MCP log notifications appear in the UI. Use `latest_diagnostics` or `verify_architecture` to inspect results explicitly. Set `ARCHBASE_WATCH=0` in the local Cursor process environment and restart to disable background checks and hooks.
+The server polls bounded file metadata every two seconds while connected. It rechecks changes, including manual saves, and keeps the latest result in memory. A new violation after the initial scan triggers a desktop notification with the project, location, rule and severity. Saving unrelated changes to the same file does not repeat the same alert. A clean scan clears the alert.
+
+Desktop notifications require OS support and permission. Linux uses `/usr/bin/notify-send`, Windows uses the notification area and macOS uses `osascript`. The `sessionStart` and `postToolUse` hooks supply diagnostics to the chat when a conversation starts and after agent writes or deletions. During an idle chat, use `latest_diagnostics` to inspect the saved result without another scan. The client controls the display of MCP log notifications.
+
+Set `ARCHBASE_NOTIFY=0` in the local Cursor process environment to silence desktop alerts, or `ARCHBASE_WATCH=0` to disable background checks and hooks. Restart Cursor to apply the setting.
 
 Structural checks work across languages. Import checks currently cover Go. Prose-only rules, unsupported languages, partial checks and files with no applicable checks have the same limits as the CLI. Monitoring does not save verification history.
 
@@ -88,6 +92,7 @@ On Windows, use Git Bash for this example. The guard is local and removable. It 
 
 - **Missing runtime or checksum mismatch** — Check that the package includes `runtime.json` and that the matching official release is available. Verify the installation directory and executable permissions. Do not run a failed download.
 - **No confirmation form** — Check the client's MCP form support and reopen the project. Missing or declined approval leaves the project untouched.
+- **`workspace_mismatch`** — In the intended window, open **Customize → MCPs → archbase-agent → Reload**. Retry the read before requesting a new preview. Check the project path in the confirmation form. Use only the server supplied by the plugin.
 - **Stale review** — Request a new diff after edits or restarting the IDE.
 - **No measurable checks** — Inspect the active scope and add explicit checks to an applicable rule. An architecture described only in prose has no executable checks.
 - **Guard unavailable** — Confirm Git is installed, the hook is inside the workspace and the runtime still exists. Remove the guard before deleting its runtime.

@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"sync"
@@ -142,6 +144,30 @@ func toolFailure(code string, err error) *mcp.CallToolResult {
 	return &mcp.CallToolResult{IsError: true, Content: []mcp.Content{&mcp.TextContent{Text: string(data)}}}
 }
 
+// The hook supplies the active window's root as a consistency check.
+// It can never select a different project for the server.
+func (p *Project) checkWorkspace(req *mcp.CallToolRequest) bool {
+	var args map[string]json.RawMessage
+	if json.Unmarshal(req.Params.Arguments, &args) != nil {
+		return false
+	}
+	var root string
+	if json.Unmarshal(args["_archbaseWorkspace"], &root) != nil || !filepath.IsAbs(root) {
+		return false
+	}
+	root = filepath.Clean(root)
+	if root != p.root && !(runtime.GOOS == "windows" && strings.EqualFold(root, p.root)) {
+		return false
+	}
+	delete(args, "_archbaseWorkspace")
+	encoded, err := json.Marshal(args)
+	if err != nil {
+		return false
+	}
+	req.Params.Arguments = encoded
+	return true
+}
+
 func (p *Project) Server(ctx context.Context) (*mcp.Server, error) {
 	ws, err := p.workspace(p.root)
 	if err != nil {
@@ -160,6 +186,12 @@ func (p *Project) Server(ctx context.Context) (*mcp.Server, error) {
 	// Recent clients use server/discover instead of notifications/initialized.
 	server.AddReceivingMiddleware(func(next mcp.MethodHandler) mcp.MethodHandler {
 		return func(callCtx context.Context, method string, req mcp.Request) (mcp.Result, error) {
+			if p.plugin && method == "tools/call" {
+				call, ok := req.(*mcp.CallToolRequest)
+				if !ok || !p.checkWorkspace(call) {
+					return toolFailure("workspace_mismatch", errors.New("Cursor workspace is missing or differs from the server root. Reload archbase-agent under Customize > MCPs in this window.")), nil
+				}
+			}
 			result, err := next(callCtx, method, req)
 			if failed, ok := result.(*mcp.CallToolResult); ok && failed != nil && failed.IsError {
 				// The SDK fills structuredContent with the zero value of the
@@ -352,11 +384,12 @@ func (p *Project) catalog(ctx context.Context, id string) (catalogResult, error)
 	return result, reader.Verify()
 }
 
-func Run(ctx context.Context, root, version string) error {
+func Run(ctx context.Context, root, version string, plugin bool) error {
 	project, err := New(ctx, root, version)
 	if err != nil {
 		return err
 	}
+	project.plugin = plugin
 	server, err := project.Server(ctx)
 	if err != nil {
 		return err

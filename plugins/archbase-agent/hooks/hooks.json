@@ -1,6 +1,9 @@
 {
   "version": 1,
   "hooks": {
+    "preToolUse": [
+      { "matcher": "^MCP:(architecture_catalog|search_patterns|get_pattern|get_pattern_files|resolve_pattern|get_scope_rules|list_project_scopes|verify_architecture|latest_diagnostics|plan_migration|preview_change|apply_change)$", "command": "node \"${CURSOR_PLUGIN_ROOT}/scripts/workspace.mjs\"", "failClosed": true }
+    ],
     "sessionStart": [
       { "command": "node \"${CURSOR_PLUGIN_ROOT}/scripts/check.mjs\"" }
     ],
