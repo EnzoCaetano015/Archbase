@@ -62,7 +62,7 @@ func TestCharacterizationFlagAndArgumentErrors(t *testing.T) {
 }
 
 func TestCharacterizationMigrateUnreachableTarget(t *testing.T) {
-	root := t.TempDir()
+	root := doctorTempDir(t)
 	var stdout, stderr bytes.Buffer
 	code := Execute([]string{"--plain", "--project-root", root, "migrate", "plan", "--target", "missing-target"}, &stdout, &stderr, "dev")
 	if code != 2 {
