@@ -4,6 +4,8 @@
   "version": "0.1.0",
   "description": "Configure, verify and migrate local project architecture in Cursor.",
   "author": { "name": "Archbase contributors" },
+  "homepage": "https://archbase.caetanodev.com",
+  "repository": "https://github.com/EnzoCaetano015/Archbase",
   "license": "MIT",
   "keywords": ["architecture", "archbase", "mcp", "verification"]
 }

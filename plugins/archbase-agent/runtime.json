@@ -1,0 +1,11 @@
+{
+  "tag": "v0.12.1",
+  "assets": {
+    "arc_v0.12.1_linux_amd64.tar.gz": "6fee9df70c1e157f70a7ebd6459236095b9ec2ee11ce09c5deab05d1dd8aa53d",
+    "arc_v0.12.1_linux_arm64.tar.gz": "6794672a35b5edd27a565172f31a63c2d66fe30298ce4e0470220847f7da1e18",
+    "arc_v0.12.1_darwin_amd64.tar.gz": "97637a6e80f713c4c111cbad9e4534e54454674d801e2cd19e76a7145a32fef5",
+    "arc_v0.12.1_darwin_arm64.tar.gz": "f0693d019d4f30826bee1ca120def1b966c53b8890ea1a4ec550261976951ae2",
+    "arc_v0.12.1_windows_amd64.zip": "34d10442520b1c256ffac2961438219d97927f974cd75cc1402f16f46fd11423",
+    "arc_v0.12.1_windows_arm64.zip": "ffec5eb5912a1f18e643f3b0e7fdef8c5c16e1edd994721399136ea645eab22d"
+  }
+}

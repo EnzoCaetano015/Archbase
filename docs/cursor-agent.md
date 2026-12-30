@@ -4,6 +4,10 @@ The plugin connects a single local Cursor workspace to the Go core. It uses the 
 
 ## Installation and compatibility
 
+The repository's [marketplace manifest](../.cursor-plugin/marketplace.json) points to the [Archbase Agent plugin](../plugins/archbase-agent/README.md). Once the listing is approved, install it from **Customize → Plugins → Browse** in Cursor. Choose a project scope. Remove any local test copy before installing the marketplace version to avoid duplicate servers.
+
+### Local installation from a release
+
 Download `archbase-agent_<tag>_cursor.zip` and its `.zip.sha256` file from the [Archbase release](https://github.com/EnzoCaetano015/Archbase/releases/latest). Compare the archive's SHA-256 with the checksum file before extraction. The package includes `.cursor-plugin/plugin.json` and `runtime.json`, which pins the matching stable Archbase tag and each runtime archive's SHA-256.
 
 | Platform | Architectures | Distribution |
@@ -95,6 +99,8 @@ On Windows, use Git Bash for this example. The guard is local and removable. It 
 To update, install the new plugin package. A different pinned tag provisions a separate cache entry. Remove and reinstall the guard to point it at the new runtime. To uninstall, first request `remove_guard` if it was installed, then remove the plugin from Cursor. Optional cache cleanup is safe after closing the runtime and checking that no other project uses it. Keep `.archbase/` and all project instructions.
 
 ## Packaging and validation
+
+For Marketplace submission, use the public repository URL. Before submission or a plugin update, check that the committed `plugins/archbase-agent/runtime.json` matches the `runtime.json` in the published plugin ZIP and that the plugin scripts target that release. Update the plugin manifest version when publishing changes. Test with `ARCHBASE_TEST_TAG` set to the pinned tag and `ARCHBASE_TEST_RELEASE` set to the directory containing its official archives and checksum manifest. The [publisher application](https://cursor.com/marketplace/publish) requires a signed-in account. The store reviews submissions before listing them.
 
 The release workflow builds the ZIP and its checksum twice and compares both outputs. For a local build, use the checksum manifest from the matching stable release and a directory without an existing plugin archive.
 

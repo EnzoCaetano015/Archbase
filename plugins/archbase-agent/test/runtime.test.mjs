@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { pack } from "../package.mjs"
+import { pack, runtimeLock } from "../package.mjs"
 import { assetName, platform, provision, workspaceRoot } from "../scripts/runtime.mjs"
 
 const tag = process.env.ARCHBASE_TEST_TAG ?? "v9.8.7"
@@ -16,6 +16,30 @@ async function directory(t) {
   t.after(() => rm(dir, { recursive: true, force: true }))
   return dir
 }
+
+test("marketplace resolves the plugin with a complete pinned runtime", async () => {
+  const catalog = JSON.parse(await readFile(new URL("../../../.cursor-plugin/marketplace.json", import.meta.url)))
+  const [entry] = catalog.plugins
+  assert.equal(entry.source, "plugins/archbase-agent")
+  const root = new URL("../", import.meta.url)
+  const plugin = JSON.parse(await readFile(new URL(".cursor-plugin/plugin.json", root)))
+  assert.equal(entry.name, plugin.name)
+  const lock = JSON.parse(await readFile(new URL("runtime.json", root)))
+  if (process.env.ARCHBASE_TEST_RELEASE && tag === lock.tag) {
+    const checksums = await readFile(join(process.env.ARCHBASE_TEST_RELEASE, `arc_${tag}_SHA256SUMS.txt`), "utf8")
+    assert.deepEqual(lock, runtimeLock(tag, checksums))
+  }
+  assert.equal(Object.keys(lock.assets).length, 6)
+  for (const system of ["linux", "darwin", "win32"]) {
+    for (const cpu of ["x64", "arm64"]) {
+      const name = assetName(lock.tag, platform(system, cpu))
+      assert.match(lock.assets[name], /^[a-f0-9]{64}$/)
+    }
+  }
+  for (const file of ["README.md", "mcp.json", "hooks/hooks.json", "scripts/launch.mjs", "skills/archbase/SKILL.md"]) {
+    assert.ok((await readFile(new URL(file, root))).length)
+  }
+})
 
 test("package pins all six release archives and refuses an incomplete manifest", async t => {
   const parent = await directory(t)
