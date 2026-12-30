@@ -23,11 +23,25 @@ var (
 
 type Limits struct {
 	Files      int
+	Entries    int
 	FileBytes  int64
 	TotalBytes int64
 }
 
-var DefaultLimits = Limits{Files: 10000, FileBytes: 1 << 20, TotalBytes: 50 << 20}
+func (l Limits) entryLimit() int {
+	if l.Entries > 0 {
+		return l.Entries
+	}
+	return l.Files
+}
+
+var DefaultLimits = Limits{Files: 10000, Entries: 10000, FileBytes: 1 << 20, TotalBytes: 50 << 20}
+
+type Usage struct {
+	Entries   int   `json:"entries"`
+	FilesRead int   `json:"filesRead"`
+	BytesRead int64 `json:"bytesRead"`
+}
 
 // Reader deliberately provides no write, repair, registry or network operation.
 type Reader interface {
@@ -35,6 +49,7 @@ type Reader interface {
 	Lstat(string) (fs.FileInfo, error)
 	ReadDir(string) ([]fs.DirEntry, error)
 	Verify() error
+	Usage() Usage
 	Close() error
 }
 
@@ -44,6 +59,7 @@ type rootReader struct {
 	absolute    string
 	identity    fs.FileInfo
 	limits      Limits
+	entries     int
 	files       int
 	bytes       int64
 	directories map[string][]fs.DirEntry
@@ -132,6 +148,9 @@ func ConfinedRoot(ctx context.Context, name string) (*os.Root, error) {
 }
 
 func (r *rootReader) Close() error { return r.root.Close() }
+func (r *rootReader) Usage() Usage {
+	return Usage{Entries: r.entries, FilesRead: r.files, BytesRead: r.bytes}
+}
 func (r *rootReader) Lstat(name string) (fs.FileInfo, error) {
 	if err := r.ctx.Err(); err != nil {
 		return nil, err
@@ -241,7 +260,9 @@ func (r *rootReader) ReadDir(name string) ([]fs.DirEntry, error) {
 		}
 		return append([]fs.DirEntry(nil), entries...), nil
 	}
-	if r.files >= r.limits.Files {
+	limit := r.limits.entryLimit()
+	remaining := limit - r.entries
+	if remaining <= 0 {
 		return nil, ErrBudget
 	}
 	if r.beforeOpen != nil {
@@ -256,14 +277,14 @@ func (r *rootReader) ReadDir(name string) ([]fs.DirEntry, error) {
 	if err != nil || !os.SameFile(info, opened) {
 		return nil, ErrChanged
 	}
-	entries, err := f.ReadDir(r.limits.Files - r.files + 1)
+	entries, err := f.ReadDir(remaining + 1)
 	if err != nil && err != io.EOF {
 		return nil, err
 	}
-	r.files += len(entries)
-	if r.files > r.limits.Files {
+	if len(entries) > remaining {
 		return nil, ErrBudget
 	}
+	r.entries += len(entries)
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Name() < entries[j].Name() })
 	after, err := r.Lstat(name)
 	if err != nil || !sameSnapshot(info, after) {

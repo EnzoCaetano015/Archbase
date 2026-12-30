@@ -7,15 +7,17 @@ Run `arc verify` from the project root or pass `--project-root <directory>`. The
 ```sh
 arc verify
 arc verify --list
+arc verify --debug
 arc verify --file internal/domain/order.go --json
 arc verify --include 'internal/**' --ignore '**/*_test.go' --no-history
 arc verify --history
 arc verify --history --json
+arc migrate plan
 arc migrate plan --target current
 arc migrate plan --target /projects/target-project --json
 ```
 
-`--list` shows individual violations. `--file` accepts one project-relative regular file. Filters use slash-separated globs and exclusions take priority. The invocation directory is the default root. The verifier never searches for a Git ancestor.
+`--list` shows individual violations. `--debug` explains the loaded rules and checks, effective scopes and globs, normalized file reasons, exclusions, interruptions and the read budget. Debug output is bounded and omits source content. `--file` accepts one project-relative regular file. Filters use slash-separated globs and exclusions take priority. The invocation directory is the default root. The verifier never searches for a Git ancestor.
 
 The verifier validates the root `.archbase/scopes.yaml`, local bundles and their required files. An invalid child scope blocks evaluation. The nearest scope wins. A managed rule applies when its path glob matches and its pattern matches the active pattern or verified embedded origin. Managed documents take priority over embedded rules with the same ID. The verifier ignores foreign Markdown and agent instruction files as rule sources.
 
@@ -59,7 +61,9 @@ The Go parser reads import declarations, including aliases and grouped imports. 
 
 ## Results and exit codes
 
-The [JSON schema](../schemas/verify-result.schema.json) covers verification, history and migration. `arc verify --json` emits a single object with project-relative paths, rule provenance, findings and metrics. Each finding identifies its rule and check, with the file hash, expected and actual values and the import line when applicable. Source snippets are omitted. Identical scans with `--no-history` produce the same output. Operational warnings go to stderr.
+The [JSON schema](../schemas/verify-result.schema.json) covers verification, history and migration. `arc verify --json` emits a single object with project-relative paths, rule provenance, findings and metrics. Each finding identifies its rule and check, with the file hash, expected and actual values and the import line when applicable. Source snippets are omitted. Identical scans with `--no-history` produce the same output. Operational warnings go to stderr. `--debug` adds an optional `debug` object to JSON output without changing the default shape.
+
+When no files are evaluated, the text output and debug report explain why: missing executable checks, missing scopes, no discovered files, exclusions, scope/rule/glob mismatches or read failures. The diagnostic is guidance, not a conformity result. `arc migrate plan` includes the same guidance when verification is not applicable.
 
 Conformity is the fraction of fully evaluated files that pass every applicable check. Coverage is the fraction of discovered files after exclusions that were fully evaluated. Both are percentages. If a denominator is zero, the corresponding metric is not measurable and the JSON value is `null`. Partial files retain confirmed violations but never count as conforming. Ignored directories are pruned before enumeration.
 
@@ -71,7 +75,7 @@ Conformity is the fraction of fully evaluated files that pass every applicable c
 | 3 | Partial inspection, possibly with confirmed violations |
 | 130 | Cancelled |
 
-The reader rejects traversal, links and junctions and revalidates file identities. It skips credential paths, Git metadata, dependencies, common binary formats and `.archbase` during source enumeration. It uses a budget of 10,000 directory entries and reads, 1 MiB per text file and 50 MiB total. A blocked read or exhausted budget is reported as unassessed. Use `--plain` or `TERM=dumb` for plain text. `NO_COLOR` disables colors.
+The reader rejects traversal, links and junctions and revalidates file identities. It skips credential paths, Git metadata, dependencies, common binary formats and `.archbase` during source enumeration. Root `.archbaseignore` and nested `.gitignore` files follow Git-style matching, including negation. Directories such as `.serena-local`, `node_modules`, `.next`, `.turbo`, `.venv`, `dist`, `build`, `coverage`, `playwright-report` and `test-results` are pruned before walking their subtrees. An explicit `--include` path can safely re-include a specific excluded file or directory tree without overriding sensitive paths or `--ignore`. It uses a budget of 10,000 directory entries, 10,000 file reads, 1 MiB per text file and 50 MiB total. A blocked read or exhausted budget is reported as unassessed. Use `--plain` or `TERM=dumb` for plain text. `NO_COLOR` disables colors.
 
 ## Local history
 
@@ -83,4 +87,4 @@ Records are published atomically under a local lock. The verifier checks the SHA
 
 ## Migration
 
-Specify `--target current` for the installed architecture or `--target <directory>` for another local project containing the target configuration. The planner checks the current project against that architecture. It groups the proposed actions by dependency and identifies deterministic requirements, guidance and decisions that need review. Each step includes evidence, risks, a checkpoint and a validation instruction. The planner never applies changes. It uses the same exit codes as verification.
+`arc migrate plan` defaults to `--target current` when the project root contains an unambiguous configured workspace. Use `--target current` explicitly for the installed architecture or `--target <directory>` for another local project containing the target configuration. If the current directory has no configured workspace, the default fails with an actionable error instead of guessing an ancestor or target. The planner checks the current project against that architecture. When no executable checks apply, it reports the blockage and points to `arc verify --debug` without inventing steps. It groups the proposed actions by dependency and identifies deterministic requirements, guidance and decisions that need review. Each step includes evidence, risks, a checkpoint and a validation instruction. The planner never applies changes. It uses the same exit codes as verification.

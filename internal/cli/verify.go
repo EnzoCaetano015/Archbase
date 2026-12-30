@@ -13,7 +13,7 @@ import (
 )
 
 func newVerifyCommand(registry *RegistryOptions, version string) *cobra.Command {
-	var list, history, noHistory, jsonOutput bool
+	var list, history, noHistory, jsonOutput, debug bool
 	var options diagnostics.VerifyOptions
 	cmd := &cobra.Command{Use: "verify", Short: "Verify project architecture offline", Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -27,9 +27,10 @@ func newVerifyCommand(registry *RegistryOptions, version string) *cobra.Command 
 			if cmd.Flags().Changed("file") && options.File == "" {
 				return fmt.Errorf("--file requires a path")
 			}
-			if history && (list || options.File != "" || len(options.Include) > 0 || len(options.Ignore) > 0 || noHistory) {
+			if history && (list || options.File != "" || len(options.Include) > 0 || len(options.Ignore) > 0 || noHistory || debug) {
 				return fmt.Errorf("--history reads previous scans and cannot be combined with scan options")
 			}
+			options.Debug = debug
 			stop := func() {}
 			if !jsonOutput {
 				stop = startProgress(cmd, "Verifying architecture…")
@@ -83,6 +84,7 @@ func newVerifyCommand(registry *RegistryOptions, version string) *cobra.Command 
 	flags.StringSliceVar(&options.Ignore, "ignore", nil, "exclude matching project-relative globs")
 	flags.BoolVar(&noHistory, "no-history", false, "skip local history and comparisons")
 	flags.BoolVar(&history, "history", false, "read local verification history")
+	flags.BoolVar(&debug, "debug", false, "explain loaded rules, scopes, globs, exclusions and budgets")
 	flags.BoolVar(&jsonOutput, "json", false, "emit structured JSON")
 	return cmd
 }
@@ -117,7 +119,7 @@ func newMigrateCommand(registry *RegistryOptions, version string) *cobra.Command
 	command := &cobra.Command{Use: "migrate", Short: "Plan an architecture migration", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, args []string) error { return cmd.Help() }}
 	var jsonOutput bool
 	var target string
-	plan := &cobra.Command{Use: "plan", Short: "Propose migration steps without modifying the project", Args: cobra.NoArgs,
+	plan := &cobra.Command{Use: "plan", Short: "Propose migration steps without modifying the project (default target: current)", Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx, cancel := signal.NotifyContext(cmd.Context(), os.Interrupt)
 			defer cancel()
@@ -134,7 +136,11 @@ func newMigrateCommand(registry *RegistryOptions, version string) *cobra.Command
 					return err
 				}
 			} else {
-				fmt.Fprintf(out, "Archbase migration · %s · target %s\n", result.State, safeText(target))
+				displayTarget := target
+				if displayTarget == "" {
+					displayTarget = result.Target
+				}
+				fmt.Fprintf(out, "Archbase migration · %s · target %s\n", result.State, safeText(displayTarget))
 				if result.Guidance != "" {
 					fmt.Fprintln(out, result.Guidance)
 				}
@@ -152,7 +158,7 @@ func newMigrateCommand(registry *RegistryOptions, version string) *cobra.Command
 			}
 			return nil
 		}}
-	plan.Flags().StringVar(&target, "target", "", "current or a local project root containing the target architecture")
+	plan.Flags().StringVar(&target, "target", "", "current (default) or a local project root containing the target architecture")
 	plan.Flags().BoolVar(&jsonOutput, "json", false, "emit the structured migration plan")
 	command.AddCommand(plan)
 	return command
