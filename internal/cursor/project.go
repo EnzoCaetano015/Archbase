@@ -26,6 +26,7 @@ type Project struct {
 	patterns *registry.Resolver
 	rules    *rules.Resolver
 	version  string
+	plugin   bool
 	mu       sync.RWMutex
 	latest   *diagnostics.Verification
 }

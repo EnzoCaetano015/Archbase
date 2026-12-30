@@ -96,6 +96,21 @@ func write(t *testing.T, root, name, value string) {
 	}
 }
 
+func TestPluginRejectsDifferentWorkspace(t *testing.T) {
+	t.Setenv("ARCHBASE_WATCH", "0")
+	p := project(t)
+	p.plugin = true
+	client := connect(t, p, nil)
+	write(t, p.root, "source.go", "package old")
+	args := map[string]any{"action": "correct", "file": "source.go", "before": "old", "after": "new"}
+	call(t, client, "preview_change", args, true)
+	args["_archbaseWorkspace"] = t.TempDir()
+	call(t, client, "list_project_scopes", map[string]any{"_archbaseWorkspace": args["_archbaseWorkspace"]}, true)
+	call(t, client, "preview_change", args, true)
+	args["_archbaseWorkspace"] = p.root
+	call(t, client, "preview_change", args, false)
+}
+
 func TestCursorInvalidCallKeepsSessionOpen(t *testing.T) {
 	t.Setenv("ARCHBASE_WATCH", "0")
 	client := connect(t, project(t), nil)
