@@ -2,11 +2,13 @@ package filesystem
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
+	"testing/fstest"
 )
 
 func TestWriteFileAtomicRequiresExplicitOverwrite(t *testing.T) {
@@ -45,6 +47,22 @@ func TestWriteFileAtomicDoesNotReplaceDirectories(t *testing.T) {
 	}
 	if err := WriteFileAtomic(directory, []byte("file"), true); err == nil || !strings.Contains(err.Error(), "not a regular file") {
 		t.Fatalf("expected destination type error, got %v", err)
+	}
+}
+
+func TestRejectSymlinkComponents(t *testing.T) {
+	fsys := fstest.MapFS{
+		"root/file.txt": &fstest.MapFile{Data: []byte("ok")},
+		"root/link":     &fstest.MapFile{Mode: fs.ModeSymlink | 0o777},
+	}
+	if err := RejectSymlinkComponents(fsys, "root/file.txt"); err != nil {
+		t.Fatalf("regular file rejected: %v", err)
+	}
+	if err := RejectSymlinkComponents(fsys, "root/link/file.txt"); !errors.Is(err, ErrSymlink) {
+		t.Fatalf("expected symlink error, got %v", err)
+	}
+	if err := RejectSymlinkComponents(fsys, "root/missing/file.txt"); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("expected missing error, got %v", err)
 	}
 }
 

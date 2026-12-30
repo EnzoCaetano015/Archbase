@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/EnzoCaetano015/Archbase/internal/contracts"
+	archfs "github.com/EnzoCaetano015/Archbase/internal/filesystem"
 	"github.com/goccy/go-yaml"
 )
 
@@ -146,28 +147,9 @@ func safeCatalogPath(value string) (string, error) {
 }
 
 func rejectSymlinkComponents(fsys fs.FS, filePath string) error {
-	parts := strings.Split(filePath, "/")
-	current := "."
-	for _, part := range parts {
-		entries, err := fs.ReadDir(fsys, current)
-		if err != nil {
-			return err
-		}
-		found := false
-		for _, entry := range entries {
-			if entry.Name() != part {
-				continue
-			}
-			found = true
-			if entry.Type()&fs.ModeSymlink != 0 {
-				return errors.New("symbolic links are not allowed in rule catalogs")
-			}
-			break
-		}
-		if !found {
-			return fs.ErrNotExist
-		}
-		current = path.Join(current, part)
+	err := archfs.RejectSymlinkComponents(fsys, filePath)
+	if errors.Is(err, archfs.ErrSymlink) {
+		return errors.New("symbolic links are not allowed in rule catalogs")
 	}
-	return nil
+	return err
 }

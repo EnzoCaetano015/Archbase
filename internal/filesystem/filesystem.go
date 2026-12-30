@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 )
@@ -45,6 +46,35 @@ func Exists(path string) (bool, error) {
 func EnsureDir(path string) error {
 	if err := os.MkdirAll(filepath.Clean(path), 0o755); err != nil {
 		return &PathError{Op: "create directory", Path: path, Err: err}
+	}
+	return nil
+}
+
+// RejectSymlinkComponents verifies that every component of filePath exists in
+// fsys and that none of them is a symbolic link.
+func RejectSymlinkComponents(fsys fs.FS, filePath string) error {
+	parts := strings.Split(filePath, "/")
+	current := "."
+	for _, part := range parts {
+		entries, err := fs.ReadDir(fsys, current)
+		if err != nil {
+			return err
+		}
+		found := false
+		for _, entry := range entries {
+			if entry.Name() != part {
+				continue
+			}
+			found = true
+			if entry.Type()&fs.ModeSymlink != 0 {
+				return ErrSymlink
+			}
+			break
+		}
+		if !found {
+			return fs.ErrNotExist
+		}
+		current = path.Join(current, part)
 	}
 	return nil
 }
