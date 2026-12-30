@@ -110,11 +110,6 @@ func EncodeManifest(manifest Manifest) ([]byte, error) {
 	return encodeAndValidate(ManifestKind, "manifest.yaml", manifest)
 }
 
-// EncodeScope serializes a scope and validates the resulting public contract.
-func EncodeScope(scope Scope) ([]byte, error) {
-	return encodeAndValidate(ScopeKind, "scope.yaml", scope)
-}
-
 // EncodeRule serializes a rule and validates the resulting public contract.
 func EncodeRule(rule Rule) ([]byte, error) {
 	if err := validateRuleSemantics("rule.yaml", rule); err != nil {

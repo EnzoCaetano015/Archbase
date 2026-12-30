@@ -211,6 +211,7 @@ func validateCursor(content []byte) error {
 		return err
 	}
 	if fields["alwaysApply"] != true {
+		//lint:ignore ST1005 User-facing error preserved for compatibility.
 		return errors.New("Cursor index requires alwaysApply: true; external frontmatter was preserved")
 	}
 	return nil

@@ -178,6 +178,7 @@ func (e *Exporter) synchronizeIndices(root string, selected Format, documents ma
 		}
 		if c.existed && format == FormatCursor {
 			if err = validateCursor(c.original); err != nil {
+				//lint:ignore ST1005 User-facing error preserved for compatibility.
 				return fmt.Errorf("Cursor index %q: %w", c.path, err)
 			}
 		}

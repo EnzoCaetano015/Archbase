@@ -96,6 +96,7 @@ func (r *reviews) confirm(ctx context.Context, req *mcp.CallToolRequest, root, i
 	session := req.Session
 	params := session.InitializeParams()
 	if params == nil || params.Capabilities == nil || params.Capabilities.Elicitation == nil || (params.Capabilities.Elicitation.Form == nil && params.Capabilities.Elicitation.URL != nil) {
+		//lint:ignore ST1005 User-facing MCP error preserved for compatibility.
 		return pending{}, nil, errors.New("Cursor confirmation unavailable")
 	}
 	key := id
@@ -131,6 +132,7 @@ func (r *reviews) confirm(ctx context.Context, req *mcp.CallToolRequest, root, i
 		result, err = session.Elicit(ctx, approvalForm(root, item))
 	}
 	if err != nil {
+		//lint:ignore ST1005 User-facing MCP error preserved for compatibility.
 		return pending{}, nil, fmt.Errorf("Cursor confirmation unavailable: %w", err)
 	}
 	if result == nil || result.Action != "accept" || len(result.Content) != 0 {
@@ -189,6 +191,7 @@ func (p *Project) Server(ctx context.Context) (*mcp.Server, error) {
 			if p.plugin && method == "tools/call" {
 				call, ok := req.(*mcp.CallToolRequest)
 				if !ok || !p.checkWorkspace(call) {
+					//lint:ignore ST1005 User-facing MCP error preserved for compatibility.
 					return toolFailure("workspace_mismatch", errors.New("Cursor workspace is missing or differs from the server root. Reload archbase-agent under Customize > MCPs in this window.")), nil
 				}
 			}

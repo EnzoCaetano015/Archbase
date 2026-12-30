@@ -19,6 +19,7 @@ import (
 )
 
 var (
+	//lint:ignore ST1005 User-facing error preserved for compatibility.
 	ErrScopeNotFound    = errors.New("Archbase scope not found")
 	ErrInvalidScope     = errors.New("invalid Archbase scope")
 	ErrPatternExists    = errors.New("local pattern already exists")

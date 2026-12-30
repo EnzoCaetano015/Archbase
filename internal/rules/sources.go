@@ -100,6 +100,7 @@ func (s *gitSource) catalog(ctx context.Context) (*catalogSource, registry.Check
 		return nil, snapshot, false, fmt.Errorf("inspect Git rule catalog: %w", statErr)
 	}
 	if !info.IsDir() {
+		//lint:ignore ST1005 User-facing error preserved for compatibility.
 		return nil, snapshot, false, errors.New("Git rule catalog is not a directory")
 	}
 	rulesFS, err := fs.Sub(snapshot.FS, "rules")

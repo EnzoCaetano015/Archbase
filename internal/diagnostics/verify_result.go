@@ -345,9 +345,7 @@ func (v *Verification) finalizeDebug() {
 			v.debug.Truncated = true
 			break
 		}
-		v.debug.Interruptions = append(v.debug.Interruptions, DebugInterruption{
-			RuleID: skip.RuleID, CheckID: skip.CheckID, Path: skip.Path, Reason: skip.Reason,
-		})
+		v.debug.Interruptions = append(v.debug.Interruptions, DebugInterruption(skip))
 	}
 	if v.debug.Budget.Used.Entries >= v.debug.Budget.Limits.Entries && v.debug.Budget.Limits.Entries > 0 ||
 		v.debug.Budget.Used.FilesRead >= v.debug.Budget.Limits.Files && v.debug.Budget.Limits.Files > 0 ||

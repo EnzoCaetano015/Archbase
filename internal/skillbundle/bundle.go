@@ -260,7 +260,7 @@ func (bundle *Bundle) Archive() ([]byte, error) {
 	sort.Strings(names)
 	for _, name := range names {
 		header := &zip.FileHeader{Name: name, Method: zip.Store}
-		header.SetModTime(time.Date(1980, 1, 1, 0, 0, 0, 0, time.UTC))
+		header.Modified = time.Date(1980, 1, 1, 0, 0, 0, 0, time.UTC)
 		header.SetMode(0644)
 		file, err := writer.CreateHeader(header)
 		if err != nil {
