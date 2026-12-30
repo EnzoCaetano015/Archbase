@@ -9,6 +9,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	archfs "github.com/EnzoCaetano015/Archbase/internal/filesystem"
 )
 
 const DefaultGitCacheTTL = 15 * time.Minute
@@ -57,7 +59,7 @@ func (config GitSourceConfig) Validate() error {
 	}
 	if config.Subdirectory != "" {
 		normalized := strings.ReplaceAll(config.Subdirectory, "\\", "/")
-		if _, err := safeRegistryPath(normalized); err != nil {
+		if err := archfs.ValidateCatalogPath("registry", normalized); err != nil {
 			return fmt.Errorf("invalid git registry subdirectory: %w", err)
 		}
 	}

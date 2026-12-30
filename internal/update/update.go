@@ -68,34 +68,9 @@ func (u *Updater) Run(ctx context.Context, current string, options Options) (res
 	if (u.goos != "linux" && u.goos != "darwin" && u.goos != "windows") || (u.goarch != "amd64" && u.goarch != "arm64") {
 		return result, fmt.Errorf("self-update is not supported on %s/%s", u.goos, u.goarch)
 	}
-	endpoint := u.api + "/latest"
-	if options.Version != "" {
-		if _, err = release.VersionFromTag(options.Version); err != nil {
-			return result, err
-		}
-		endpoint = u.api + "/tags/" + options.Version
-	}
-	data, err := u.get(ctx, endpoint, 2<<20)
+	tag, latest, err := u.fetchRelease(ctx, options.Version)
 	if err != nil {
 		return result, err
-	}
-	var remote struct {
-		Tag        string `json:"tag_name"`
-		Draft      bool   `json:"draft"`
-		Prerelease bool   `json:"prerelease"`
-	}
-	if err = json.Unmarshal(data, &remote); err != nil {
-		return result, fmt.Errorf("invalid GitHub release response: %w", err)
-	}
-	if remote.Draft || remote.Prerelease {
-		return result, errors.New("only published stable releases may be installed")
-	}
-	latest, err := release.VersionFromTag(remote.Tag)
-	if err != nil {
-		return result, err
-	}
-	if options.Version != "" && options.Version != remote.Tag {
-		return result, errors.New("GitHub returned a different release than requested")
 	}
 	result.Latest = latest
 	currentVersion := strings.TrimPrefix(current, "v")
@@ -155,40 +130,8 @@ func (u *Updater) Run(ctx context.Context, current string, options Options) (res
 			}
 		}
 	}()
-	extension := ".tar.gz"
-	if u.goos == "windows" {
-		extension = ".zip"
-	}
-	archiveName := fmt.Sprintf("arc_%s_%s_%s%s", remote.Tag, u.goos, u.goarch, extension)
-	checksums, err := u.get(ctx, u.downloads+"/"+remote.Tag+"/arc_"+remote.Tag+"_SHA256SUMS.txt", 1<<20)
+	staged, err := u.stageRelease(ctx, stage, tag, latest, info.Mode())
 	if err != nil {
-		return result, err
-	}
-	archive, err := u.get(ctx, u.downloads+"/"+remote.Tag+"/"+archiveName, maxArchive)
-	if err != nil {
-		return result, err
-	}
-	if err = verifyChecksum(archive, checksums, archiveName); err != nil {
-		return result, err
-	}
-	binary, err := extractBinary(archive, u.goos)
-	if err != nil {
-		return result, err
-	}
-	staged := filepath.Join(stage, "arc")
-	if u.goos == "windows" {
-		staged += ".exe"
-	}
-	if err = archfs.WriteFileAtomic(staged, binary, false); err != nil {
-		return result, fmt.Errorf("write staged executable: %w", err)
-	}
-	if err = os.Chmod(staged, info.Mode().Perm()|0700); err != nil {
-		return result, fmt.Errorf("set staged executable permissions: %w", err)
-	}
-	if err = u.validate(ctx, staged, latest); err != nil {
-		return result, err
-	}
-	if err = ctx.Err(); err != nil {
 		return result, err
 	}
 	// Do not replace an installation modified by an installer during download.
@@ -214,6 +157,79 @@ func (u *Updater) Run(ctx context.Context, current string, options Options) (res
 	}
 	result.Updated = true
 	return result, nil
+}
+
+func (u *Updater) fetchRelease(ctx context.Context, requested string) (string, string, error) {
+	endpoint := u.api + "/latest"
+	if requested != "" {
+		if _, err := release.VersionFromTag(requested); err != nil {
+			return "", "", err
+		}
+		endpoint = u.api + "/tags/" + requested
+	}
+	data, err := u.get(ctx, endpoint, 2<<20)
+	if err != nil {
+		return "", "", err
+	}
+	var remote struct {
+		Tag        string `json:"tag_name"`
+		Draft      bool   `json:"draft"`
+		Prerelease bool   `json:"prerelease"`
+	}
+	if err = json.Unmarshal(data, &remote); err != nil {
+		return "", "", fmt.Errorf("invalid GitHub release response: %w", err)
+	}
+	if remote.Draft || remote.Prerelease {
+		return "", "", errors.New("only published stable releases may be installed")
+	}
+	latest, err := release.VersionFromTag(remote.Tag)
+	if err != nil {
+		return "", "", err
+	}
+	if requested != "" && requested != remote.Tag {
+		return "", "", errors.New("GitHub returned a different release than requested")
+	}
+	return remote.Tag, latest, nil
+}
+
+func (u *Updater) stageRelease(ctx context.Context, stage, tag, latest string, mode os.FileMode) (string, error) {
+	extension := ".tar.gz"
+	if u.goos == "windows" {
+		extension = ".zip"
+	}
+	archiveName := fmt.Sprintf("arc_%s_%s_%s%s", tag, u.goos, u.goarch, extension)
+	checksums, err := u.get(ctx, u.downloads+"/"+tag+"/arc_"+tag+"_SHA256SUMS.txt", 1<<20)
+	if err != nil {
+		return "", err
+	}
+	archive, err := u.get(ctx, u.downloads+"/"+tag+"/"+archiveName, maxArchive)
+	if err != nil {
+		return "", err
+	}
+	if err = verifyChecksum(archive, checksums, archiveName); err != nil {
+		return "", err
+	}
+	binary, err := extractBinary(archive, u.goos)
+	if err != nil {
+		return "", err
+	}
+	staged := filepath.Join(stage, "arc")
+	if u.goos == "windows" {
+		staged += ".exe"
+	}
+	if err = archfs.WriteFileAtomic(staged, binary, false); err != nil {
+		return "", fmt.Errorf("write staged executable: %w", err)
+	}
+	if err = os.Chmod(staged, mode.Perm()|0700); err != nil {
+		return "", fmt.Errorf("set staged executable permissions: %w", err)
+	}
+	if err = u.validate(ctx, staged, latest); err != nil {
+		return "", err
+	}
+	if err = ctx.Err(); err != nil {
+		return "", err
+	}
+	return staged, nil
 }
 
 func (u *Updater) get(ctx context.Context, address string, limit int64) ([]byte, error) {

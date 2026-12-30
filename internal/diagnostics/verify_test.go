@@ -520,3 +520,21 @@ func TestVerifyMetrics(t *testing.T) {
 		t.Fatal(empty)
 	}
 }
+
+func TestVerifyChecksLocalBundleBeforeOriginAndRules(t *testing.T) {
+	root, index := fixture(t)
+	index.Scopes[0].Origin.Version = "99.0.0"
+	save(t, root, index)
+	put(t, root, ".archbase/rules/broken.md", []byte("invalid rule"))
+	result := Verify(context.Background(), root, "dev", VerifyOptions{})
+	if len(result.Unassessed) != 1 || result.Unassessed[0].Reason != "version-unavailable-offline" || len(result.Errors) != 0 {
+		t.Fatalf("expected origin failure before managed rules: %+v", result)
+	}
+	if err := os.Remove(filepath.Join(root, ".archbase/patterns/custom/manifest.yaml")); err != nil {
+		t.Fatal(err)
+	}
+	result = Verify(context.Background(), root, "dev", VerifyOptions{})
+	if len(result.Errors) != 1 || result.Errors[0].Path != ".archbase/patterns/custom/manifest.yaml" || len(result.Unassessed) != 0 {
+		t.Fatalf("expected local failure before origin lookup: %+v", result)
+	}
+}

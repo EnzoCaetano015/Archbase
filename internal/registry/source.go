@@ -6,11 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
-	"path"
 	"slices"
 	"sort"
-	"strings"
 
+	archfs "github.com/EnzoCaetano015/Archbase/internal/filesystem"
 	"github.com/EnzoCaetano015/Archbase/internal/patterns"
 	"github.com/goccy/go-yaml"
 )
@@ -98,18 +97,17 @@ func newCatalogSource(name string, fsys fs.FS, embedded bool) (*catalogSource, e
 			return nil, fmt.Errorf("registry %s: pattern index must be sorted by ID: %q appears after %q", name, id, previousID)
 		}
 		previousID = id
-		cleanPath, err := safeRegistryPath(raw.Path)
-		if err != nil {
+		if err := archfs.ValidateCatalogPath("registry", raw.Path); err != nil {
 			return nil, fmt.Errorf("registry %s: pattern %q: %w", name, id, err)
 		}
-		bundle, err := patterns.Load(fsys, cleanPath)
+		bundle, err := patterns.Load(fsys, raw.Path)
 		if err != nil {
 			return nil, fmt.Errorf("registry %s: pattern %q: %w", name, id, err)
 		}
 		if bundle.Manifest.ID != id.String() || bundle.Manifest.Version != raw.Version {
 			return nil, fmt.Errorf("registry %s: pattern %q metadata does not match its manifest", name, id)
 		}
-		entries[id] = Entry{ID: id, Version: raw.Version, Path: cleanPath, Description: raw.Description}
+		entries[id] = Entry{ID: id, Version: raw.Version, Path: raw.Path, Description: raw.Description}
 		if embedded {
 			bundles[id] = bundle
 		}
@@ -120,6 +118,10 @@ func newCatalogSource(name string, fsys fs.FS, embedded bool) (*catalogSource, e
 func (s *catalogSource) Name() string { return s.name }
 
 func (s *catalogSource) Lookup(ctx context.Context, id PatternID) (LookupResult, error) {
+	return s.lookup(ctx, id, false)
+}
+
+func (s *catalogSource) lookup(ctx context.Context, id PatternID, manifestOnly bool) (LookupResult, error) {
 	if err := ctx.Err(); err != nil {
 		return LookupResult{}, err
 	}
@@ -133,6 +135,9 @@ func (s *catalogSource) Lookup(ctx context.Context, id PatternID) (LookupResult,
 		cached.Manifest.AllowedChanges = slices.Clone(cached.Manifest.AllowedChanges)
 		cached.Manifest.Preserve = slices.Clone(cached.Manifest.Preserve)
 		cached.Manifest.Metadata = cached.Manifest.Metadata.Clone()
+		if manifestOnly {
+			return LookupResult{Pattern: Pattern{Entry: entry, Bundle: patterns.Bundle{Manifest: cached.Manifest}, Source: s.name}}, nil
+		}
 		cached.ManifestContent = bytes.Clone(cached.ManifestContent)
 		cached.Files = slices.Clone(cached.Files)
 		for i := range cached.Files {
@@ -158,15 +163,4 @@ func (s *catalogSource) List(ctx context.Context) (ListResult, error) {
 	}
 	sort.Slice(result, func(i, j int) bool { return result[i].ID < result[j].ID })
 	return ListResult{Entries: result}, nil
-}
-
-func safeRegistryPath(value string) (string, error) {
-	if value == "" || strings.Contains(value, "\\") || strings.HasPrefix(value, "/") {
-		return "", fmt.Errorf("registry path must be a non-empty slash-separated relative path: %q", value)
-	}
-	cleaned := path.Clean(value)
-	if cleaned == "." || cleaned == ".." || strings.HasPrefix(cleaned, "../") || cleaned != value {
-		return "", fmt.Errorf("registry path escapes or is not normalized: %q", value)
-	}
-	return cleaned, nil
 }

@@ -37,7 +37,7 @@ func BenchmarkEmbeddedCatalogCold(b *testing.B) {
 	}
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		if _, err := newCachedCatalogSource("official-embedded", rulesFS); err != nil {
+		if _, err := newCatalogSource("official-embedded", rulesFS, true); err != nil {
 			b.Fatal(err)
 		}
 	}

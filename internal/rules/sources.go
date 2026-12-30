@@ -18,7 +18,7 @@ var embeddedSource = sync.OnceValues(func() (Source, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open embedded rule registry: %w", err)
 	}
-	source, err := newCachedCatalogSource("official-embedded", rulesFS)
+	source, err := newCatalogSource("official-embedded", rulesFS, true)
 	if err != nil {
 		return nil, err
 	}
@@ -43,7 +43,7 @@ func NewDirectorySource(root string) (Source, error) {
 	if err != nil || info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
 		return nil, fmt.Errorf("open rule registry catalog %q: not a regular directory", rulesRoot)
 	}
-	return newCatalogSource("directory:"+absolute, os.DirFS(rulesRoot))
+	return newCatalogSource("directory:"+absolute, os.DirFS(rulesRoot), false)
 }
 
 type gitSource struct {
@@ -119,7 +119,7 @@ func (s *gitSource) catalog(ctx context.Context) (*catalogSource, registry.Check
 		}
 		return nil, snapshot, false, fmt.Errorf("open Git rule catalog: %w", err)
 	}
-	catalog, err := newCatalogSource(s.Name(), rulesFS)
+	catalog, err := newCatalogSource(s.Name(), rulesFS, false)
 	if err != nil {
 		if snapshot.Stale {
 			return nil, snapshot, false, fmt.Errorf("validate stale rule registry cache: %w", err)

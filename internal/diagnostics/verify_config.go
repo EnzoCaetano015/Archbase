@@ -18,6 +18,8 @@ import (
 	"github.com/bmatcuk/doublestar/v4"
 )
 
+const indexPath = ".archbase/scopes.yaml"
+
 type architecture struct {
 	index   contracts.Workspace
 	rules   []contracts.Rule
@@ -30,7 +32,6 @@ func digest(data []byte) string {
 
 func (v *Verification) loadArchitecture(ctx context.Context, reader Reader, options VerifyOptions) architecture {
 	config := architecture{origins: map[string]string{}}
-	const indexPath = ".archbase/scopes.yaml"
 	data, err := reader.ReadFile(indexPath)
 	if errors.Is(err, fs.ErrNotExist) {
 		return config
@@ -57,126 +58,16 @@ func (v *Verification) loadArchitecture(ctx context.Context, reader Reader, opti
 		if v.debug != nil {
 			v.debug.Scopes = append(v.debug.Scopes, DebugScope{Path: scope.Scope.Path, Pattern: scope.Pattern.ID, Source: scope.Pattern.Source})
 		}
-		info, e := reader.Lstat(scope.Scope.Path)
-		if e == nil && !info.IsDir() {
-			e = ErrBoundary
-		}
-		if e != nil && !errors.Is(e, fs.ErrNotExist) {
-			v.configurationError(indexPath, e)
+		if !v.loadScope(ctx, reader, embedded, scope, config.origins, adopted) {
 			return config
 		}
-		if scope.Pattern.Source == "local" {
-			local := path.Join(".archbase", scope.Pattern.Root)
-			if excluded(local) || strings.HasPrefix(scope.Pattern.Root, ".verify/") || scope.Pattern.Root == ".verify" {
-				v.fail("invalid-bundle-root", indexPath, "Invalid location for a local pattern")
-				return config
-			}
-			bundle, e := patterns.Load(boundedFS{reader}, local)
-			if e == nil && bundle.Manifest.ID != scope.Pattern.ID {
-				e = errors.New("bundle identity mismatch")
-			}
-			if e != nil {
-				location := path.Join(local, "manifest.yaml")
-				var problem *patterns.Error
-				if errors.As(e, &problem) && safeName(problem.Path) && problem.Path != local {
-					location = path.Join(local, problem.Path)
-				}
-				v.configurationError(location, e)
-				return config
-			}
-		} else {
-			id, e := registry.ParsePatternID(scope.Pattern.ID)
-			if e != nil {
-				v.configurationError(indexPath, e)
-				return config
-			}
-			_, e = embedded.Lookup(ctx, id)
-			if e != nil {
-				if errors.Is(e, registry.ErrPatternNotFound) {
-					v.skip(indexPath, "scope-pattern", "pattern-unavailable-offline")
-				} else {
-					v.configurationError(indexPath, e)
-				}
-				return config
-			}
-			adopted[scope.Pattern.ID] = true
-		}
-		if origin := scope.Origin; origin != nil && origin.Registry == "official-embedded" {
-			id, e := registry.ParsePatternID(origin.ID)
-			if e != nil {
-				v.configurationError(indexPath, e)
-				return config
-			}
-			found, e := embedded.Lookup(ctx, id)
-			if e != nil {
-				v.configurationError(indexPath, e)
-				return config
-			}
-			if found.Pattern.Bundle.Manifest.Version != origin.Version {
-				v.skip(indexPath, "scope-origin", "version-unavailable-offline")
-				return config
-			}
-			config.origins[scope.Scope.Path] = origin.ID
-			adopted[origin.ID] = true
-		}
 	}
-	installed, err := inspectRules(reader, func(_, status, name, _, why string) {
-		if status == "error" {
-			v.fail(why, name, "Invalid managed rule document")
-		}
-		if status == "not-run" {
-			v.skip(name, "rule-documents", why)
-		}
-	})
-	if err != nil {
+	byID, ok := v.managedRules(reader)
+	if !ok {
 		return config
 	}
-	byID := map[string]rules.Rule{}
-	names := make([]string, 0, len(installed))
-	for name := range installed {
-		names = append(names, name)
-	}
-	slices.Sort(names)
-	for _, name := range names {
-		content := installed[name]
-		rule, e := rules.InstalledRule(name, content)
-		if e != nil {
-			v.configurationError(name, e)
-			return config
-		}
-		if _, ok := byID[rule.Definition.ID]; ok {
-			v.fail("duplicate-rule", name, "Duplicate managed rule ID")
-			return config
-		}
-		byID[rule.Definition.ID] = rule
-	}
-	if len(adopted) > 0 {
-		catalog, e := rules.NewEmbeddedSource()
-		if e != nil {
-			v.configurationError(indexPath, e)
-			return config
-		}
-		entries, e := catalog.List(ctx)
-		if e != nil {
-			v.configurationError(indexPath, e)
-			return config
-		}
-		for _, entry := range entries.Entries {
-			if _, ok := byID[entry.ID.String()]; ok {
-				continue
-			}
-			found, e := catalog.Lookup(ctx, entry.ID)
-			if e != nil {
-				v.configurationError(indexPath, e)
-				return config
-			}
-			for _, binding := range found.Rule.Definition.Scopes {
-				if adopted[binding.Pattern] {
-					byID[entry.ID.String()] = found.Rule
-					break
-				}
-			}
-		}
+	if len(adopted) > 0 && !v.addEmbeddedRules(ctx, adopted, byID) {
+		return config
 	}
 	ids := make([]string, 0, len(byID))
 	for id := range byID {
@@ -223,6 +114,143 @@ func (v *Verification) loadArchitecture(ctx context.Context, reader Reader, opti
 	}
 	v.Fingerprint = digest(criteria)
 	return config
+}
+
+func (v *Verification) loadScope(ctx context.Context, reader Reader, embedded registry.Source, scope contracts.Scope, origins map[string]string, adopted map[string]bool) bool {
+	info, e := reader.Lstat(scope.Scope.Path)
+	if e == nil && !info.IsDir() {
+		e = ErrBoundary
+	}
+	if e != nil && !errors.Is(e, fs.ErrNotExist) {
+		v.configurationError(indexPath, e)
+		return false
+	}
+	if scope.Pattern.Source == "local" {
+		if !v.checkLocalPattern(reader, scope.Pattern) {
+			return false
+		}
+	} else {
+		id, e := registry.ParsePatternID(scope.Pattern.ID)
+		if e != nil {
+			v.configurationError(indexPath, e)
+			return false
+		}
+		_, e = embedded.Lookup(ctx, id)
+		if e != nil {
+			if errors.Is(e, registry.ErrPatternNotFound) {
+				v.skip(indexPath, "scope-pattern", "pattern-unavailable-offline")
+			} else {
+				v.configurationError(indexPath, e)
+			}
+			return false
+		}
+		adopted[scope.Pattern.ID] = true
+	}
+	if origin := scope.Origin; origin != nil && origin.Registry == "official-embedded" {
+		id, e := registry.ParsePatternID(origin.ID)
+		if e != nil {
+			v.configurationError(indexPath, e)
+			return false
+		}
+		found, e := embedded.Lookup(ctx, id)
+		if e != nil {
+			v.configurationError(indexPath, e)
+			return false
+		}
+		if found.Pattern.Bundle.Manifest.Version != origin.Version {
+			v.skip(indexPath, "scope-origin", "version-unavailable-offline")
+			return false
+		}
+		origins[scope.Scope.Path] = origin.ID
+		adopted[origin.ID] = true
+	}
+	return true
+}
+
+func (v *Verification) checkLocalPattern(reader Reader, pattern contracts.ScopePattern) bool {
+	local := path.Join(".archbase", pattern.Root)
+	if excluded(local) || strings.HasPrefix(pattern.Root, ".verify/") || pattern.Root == ".verify" {
+		v.fail("invalid-bundle-root", indexPath, "Invalid location for a local pattern")
+		return false
+	}
+	bundle, e := patterns.Load(boundedFS{reader}, local)
+	if e == nil && bundle.Manifest.ID != pattern.ID {
+		e = errors.New("bundle identity mismatch")
+	}
+	if e != nil {
+		location := path.Join(local, "manifest.yaml")
+		var problem *patterns.Error
+		if errors.As(e, &problem) && safeName(problem.Path) && problem.Path != local {
+			location = path.Join(local, problem.Path)
+		}
+		v.configurationError(location, e)
+		return false
+	}
+	return true
+}
+
+func (v *Verification) managedRules(reader Reader) (map[string]rules.Rule, bool) {
+	installed, err := inspectRules(reader, func(_, status, name, _, why string) {
+		if status == "error" {
+			v.fail(why, name, "Invalid managed rule document")
+		}
+		if status == "not-run" {
+			v.skip(name, "rule-documents", why)
+		}
+	})
+	if err != nil {
+		return nil, false
+	}
+	byID := map[string]rules.Rule{}
+	names := make([]string, 0, len(installed))
+	for name := range installed {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	for _, name := range names {
+		content := installed[name]
+		rule, e := rules.InstalledRule(name, content)
+		if e != nil {
+			v.configurationError(name, e)
+			return nil, false
+		}
+		if _, ok := byID[rule.Definition.ID]; ok {
+			v.fail("duplicate-rule", name, "Duplicate managed rule ID")
+			return nil, false
+		}
+		byID[rule.Definition.ID] = rule
+	}
+	return byID, true
+}
+
+func (v *Verification) addEmbeddedRules(ctx context.Context, adopted map[string]bool, byID map[string]rules.Rule) bool {
+	catalog, e := rules.NewEmbeddedSource()
+	if e != nil {
+		v.configurationError(indexPath, e)
+		return false
+	}
+	entries, e := catalog.List(ctx)
+	if e != nil {
+		v.configurationError(indexPath, e)
+		return false
+	}
+	for _, entry := range entries.Entries {
+		if _, ok := byID[entry.ID.String()]; ok {
+			continue
+		}
+		found, e := catalog.Lookup(ctx, entry.ID)
+		if e != nil {
+			v.configurationError(indexPath, e)
+			return false
+		}
+		for _, binding := range found.Rule.Definition.Scopes {
+			if adopted[binding.Pattern] {
+				byID[entry.ID.String()] = found.Rule
+				break
+			}
+		}
+	}
+	return true
 }
 
 func (v *Verification) configurationError(name string, err error) {

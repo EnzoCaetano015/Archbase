@@ -113,7 +113,7 @@ func TestCatalogRejectsDuplicateTraversalMismatchAndInvalidRule(t *testing.T) {
 			if !strings.Contains(test.index, "../outside") {
 				fsys["architecture/example/1/rule.yaml"] = &fstest.MapFile{Data: []byte(test.rule)}
 			}
-			if _, err := newCatalogSource("test", fsys); err == nil || !strings.Contains(err.Error(), test.want) {
+			if _, err := newCatalogSource("test", fsys, false); err == nil || !strings.Contains(err.Error(), test.want) {
 				t.Fatalf("expected %q, got %v", test.want, err)
 			}
 		})
@@ -129,7 +129,7 @@ func TestCatalogRejectsUnsortedIndex(t *testing.T) {
 		"architecture/z/1/rule.yaml": &fstest.MapFile{Data: []byte(testRule("architecture/z@1", "next/page@1234"))},
 		"architecture/a/1/rule.yaml": &fstest.MapFile{Data: []byte(testRule("architecture/a@1", "next/page@1234"))},
 	}
-	if _, err := newCatalogSource("test", fsys); err == nil || !strings.Contains(err.Error(), "sorted") {
+	if _, err := newCatalogSource("test", fsys, false); err == nil || !strings.Contains(err.Error(), "sorted") {
 		t.Fatalf("expected ordering failure, got %v", err)
 	}
 }

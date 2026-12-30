@@ -66,15 +66,15 @@ func (s *Service) SearchPatterns(ctx context.Context, input SearchPatternsInput)
 	query := strings.ToLower(strings.TrimSpace(input.Query))
 	output := SearchPatternsOutput{Patterns: make([]PatternSummary, 0), Stale: listed.Stale, Warnings: warningStrings(listed.Warnings)}
 	for _, entry := range listed.Entries {
-		resolved, err := s.patterns.Resolve(ctx, entry.ID.String())
+		resolved, err := s.patterns.ResolveManifest(ctx, entry.ID.String())
 		if err != nil {
 			return SearchPatternsOutput{}, err
 		}
-		manifest := resolved.Pattern.Bundle.Manifest
+		manifest := resolved.Manifest
 		if query != "" && !strings.Contains(strings.ToLower(manifest.ID), query) && !strings.Contains(strings.ToLower(manifest.Name), query) && !strings.Contains(strings.ToLower(manifest.Description), query) {
 			continue
 		}
-		output.Patterns = append(output.Patterns, PatternSummary{ID: manifest.ID, Name: manifest.Name, Version: manifest.Version, Type: manifest.Type, Description: manifest.Description, Source: resolved.Pattern.Source})
+		output.Patterns = append(output.Patterns, PatternSummary{ID: manifest.ID, Name: manifest.Name, Version: manifest.Version, Type: manifest.Type, Description: manifest.Description, Source: resolved.Source})
 		output.Stale = output.Stale || resolved.Stale
 		output.Warnings = append(output.Warnings, warningStrings(resolved.Warnings)...)
 	}
@@ -83,11 +83,11 @@ func (s *Service) SearchPatterns(ctx context.Context, input SearchPatternsInput)
 }
 
 func (s *Service) GetPattern(ctx context.Context, input PatternIDInput) (PatternOutput, error) {
-	resolved, err := s.patterns.Resolve(ctx, input.PatternID)
+	resolved, err := s.patterns.ResolveManifest(ctx, input.PatternID)
 	if err != nil {
 		return PatternOutput{}, err
 	}
-	return PatternOutput{Manifest: resolved.Pattern.Bundle.Manifest, Source: resolved.Pattern.Source, Stale: resolved.Stale, Warnings: warningStrings(resolved.Warnings)}, nil
+	return PatternOutput{Manifest: resolved.Manifest, Source: resolved.Source, Stale: resolved.Stale, Warnings: warningStrings(resolved.Warnings)}, nil
 }
 
 func (s *Service) ResolvePattern(ctx context.Context, input PathInput) (ResolvedPatternOutput, error) {
