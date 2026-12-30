@@ -19,7 +19,7 @@ import (
 	mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-func newTestService(t *testing.T, root string) (*Service, *workspace.Service) {
+func newTestService(t testing.TB, root string) (*Service, *workspace.Service) {
 	t.Helper()
 	patternSource, err := registry.NewEmbeddedSource()
 	if err != nil {

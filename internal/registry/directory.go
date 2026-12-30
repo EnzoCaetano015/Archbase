@@ -18,5 +18,5 @@ func NewDirectorySource(root string) (Source, error) {
 	if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
 		return nil, fmt.Errorf("open registry directory %q: not a directory", absolute)
 	}
-	return newCatalogSource("directory:"+absolute, os.DirFS(absolute))
+	return newCatalogSource("directory:"+absolute, os.DirFS(absolute), false)
 }

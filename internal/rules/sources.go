@@ -7,17 +7,26 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"github.com/EnzoCaetano015/Archbase/internal/registry"
 	registrydata "github.com/EnzoCaetano015/Archbase/registry"
 )
 
-func NewEmbeddedSource() (Source, error) {
+var embeddedSource = sync.OnceValues(func() (Source, error) {
 	rulesFS, err := fs.Sub(registrydata.FS, "rules")
 	if err != nil {
 		return nil, fmt.Errorf("open embedded rule registry: %w", err)
 	}
-	return newCatalogSource("official-embedded", rulesFS)
+	source, err := newCachedCatalogSource("official-embedded", rulesFS)
+	if err != nil {
+		return nil, err
+	}
+	return source, nil
+})
+
+func NewEmbeddedSource() (Source, error) {
+	return embeddedSource()
 }
 
 func NewDirectorySource(root string) (Source, error) {

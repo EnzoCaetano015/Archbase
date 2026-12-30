@@ -17,7 +17,7 @@ import (
 	"github.com/EnzoCaetano015/Archbase/internal/rules"
 )
 
-func put(t *testing.T, root, p string, data []byte) {
+func put(t testing.TB, root, p string, data []byte) {
 	t.Helper()
 	name := filepath.Join(root, filepath.FromSlash(p))
 	if err := os.MkdirAll(filepath.Dir(name), 0755); err != nil {
@@ -37,7 +37,7 @@ func check(t *testing.T, r Result, id string) Check {
 	t.Fatalf("missing %s: %+v", id, r)
 	return Check{}
 }
-func tempDir(t *testing.T) string {
+func tempDir(t testing.TB) string {
 	t.Helper()
 	p, err := filepath.EvalSymlinks(t.TempDir())
 	if err != nil {
@@ -45,7 +45,7 @@ func tempDir(t *testing.T) string {
 	}
 	return p
 }
-func fixture(t *testing.T) (string, contracts.Workspace) {
+func fixture(t testing.TB) (string, contracts.Workspace) {
 	t.Helper()
 	root := tempDir(t)
 	source, err := registry.NewEmbeddedSource()
@@ -78,7 +78,7 @@ func fixture(t *testing.T) (string, contracts.Workspace) {
 	return root, ws
 }
 
-func save(t *testing.T, root string, ws contracts.Workspace) {
+func save(t testing.TB, root string, ws contracts.Workspace) {
 	t.Helper()
 	data, err := contracts.EncodeWorkspace(ws)
 	if err != nil {

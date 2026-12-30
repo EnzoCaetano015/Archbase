@@ -18,7 +18,7 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-func testUI(t *testing.T) *uiModel {
+func testUI(t testing.TB) *uiModel {
 	t.Helper()
 	return newUI(context.Background(), defaultDependencies().operations(RegistryOptions{Ref: "main", CacheRoot: defaultCacheRoot()}), "test", t.TempDir(), false)
 }

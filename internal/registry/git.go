@@ -104,7 +104,7 @@ func (s *GitSource) catalog(ctx context.Context) (*catalogSource, bool, error, e
 	if err != nil {
 		return nil, false, nil, err
 	}
-	catalog, err := newCatalogSource(s.name, snapshot.FS)
+	catalog, err := newCatalogSource(s.name, snapshot.FS, false)
 	if err != nil {
 		if snapshot.Stale {
 			return nil, false, nil, fmt.Errorf("validate stale registry cache: %w", err)

@@ -17,7 +17,7 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6"
 )
 
-func verifyFixture(t *testing.T, checks ...contracts.RuleCheck) string {
+func verifyFixture(t testing.TB, checks ...contracts.RuleCheck) string {
 	t.Helper()
 	root, _ := fixture(t)
 	rule := contracts.Rule{SchemaVersion: 1, ID: "test/domain@1", Name: "Domain", Version: "1.0.0",
