@@ -79,7 +79,6 @@ func (s *GitSource) Lookup(ctx context.Context, id PatternID) (LookupResult, err
 	if err != nil {
 		return LookupResult{Stale: stale, Warning: warning}, err
 	}
-	result.Pattern.Source = s.name
 	result.Stale = stale
 	result.Warning = warning
 	return result, nil

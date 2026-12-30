@@ -75,10 +75,6 @@ func (s *gitSource) Lookup(ctx context.Context, id RuleID) (LookupResult, error)
 	result, err := catalog.Lookup(ctx, id)
 	result.Stale = snapshot.Stale
 	result.Warning = snapshot.Warning
-	if err == nil {
-		result.Rule.Source = s.Name()
-		result.Rule.Entry.Source = s.Name()
-	}
 	return result, err
 }
 

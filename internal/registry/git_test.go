@@ -113,6 +113,14 @@ func TestGitSourceUsesValidatedStaleCacheWhenRemoteFails(t *testing.T) {
 	if err != nil || !result.Stale || result.Warning == nil || bundleContent(result) != "cached" {
 		t.Fatalf("expected validated stale fallback, got %#v, %v", result, err)
 	}
+	resolver, err := NewResolver(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := resolver.ResolveManifest(context.Background(), id.String())
+	if err != nil || !manifest.Stale || len(manifest.Warnings) != 1 || manifest.Source != result.Pattern.Source || manifest.Manifest.Name != result.Pattern.Bundle.Manifest.Name {
+		t.Fatalf("manifest lookup lost stale fallback: %#v, %v", manifest, err)
+	}
 }
 
 func TestGitSourceRejectsMissingOrCorruptedCache(t *testing.T) {

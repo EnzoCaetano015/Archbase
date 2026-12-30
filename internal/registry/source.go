@@ -129,26 +129,29 @@ func (s *catalogSource) lookup(ctx context.Context, id PatternID, manifestOnly b
 	if !ok {
 		return LookupResult{}, fmt.Errorf("registry %s: %w: %s", s.name, ErrPatternNotFound, id)
 	}
-	if cached, ok := s.bundles[id]; ok {
+	bundle, cached := s.bundles[id]
+	if !cached {
+		var err error
+		bundle, err = patterns.Load(s.fsys, entry.Path)
+		if err != nil {
+			return LookupResult{}, fmt.Errorf("registry %s: load %s: %w", s.name, id, err)
+		}
+	} else {
 		// Each lookup owns its data, including slices nested in the bundle.
-		cached.Manifest.Structure.Files = slices.Clone(cached.Manifest.Structure.Files)
-		cached.Manifest.AllowedChanges = slices.Clone(cached.Manifest.AllowedChanges)
-		cached.Manifest.Preserve = slices.Clone(cached.Manifest.Preserve)
-		cached.Manifest.Metadata = cached.Manifest.Metadata.Clone()
+		bundle.Manifest.Structure.Files = slices.Clone(bundle.Manifest.Structure.Files)
+		bundle.Manifest.AllowedChanges = slices.Clone(bundle.Manifest.AllowedChanges)
+		bundle.Manifest.Preserve = slices.Clone(bundle.Manifest.Preserve)
+		bundle.Manifest.Metadata = bundle.Manifest.Metadata.Clone()
 		if manifestOnly {
-			return LookupResult{Pattern: Pattern{Entry: entry, Bundle: patterns.Bundle{Manifest: cached.Manifest}, Source: s.name}}, nil
+			bundle = patterns.Bundle{Manifest: bundle.Manifest}
+		} else {
+			bundle.ManifestContent = bytes.Clone(bundle.ManifestContent)
+			bundle.Files = slices.Clone(bundle.Files)
+			for i := range bundle.Files {
+				bundle.Files[i].Content = bytes.Clone(bundle.Files[i].Content)
+				bundle.Files[i].DocumentContent = bytes.Clone(bundle.Files[i].DocumentContent)
+			}
 		}
-		cached.ManifestContent = bytes.Clone(cached.ManifestContent)
-		cached.Files = slices.Clone(cached.Files)
-		for i := range cached.Files {
-			cached.Files[i].Content = bytes.Clone(cached.Files[i].Content)
-			cached.Files[i].DocumentContent = bytes.Clone(cached.Files[i].DocumentContent)
-		}
-		return LookupResult{Pattern: Pattern{Entry: entry, Bundle: cached, Source: s.name}}, nil
-	}
-	bundle, err := patterns.Load(s.fsys, entry.Path)
-	if err != nil {
-		return LookupResult{}, fmt.Errorf("registry %s: load %s: %w", s.name, id, err)
 	}
 	return LookupResult{Pattern: Pattern{Entry: entry, Bundle: bundle, Source: s.name}}, nil
 }
