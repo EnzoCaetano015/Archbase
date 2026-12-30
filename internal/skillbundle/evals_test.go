@@ -210,3 +210,49 @@ func TestCanonicalPatternFilesAreValidated(t *testing.T) {
 		t.Fatal("invalid pattern document accepted")
 	}
 }
+
+func TestEvaluationFailureOrder(t *testing.T) {
+	suiteFile, suite := localSuite(t)
+	first, second := suite.Scenarios[0].ID, suite.Scenarios[1].ID
+	for _, tc := range []struct {
+		name, scenario, want string
+		change               func(map[string]any)
+	}{
+		{"fixture before execution", first, first + ": stale fixture revision", func(d map[string]any) {
+			d["fixtureSha256"] = strings.Repeat("0", 64)
+			d["status"] = "error"
+			d["errorReason"] = "failed"
+		}},
+		{"execution error before release", first, first + ": execution error needs a reason and cannot claim assertion review", func(d map[string]any) {
+			d["status"] = "error"
+			d["errorReason"] = "failed"
+			d["timestamp"] = "bad"
+		}},
+		{"mixed identity before timestamp", second, "mixed skill/catalog/agent versions in run", func(d map[string]any) {
+			d["agent"] = "other"
+			d["timestamp"] = "bad"
+		}},
+		{"missing assertion before evidence", first, first + ": missing assertion " + suite.Scenarios[0].Assertions[0], func(d map[string]any) {
+			assertions := d["assertions"].(map[string]any)
+			delete(assertions, suite.Scenarios[0].Assertions[0])
+			assertions["unexpected"] = true
+			d["evidence"] = []any{}
+		}},
+		{"duplicate evidence before status", first, "duplicate evidence " + suite.Scenarios[0].Evidence[0], func(d map[string]any) {
+			items := d["evidence"].([]any)
+			d["evidence"] = append(items, items[0])
+			d["status"] = "failed"
+		}},
+		{"status before release", first, first + ": status disagrees with evidence review or safety", func(d map[string]any) {
+			d["status"] = "failed"
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root, identity := syntheticResults(t, suiteFile, suite)
+			rewriteJSON(t, filepath.Join(root, tc.scenario+".json"), tc.change)
+			if err := CheckEvaluations(suiteFile, root, true, identity); err == nil || err.Error() != tc.want {
+				t.Fatalf("want %q, got %v", tc.want, err)
+			}
+		})
+	}
+}

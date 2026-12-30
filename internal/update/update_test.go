@@ -319,3 +319,23 @@ func TestRunningExecutableReplacement(t *testing.T) {
 		t.Fatal("running executable was not replaced")
 	}
 }
+
+func TestUpdateRejectsUnexpectedReleaseBeforeStaging(t *testing.T) {
+	u, target, requests := fixture(t, "linux")
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"tag_name":"v2.0.0"}`)
+	}))
+	defer server.Close()
+	u.api = server.URL
+	result, err := u.Run(context.Background(), "1.0.0", Options{Version: "v3.0.0", Force: true})
+	if err == nil || err.Error() != "GitHub returned a different release than requested" {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if requests.Load() != 0 || result.Latest != "" || result.Executable != "" || result.Updated {
+		t.Fatalf("unexpected update state: %+v, requests: %d", result, requests.Load())
+	}
+	entries, err := os.ReadDir(filepath.Dir(target))
+	if err != nil || len(entries) != 1 || entries[0].Name() != filepath.Base(target) {
+		t.Fatalf("unexpected installation files: %v, %v", entries, err)
+	}
+}
