@@ -5,7 +5,7 @@ import (
 	"os"
 	"os/signal"
 
-	"github.com/EnzoCaetano015/Archbase/internal/cursor"
+	"github.com/EnzoCaetano015/Archbase/internal/providers/cursor"
 	"github.com/spf13/cobra"
 )
 
