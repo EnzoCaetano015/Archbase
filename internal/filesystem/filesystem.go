@@ -98,6 +98,8 @@ func WriteFileAtomic(path string, data []byte, overwrite bool) error {
 		return err
 	}
 	if exists {
+		// Recheck the destination type after Exists. A concurrent removal or
+		// replacement here must report the inspection error before a conflict.
 		info, statErr := os.Lstat(cleanPath)
 		if statErr != nil {
 			return &PathError{Op: "inspect destination", Path: path, Err: statErr}

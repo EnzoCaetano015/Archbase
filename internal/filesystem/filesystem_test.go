@@ -50,6 +50,69 @@ func TestWriteFileAtomicDoesNotReplaceDirectories(t *testing.T) {
 	}
 }
 
+func TestWriteFileAtomicRejectsLinkBeforeConflict(t *testing.T) {
+	root := t.TempDir()
+	target := filepath.Join(root, "target")
+	if err := os.WriteFile(target, []byte("original"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(root, "link")
+	if err := os.Symlink(target, link); err != nil {
+		t.Skipf("symlink privilege unavailable: %v", err)
+	}
+	for _, overwrite := range []bool{false, true} {
+		err := WriteFileAtomic(link, []byte("replacement"), overwrite)
+		var pathErr *PathError
+		if !errors.As(err, &pathErr) || pathErr.Op != "write" || pathErr.Path != link || !strings.Contains(err.Error(), "not a regular file") {
+			t.Fatalf("overwrite=%v: %v", overwrite, err)
+		}
+	}
+	if data, err := os.ReadFile(target); err != nil || string(data) != "original" {
+		t.Fatalf("target changed: %q, %v", data, err)
+	}
+}
+
+func TestWriteFileAtomicCheckErrorUsesCleanPath(t *testing.T) {
+	parent := filepath.Join(t.TempDir(), "file")
+	if err := os.WriteFile(parent, []byte("original"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	path := parent + string(filepath.Separator) + "." + string(filepath.Separator) + "child"
+	err := WriteFileAtomic(path, nil, false)
+	var pathErr *PathError
+	if runtime.GOOS == "windows" && errors.As(err, &pathErr) && pathErr.Op == "create directory" && pathErr.Path == parent {
+		// Windows can report a missing child before MkdirAll finds the file.
+		return
+	}
+	if !errors.As(err, &pathErr) || pathErr.Op != "check" || pathErr.Path != filepath.Clean(path) {
+		t.Fatalf("unexpected path error: %v", err)
+	}
+}
+
+func TestWriteFileAtomicPermissionFailure(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("directory mode bits do not control Windows access")
+	}
+	root := t.TempDir()
+	if err := os.Chmod(root, 0500); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.Chmod(root, 0700); err != nil {
+			t.Error(err)
+		}
+	})
+	path := filepath.Join(root, "new")
+	err := WriteFileAtomic(path, []byte("data"), false)
+	if err == nil {
+		t.Skip("runner can bypass directory permissions")
+	}
+	var pathErr *PathError
+	if !errors.Is(err, fs.ErrPermission) || !errors.As(err, &pathErr) || pathErr.Op != "create temporary file" || pathErr.Path != path {
+		t.Fatalf("unexpected permission error: %v", err)
+	}
+}
+
 func TestRejectSymlinkComponents(t *testing.T) {
 	fsys := fstest.MapFS{
 		"root/file.txt": &fstest.MapFile{Data: []byte("ok")},
