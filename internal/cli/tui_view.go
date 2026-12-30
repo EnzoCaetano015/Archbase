@@ -210,6 +210,13 @@ func (m *uiModel) catalogView() string {
 	return b.String()
 }
 
+func (m *uiModel) focusedLabel(label string, selected bool) string {
+	if selected {
+		return "› " + m.theme.accent.Render(label)
+	}
+	return "  " + label
+}
+
 func (m *uiModel) paletteView() string {
 	var b strings.Builder
 	b.WriteString(m.theme.title.Render("What would you like to do?") + "\n\n" + m.paletteQuery.View() + "\n\n")
@@ -220,11 +227,7 @@ func (m *uiModel) paletteView() string {
 	count := max(1, m.height-13)
 	start := max(0, m.paletteSelected-count+1)
 	for i := start; i < min(len(items), start+count); i++ {
-		prefix, label := "  ", items[i].name
-		if i == m.paletteSelected {
-			prefix, label = "› ", m.theme.accent.Render(label)
-		}
-		b.WriteString(prefix + label + "\n")
+		b.WriteString(m.focusedLabel(items[i].name, i == m.paletteSelected) + "\n")
 	}
 	return b.String()
 }
@@ -236,13 +239,7 @@ func (m *uiModel) formView() string {
 		if i == m.focus {
 			focusLine = len(rows)
 		}
-		prefix := "  "
-		label := field.label
-		if i == m.focus {
-			prefix = "› "
-			label = m.theme.accent.Render(label)
-		}
-		block := prefix + label + "\n  "
+		block := m.focusedLabel(field.label, i == m.focus) + "\n  "
 		switch {
 		case field.checkbox:
 			if field.checked {

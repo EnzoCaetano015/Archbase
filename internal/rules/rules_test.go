@@ -306,7 +306,7 @@ func TestGitRuleSourceHandlesMissingCatalogAndStaleValidation(t *testing.T) {
 		}
 		source := newGitSource(stubCheckoutProvider{name: "git:test", snapshot: registry.CheckoutSnapshot{FS: fsys, Stale: true, Warning: warning}})
 		result, err := source.Lookup(context.Background(), id)
-		if err != nil || !result.Stale || !errors.Is(result.Warning, warning) {
+		if err != nil || !result.Stale || !errors.Is(result.Warning, warning) || result.Rule.Source != source.Name() || result.Rule.Entry.Source != source.Name() {
 			t.Fatalf("unexpected stale result: %#v, %v", result, err)
 		}
 	})

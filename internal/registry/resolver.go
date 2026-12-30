@@ -69,8 +69,8 @@ func (r *Resolver) resolve(ctx context.Context, rawID string, manifestOnly bool)
 		}
 		searched = append(searched, source.Name())
 		var result LookupResult
-		if catalog, ok := source.(*catalogSource); ok && manifestOnly {
-			result, err = catalog.lookup(ctx, id, true)
+		if catalog, ok := source.(*catalogSource); ok {
+			result, err = catalog.lookup(ctx, id, manifestOnly)
 		} else {
 			result, err = source.Lookup(ctx, id)
 		}

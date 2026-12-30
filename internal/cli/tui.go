@@ -147,9 +147,7 @@ func runInteractive(cmd *cobra.Command, deps Dependencies, options RegistryOptio
 		}
 	}()
 	_, err = p.Run()
-	if m.cancel != nil {
-		m.cancel()
-	}
+	m.cancelOperation()
 	if m.writing && m.operationDone != nil {
 		<-m.operationDone
 	}
@@ -196,11 +194,15 @@ func (m *uiModel) refreshDetail() {
 	m.viewport.SetYOffset(position)
 }
 
-func (m *uiModel) stopRead() {
+func (m *uiModel) cancelOperation() {
 	if m.cancel != nil {
 		m.cancel()
 		m.cancel = nil
 	}
+}
+
+func (m *uiModel) stopRead() {
+	m.cancelOperation()
 	m.generation++
 	m.busy = false
 }
@@ -213,15 +215,16 @@ func (m *uiModel) start(r app.Request) tea.Cmd {
 		}
 	}
 	m.stopRead()
-	m.generation++
 	generation := m.generation
-	ctx, cancel := context.WithCancel(m.ctx)
-	if r.Writes() {
+	m.writing = r.Writes()
+	ctx := m.ctx
+	if m.writing {
 		// Once confirmed, writes are not interrupted mid-transaction.
-		ctx = context.WithoutCancel(m.ctx)
+		ctx = context.WithoutCancel(ctx)
+	} else {
+		ctx, m.cancel = context.WithCancel(ctx)
 	}
-	m.cancel = cancel
-	m.busy, m.writing, m.err, m.notice = true, r.Writes(), "", ""
+	m.busy, m.err, m.notice = true, "", ""
 	backend := m.backend // Snapshot session settings for this request.
 	done := make(chan struct{})
 	m.operationDone = done
@@ -254,10 +257,7 @@ func (m *uiModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		m.busy, m.writing = false, false
-		if m.cancel != nil {
-			m.cancel()
-			m.cancel = nil
-		}
+		m.cancelOperation()
 		if m.exitAfter {
 			m.exitErr = msg.err
 			return m, tea.Quit
@@ -295,12 +295,12 @@ func (m *uiModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		key := msg.String()
 		if key == "ctrl+c" {
-			if m.busy && !m.writing {
-				m.stopRead()
-				m.notice = "Query cancelled. Press Esc to go back."
-				return m, nil
+			if !m.busy || m.writing {
+				return m.exit()
 			}
-			return m.exit()
+			m.stopRead()
+			m.notice = "Query cancelled. Press Esc to go back."
+			return m, nil
 		}
 		if m.busy && m.writing {
 			return m, nil
@@ -327,9 +327,9 @@ func (m *uiModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case homeScreen:
 			switch key {
 			case "up", "k":
-				m.homeSelected = max(0, m.homeSelected-1)
+				m.homeSelected = moveSelection(m.homeSelected, -1, len(uiMenu))
 			case "down", "j":
-				m.homeSelected = min(len(uiMenu)-1, m.homeSelected+1)
+				m.homeSelected = moveSelection(m.homeSelected, 1, len(uiMenu))
 			case "enter":
 				return m.activate(uiMenu[m.homeSelected].target)
 			case "p":
@@ -361,9 +361,7 @@ func (m *uiModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if key == "e" && m.result.Rule != nil {
 				return m.openForm("rules add", m.result.Rule.Definition.ID)
 			}
-			var cmd tea.Cmd
-			m.viewport, cmd = m.viewport.Update(msg)
-			return m, cmd
+			fallthrough
 		case mcpScreen, messageScreen:
 			var cmd tea.Cmd
 			m.viewport, cmd = m.viewport.Update(msg)
@@ -391,16 +389,10 @@ func (m *uiModel) back() (tea.Model, tea.Cmd) {
 	switch m.screen {
 	case messageScreen:
 		m.screen = m.messageReturn
-		if m.screen == detailScreen {
-			m.refreshDetail()
-		}
 	case confirmScreen:
 		m.screen = formScreen
 	case formScreen:
 		m.screen = m.formReturn
-		if m.screen == detailScreen {
-			m.refreshDetail()
-		}
 	case detailScreen:
 		m.screen = m.detailReturn
 	case catalogScreen:
@@ -412,6 +404,9 @@ func (m *uiModel) back() (tea.Model, tea.Cmd) {
 		}
 	default:
 		m.screen = homeScreen
+	}
+	if m.screen == detailScreen {
+		m.refreshDetail()
 	}
 	return m, nil
 }
@@ -452,6 +447,20 @@ func (m *uiModel) filteredEntries() []catalogEntry {
 	return entries
 }
 
+func moveSelection(selected, delta, count int) int {
+	return max(0, min(count-1, selected+delta))
+}
+
+func updateSearch(input *textinput.Model, selected *int, msg tea.Msg) tea.Cmd {
+	old := input.Value()
+	var cmd tea.Cmd
+	*input, cmd = input.Update(msg)
+	if old != input.Value() {
+		*selected = 0
+	}
+	return cmd
+}
+
 func (m *uiModel) updateCatalog(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if key, ok := msg.(tea.KeyPressMsg); ok {
 		entries := m.filteredEntries()
@@ -462,16 +471,16 @@ func (m *uiModel) updateCatalog(msg tea.Msg) (tea.Model, tea.Cmd) {
 				return m, m.query.Focus()
 			}
 		case "up":
-			m.selected = max(0, m.selected-1)
+			m.selected = moveSelection(m.selected, -1, len(entries))
 			return m, nil
 		case "down":
-			m.selected = max(0, min(len(entries)-1, m.selected+1))
+			m.selected = moveSelection(m.selected, 1, len(entries))
 			return m, nil
 		case "pgup":
-			m.selected = max(0, m.selected-5)
+			m.selected = moveSelection(m.selected, -5, len(entries))
 			return m, nil
 		case "pgdown":
-			m.selected = max(0, min(len(entries)-1, m.selected+5))
+			m.selected = moveSelection(m.selected, 5, len(entries))
 			return m, nil
 		case "enter":
 			if len(entries) == 0 {
@@ -489,13 +498,7 @@ func (m *uiModel) updateCatalog(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	}
 	if m.searching {
-		old := m.query.Value()
-		var cmd tea.Cmd
-		m.query, cmd = m.query.Update(msg)
-		if old != m.query.Value() {
-			m.selected = 0
-		}
-		return m, cmd
+		return m, updateSearch(&m.query, &m.selected, msg)
 	}
 	return m, nil
 }
@@ -519,10 +522,10 @@ func (m *uiModel) updatePalette(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.palette = false
 			return m, nil
 		case "up":
-			m.paletteSelected = max(0, m.paletteSelected-1)
+			m.paletteSelected = moveSelection(m.paletteSelected, -1, len(items))
 			return m, nil
 		case "down":
-			m.paletteSelected = max(0, min(len(items)-1, m.paletteSelected+1))
+			m.paletteSelected = moveSelection(m.paletteSelected, 1, len(items))
 			return m, nil
 		case "enter":
 			if len(items) > 0 {
@@ -531,13 +534,7 @@ func (m *uiModel) updatePalette(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 	}
-	old := m.paletteQuery.Value()
-	var cmd tea.Cmd
-	m.paletteQuery, cmd = m.paletteQuery.Update(msg)
-	if old != m.paletteQuery.Value() {
-		m.paletteSelected = 0
-	}
-	return m, cmd
+	return m, updateSearch(&m.paletteQuery, &m.paletteSelected, msg)
 }
 
 func (m *uiModel) projectPath(path string) string {
