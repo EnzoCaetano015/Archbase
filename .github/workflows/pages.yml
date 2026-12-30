@@ -6,6 +6,8 @@ on:
     paths:
       - "site/**"
       - "registry/**"
+      - "docs/img/**"
+      - ".gitattributes"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 

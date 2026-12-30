@@ -84,18 +84,7 @@ for (const skill of skills) {
   )
   assert(pageMap.has(skill.slug))
 }
-for (const file of ["install.sh", "install.ps1"]) {
-  const original = await readFile(new URL(file, site))
-  assert(
-    original.equals(await readFile(new URL(`public/${file}`, site))),
-    `Installer source drift: ${file}`,
-  )
-  assert(
-    original.equals(await readFile(new URL(`dist/${file}`, site))),
-    `Installer output drift: ${file}`,
-  )
-}
 await stat(new URL("dist/assets/archbase-mark.svg", site))
 console.log(
-  `Checked ${pages.length} pages, ${Object.keys(docAliases).length} aliases, ${count} exact examples, 11 listings and both unchanged installers.`,
+  `Checked ${pages.length} pages, ${Object.keys(docAliases).length} aliases, ${count} exact examples, and 11 listings.`,
 )

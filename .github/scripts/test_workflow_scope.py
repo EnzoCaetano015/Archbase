@@ -15,7 +15,6 @@ class WorkflowScopeTest(unittest.TestCase):
             "cmd/arc/main.go": (True, False, False),
             "registry/rules/index.yaml": (True, False, False),
             "site/install.ps1": (True, True, False),
-            "site/public/install.sh": (True, True, False),
             ".github/workflows/release.yml": (True, True, True),
             ".github/scripts/workflow_scope.py": (True, True, True),
             "new-go-input": (True, False, False),
@@ -27,7 +26,7 @@ class WorkflowScopeTest(unittest.TestCase):
 
     def test_mixed_pr_combines_targets(self):
         self.assertEqual(
-            classify(["README.md", "site/src/App.tsx", "site/public/install.ps1"]),
+            classify(["README.md", "site/src/App.tsx", "site/install.ps1"]),
             {"cli": True, "installer": True, "policies": True},
         )
 

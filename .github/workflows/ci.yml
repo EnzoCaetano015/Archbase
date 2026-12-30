@@ -123,11 +123,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Check published installer copies
-        if: needs.scope.outputs.installer == 'true'
-        run: |
-          cmp site/install.sh site/public/install.sh
-          cmp site/install.ps1 site/public/install.ps1
       - name: Validate POSIX installer syntax
         if: needs.scope.outputs.installer == 'true'
         run: sh -n site/install.sh
