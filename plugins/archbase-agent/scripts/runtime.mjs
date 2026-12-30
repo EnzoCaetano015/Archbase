@@ -139,6 +139,11 @@ export async function provision(lock, { parent = homedir(), fetchArchive = downl
 }
 
 export async function workspaceRoot(value) {
+  // Windows hook events can contain a file URI path (/C:/...) or repeat
+  // the same drive (C:\C:\...). Leave UNC and mixed drives invalid.
+  if (process.platform === "win32" && typeof value === "string") {
+    value = value.replace(/^[\\/](?=[a-z]:[\\/])/i, "").replace(/^([a-z]:)[\\/]\1(?=[\\/])/i, "$1")
+  }
   if (!value || !isAbsolute(value) || value.startsWith("\\\\") || value.startsWith("//") || value.split(/[\\/]/).includes("..")) {
     throw new Error("Open a single local workspace in Cursor")
   }

@@ -4,7 +4,7 @@ import { runtime, workspaceRoot } from "./runtime.mjs"
 try {
   const root = await workspaceRoot(process.argv[2])
   const executable = await runtime()
-  const server = spawn(executable, ["mcp", "cursor", "--project-root", root], {
+  const server = spawn(executable, ["mcp", "cursor", "--plugin", "--project-root", root], {
     cwd: root, windowsHide: true, stdio: "inherit",
   })
   server.on("error", error => {

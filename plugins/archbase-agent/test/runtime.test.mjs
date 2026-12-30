@@ -56,6 +56,11 @@ test("package pins all six release archives and refuses an incomplete manifest",
   assert.throws(() => platform("unsupported", "x64"))
   assert.throws(() => assetName("v1.0.0-rc.1", platform()))
   await assert.rejects(workspaceRoot("../outside"))
+  if (process.platform === "win32") {
+    assert.equal(await workspaceRoot("/" + parent), parent)
+    assert.equal(await workspaceRoot(parent.slice(0, 3) + parent), parent)
+    await assert.rejects(workspaceRoot("//server/share"))
+  }
 })
 
 test("first use rejects a mismatched archive and offline use cannot download", async t => {

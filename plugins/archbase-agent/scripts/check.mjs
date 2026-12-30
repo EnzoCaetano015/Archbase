@@ -16,7 +16,8 @@ async function check() {
   const edited = event.tool_input?.file_path ?? event.file_path
   if (edited) {
     if (typeof edited !== "string" || !isAbsolute(edited)) return {}
-    const file = relative(root, edited).replaceAll("\\", "/")
+    const path = process.platform === "win32" ? edited.replace(/^[\\/](?=[a-z]:[\\/])/i, "") : edited
+    const file = relative(root, path).replaceAll("\\", "/")
     if (!file || file.startsWith("../") || isAbsolute(file)) return {}
     flags.push("--file", file)
   }
