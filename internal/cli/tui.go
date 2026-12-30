@@ -147,9 +147,7 @@ func runInteractive(cmd *cobra.Command, deps Dependencies, options RegistryOptio
 		}
 	}()
 	_, err = p.Run()
-	if m.cancel != nil {
-		m.cancel()
-	}
+	m.cancelOperation()
 	if m.writing && m.operationDone != nil {
 		<-m.operationDone
 	}
@@ -196,11 +194,15 @@ func (m *uiModel) refreshDetail() {
 	m.viewport.SetYOffset(position)
 }
 
-func (m *uiModel) stopRead() {
+func (m *uiModel) cancelOperation() {
 	if m.cancel != nil {
 		m.cancel()
 		m.cancel = nil
 	}
+}
+
+func (m *uiModel) stopRead() {
+	m.cancelOperation()
 	m.generation++
 	m.busy = false
 }
@@ -213,15 +215,16 @@ func (m *uiModel) start(r app.Request) tea.Cmd {
 		}
 	}
 	m.stopRead()
-	m.generation++
 	generation := m.generation
-	ctx, cancel := context.WithCancel(m.ctx)
-	if r.Writes() {
+	m.writing = r.Writes()
+	ctx := m.ctx
+	if m.writing {
 		// Once confirmed, writes are not interrupted mid-transaction.
-		ctx = context.WithoutCancel(m.ctx)
+		ctx = context.WithoutCancel(ctx)
+	} else {
+		ctx, m.cancel = context.WithCancel(ctx)
 	}
-	m.cancel = cancel
-	m.busy, m.writing, m.err, m.notice = true, r.Writes(), "", ""
+	m.busy, m.err, m.notice = true, "", ""
 	backend := m.backend // Snapshot session settings for this request.
 	done := make(chan struct{})
 	m.operationDone = done
@@ -254,10 +257,7 @@ func (m *uiModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, nil
 		}
 		m.busy, m.writing = false, false
-		if m.cancel != nil {
-			m.cancel()
-			m.cancel = nil
-		}
+		m.cancelOperation()
 		if m.exitAfter {
 			m.exitErr = msg.err
 			return m, tea.Quit
@@ -295,12 +295,12 @@ func (m *uiModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.KeyPressMsg:
 		key := msg.String()
 		if key == "ctrl+c" {
-			if m.busy && !m.writing {
-				m.stopRead()
-				m.notice = "Query cancelled. Press Esc to go back."
-				return m, nil
+			if !m.busy || m.writing {
+				return m.exit()
 			}
-			return m.exit()
+			m.stopRead()
+			m.notice = "Query cancelled. Press Esc to go back."
+			return m, nil
 		}
 		if m.busy && m.writing {
 			return m, nil
@@ -361,9 +361,7 @@ func (m *uiModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if key == "e" && m.result.Rule != nil {
 				return m.openForm("rules add", m.result.Rule.Definition.ID)
 			}
-			var cmd tea.Cmd
-			m.viewport, cmd = m.viewport.Update(msg)
-			return m, cmd
+			fallthrough
 		case mcpScreen, messageScreen:
 			var cmd tea.Cmd
 			m.viewport, cmd = m.viewport.Update(msg)
@@ -391,16 +389,10 @@ func (m *uiModel) back() (tea.Model, tea.Cmd) {
 	switch m.screen {
 	case messageScreen:
 		m.screen = m.messageReturn
-		if m.screen == detailScreen {
-			m.refreshDetail()
-		}
 	case confirmScreen:
 		m.screen = formScreen
 	case formScreen:
 		m.screen = m.formReturn
-		if m.screen == detailScreen {
-			m.refreshDetail()
-		}
 	case detailScreen:
 		m.screen = m.detailReturn
 	case catalogScreen:
@@ -412,6 +404,9 @@ func (m *uiModel) back() (tea.Model, tea.Cmd) {
 		}
 	default:
 		m.screen = homeScreen
+	}
+	if m.screen == detailScreen {
+		m.refreshDetail()
 	}
 	return m, nil
 }
