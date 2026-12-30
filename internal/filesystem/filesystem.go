@@ -50,6 +50,18 @@ func EnsureDir(path string) error {
 	return nil
 }
 
+// ValidateCatalogPath accepts only normalized slash-separated paths below the catalog root.
+func ValidateCatalogPath(kind, value string) error {
+	if value == "" || strings.Contains(value, "\\") || strings.HasPrefix(value, "/") {
+		return fmt.Errorf("%s path must be a non-empty slash-separated relative path: %q", kind, value)
+	}
+	cleaned := path.Clean(value)
+	if cleaned == "." || cleaned == ".." || strings.HasPrefix(cleaned, "../") || cleaned != value {
+		return fmt.Errorf("%s path escapes or is not normalized: %q", kind, value)
+	}
+	return nil
+}
+
 // RejectSymlinkComponents verifies that every component of filePath exists in
 // fsys and that none of them is a symbolic link.
 func RejectSymlinkComponents(fsys fs.FS, filePath string) error {

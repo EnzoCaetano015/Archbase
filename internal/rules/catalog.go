@@ -9,7 +9,6 @@ import (
 	"path"
 	"slices"
 	"sort"
-	"strings"
 
 	"github.com/EnzoCaetano015/Archbase/internal/contracts"
 	archfs "github.com/EnzoCaetano015/Archbase/internal/filesystem"
@@ -35,15 +34,7 @@ type catalogSource struct {
 	rules   map[RuleID]Rule
 }
 
-func newCatalogSource(name string, fsys fs.FS) (*catalogSource, error) {
-	return newCatalogSourceWithRules(name, fsys, false)
-}
-
-func newCachedCatalogSource(name string, fsys fs.FS) (*catalogSource, error) {
-	return newCatalogSourceWithRules(name, fsys, true)
-}
-
-func newCatalogSourceWithRules(name string, fsys fs.FS, cacheRules bool) (*catalogSource, error) {
+func newCatalogSource(name string, fsys fs.FS, cacheRules bool) (*catalogSource, error) {
 	if err := rejectSymlinkComponents(fsys, "index.yaml"); err != nil {
 		return nil, fmt.Errorf("rule registry %s: inspect index.yaml: %w", name, err)
 	}
@@ -76,11 +67,10 @@ func newCatalogSourceWithRules(name string, fsys fs.FS, cacheRules bool) (*catal
 			return nil, fmt.Errorf("rule registry %s: index must be sorted by ID: %q appears after %q", name, id, previousID)
 		}
 		previousID = id
-		cleanPath, err := safeCatalogPath(raw.Path)
-		if err != nil {
+		if err := archfs.ValidateCatalogPath("catalog", raw.Path); err != nil {
 			return nil, fmt.Errorf("rule registry %s: rule %q: %w", name, id, err)
 		}
-		rulePath := path.Join(cleanPath, "rule.yaml")
+		rulePath := path.Join(raw.Path, "rule.yaml")
 		if err := rejectSymlinkComponents(fsys, rulePath); err != nil {
 			return nil, fmt.Errorf("rule registry %s: rule %q at %q: %w", name, id, rulePath, err)
 		}
@@ -98,7 +88,7 @@ func newCatalogSourceWithRules(name string, fsys fs.FS, cacheRules bool) (*catal
 		if definition.ID != id.String() || definition.Version != raw.Version {
 			return nil, fmt.Errorf("rule registry %s: rule %q metadata does not match rule.yaml", name, id)
 		}
-		entry := Entry{ID: id, Version: raw.Version, Path: cleanPath, Description: raw.Description, Source: name}
+		entry := Entry{ID: id, Version: raw.Version, Path: raw.Path, Description: raw.Description, Source: name}
 		entries[id] = entry
 		if cacheRules {
 			content, readErr := fs.ReadFile(fsys, rulePath)
@@ -164,17 +154,6 @@ func (s *catalogSource) List(ctx context.Context) (SourceListResult, error) {
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].ID < entries[j].ID })
 	return SourceListResult{Entries: entries}, nil
-}
-
-func safeCatalogPath(value string) (string, error) {
-	if value == "" || strings.Contains(value, "\\") || strings.HasPrefix(value, "/") {
-		return "", fmt.Errorf("catalog path must be a non-empty slash-separated relative path: %q", value)
-	}
-	cleaned := path.Clean(value)
-	if cleaned == "." || cleaned == ".." || strings.HasPrefix(cleaned, "../") || cleaned != value {
-		return "", fmt.Errorf("catalog path escapes or is not normalized: %q", value)
-	}
-	return cleaned, nil
 }
 
 func rejectSymlinkComponents(fsys fs.FS, filePath string) error {

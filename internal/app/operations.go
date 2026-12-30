@@ -104,8 +104,11 @@ func (o Operations) Run(ctx context.Context, r Request) (Result, error) {
 		result.Removed = &removed
 		return result, err
 	}
+	var format archrules.Format
 	if r.Action == ExportRule {
-		if _, err := archrules.ParseFormat(r.Format); err != nil {
+		var err error
+		format, err = archrules.ParseFormat(r.Format)
+		if err != nil {
 			return result, err
 		}
 	}
@@ -184,7 +187,6 @@ func (o Operations) Run(ctx context.Context, r Request) (Result, error) {
 		if r.Action == InspectRule {
 			return result, nil
 		}
-		format, _ := archrules.ParseFormat(r.Format)
 		exporter, err := archrules.NewExporter(o.dependencies.RuleFileSystem)
 		if err != nil {
 			return result, err
