@@ -62,7 +62,8 @@
           "items": { "$ref": "#/$defs/finding" }
         },
         "metrics": { "$ref": "#/$defs/metrics" },
-        "evolution": { "$ref": "#/$defs/evolution" }
+        "evolution": { "$ref": "#/$defs/evolution" },
+        "debug": { "$ref": "#/$defs/debug" }
       },
       "allOf": [
         {
@@ -505,6 +506,204 @@
           "type": "array",
           "items": { "$ref": "#/$defs/path" }
         }
+      }
+    },
+    "debug": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rules",
+        "scopes",
+        "filters",
+        "summary",
+        "exclusions",
+        "files",
+        "budget",
+        "interruptions"
+      ],
+      "properties": {
+        "rules": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/debugRule" }
+        },
+        "scopes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/debugScope" }
+        },
+        "filters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [ "include", "ignore", "projectIgnore", "gitIgnore" ],
+          "properties": {
+            "include": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "ignore": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "projectIgnore": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "gitIgnore": {
+              "type": "array",
+              "items": { "type": "string" }
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [ "rules", "checks", "scopedFiles", "ruleMatchedFiles", "checkMatchedFiles" ],
+          "properties": {
+            "rules": { "type": "integer", "minimum": 0 },
+            "checks": { "type": "integer", "minimum": 0 },
+            "scopedFiles": { "type": "integer", "minimum": 0 },
+            "ruleMatchedFiles": { "type": "integer", "minimum": 0 },
+            "checkMatchedFiles": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "exclusions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/debugExclusion" }
+        },
+        "files": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/debugFile" }
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [ "limits", "used", "exhausted" ],
+          "properties": {
+            "limits": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [ "entries", "files", "fileBytes", "totalBytes" ],
+              "properties": {
+                "entries": { "type": "integer", "minimum": 0 },
+                "files": { "type": "integer", "minimum": 0 },
+                "fileBytes": { "type": "integer", "minimum": 0 },
+                "totalBytes": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "used": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [ "entries", "filesRead", "bytesRead" ],
+              "properties": {
+                "entries": { "type": "integer", "minimum": 0 },
+                "filesRead": { "type": "integer", "minimum": 0 },
+                "bytesRead": { "type": "integer", "minimum": 0 }
+              }
+            },
+            "exhausted": { "type": "boolean" }
+          }
+        },
+        "interruptions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/debugInterruption" }
+        },
+        "zero": { "$ref": "#/$defs/zeroDiagnostic" },
+        "truncated": { "type": "boolean" }
+      }
+    },
+    "debugRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "id", "checks" ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9._-]*$"
+        },
+        "checks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/debugCheck" }
+        }
+      }
+    },
+    "debugCheck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "id", "kind", "severity", "files", "value", "matched" ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": {
+          "enum": [ "name", "path", "required-file", "go-import" ]
+        },
+        "severity": { "enum": [ "low", "medium", "high" ] },
+        "files": { "type": "string", "minLength": 1 },
+        "value": { "type": "string", "minLength": 1 },
+        "matched": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "debugScope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "path", "pattern", "source", "files" ],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "pattern": { "type": "string", "minLength": 1 },
+        "source": { "enum": [ "registry", "local" ] },
+        "files": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "debugExclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "reason", "count", "samples" ],
+      "properties": {
+        "reason": { "type": "string", "minLength": 1 },
+        "count": { "type": "integer", "minimum": 1 },
+        "samples": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/path" }
+        }
+      }
+    },
+    "debugFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "path", "state", "reason" ],
+      "properties": {
+        "path": { "$ref": "#/$defs/path" },
+        "state": {
+          "enum": [
+            "conforming",
+            "nonconforming",
+            "unevaluated",
+            "ignored",
+            "no-checks"
+          ]
+        },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "debugInterruption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "checkId", "path", "reason" ],
+      "properties": {
+        "ruleId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*/[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9._-]*$"
+        },
+        "checkId": { "type": "string", "minLength": 1 },
+        "path": { "$ref": "#/$defs/path" },
+        "reason": { "type": "string", "minLength": 1 }
+      }
+    },
+    "zeroDiagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [ "reason", "message", "guidance" ],
+      "properties": {
+        "reason": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "guidance": { "type": "string", "minLength": 1 }
       }
     },
     "snapshot": {

@@ -2,7 +2,11 @@ package diagnostics
 
 import (
 	"context"
+	"errors"
+	"io/fs"
 	"slices"
+
+	"github.com/EnzoCaetano015/Archbase/internal/contracts"
 )
 
 type Migration struct {
@@ -31,16 +35,22 @@ type MigrationStep struct {
 
 func Plan(ctx context.Context, root, version, target string) (Migration, int) {
 	options := VerifyOptions{}
-	if target != "" && target != "current" {
+	if target == "" {
+		if code, location, message := currentWorkspaceProblem(ctx, root); code != "" {
+			result := newVerification(version)
+			result.fail(code, location, message)
+			plan := PlanFromVerification(ctx, result)
+			if ctx.Err() != nil {
+				return plan, 130
+			}
+			return plan, result.ExitCode()
+		}
+		target = "current"
+	}
+	if target != "current" {
 		options.Target = target
 	}
-	var result Verification
-	if target == "" {
-		result = newVerification(version)
-		result.fail("missing-target", ".", "Select --target current or --target <local project root>")
-	} else {
-		result = Verify(ctx, root, version, options)
-	}
+	result := Verify(ctx, root, version, options)
 	plan := PlanFromVerification(ctx, result)
 	if options.Target != "" {
 		plan.Target = "local"
@@ -49,6 +59,35 @@ func Plan(ctx context.Context, root, version, target string) (Migration, int) {
 		return plan, 130
 	}
 	return plan, result.ExitCode()
+}
+
+func currentWorkspaceProblem(ctx context.Context, root string) (code, location, message string) {
+	if err := ctx.Err(); err != nil {
+		return reason(err), ".", "Could not inspect the current workspace."
+	}
+	if root == "" {
+		root = "."
+	}
+	reader, err := OpenRoot(ctx, root, DefaultLimits)
+	if err != nil {
+		return reason(err), ".", "Could not safely open the project root to select the current target."
+	}
+	defer reader.Close()
+	data, err := reader.ReadFile(".archbase/scopes.yaml")
+	if errors.Is(err, fs.ErrNotExist) {
+		return "missing-workspace", ".archbase/scopes.yaml", "No workspace is configured in this project; configure scopes or pass --target <local project root>."
+	}
+	if err != nil {
+		return reason(err), ".archbase/scopes.yaml", "Could not read the current workspace configuration; pass --target <local project root> if the current workspace is unavailable."
+	}
+	workspace, err := contracts.LoadWorkspaceBytes(".archbase/scopes.yaml", data)
+	if err != nil {
+		return reason(err), ".archbase/scopes.yaml", "Could not validate the current workspace configuration; run 'arc doctor' or pass --target <local project root>."
+	}
+	if len(workspace.Scopes) == 0 {
+		return "empty-workspace", ".archbase/scopes.yaml", "The current workspace has no configured scopes; configure scopes or pass --target <local project root>."
+	}
+	return "", "", ""
 }
 
 // PlanFromVerification lets the Cursor adapter plan against a staged
@@ -62,9 +101,13 @@ func PlanFromVerification(ctx context.Context, result Verification) Migration {
 	plan.Errors = result.Errors
 	switch {
 	case result.State == "not-applicable":
-		plan.Guidance = "Configure a target with applicable scopes and executable checks before planning a migration."
+		if zero := result.ZeroDiagnostic(); zero != nil {
+			plan.Guidance = zero.Message + " " + zero.Guidance
+		} else {
+			plan.Guidance = "Verification is not applicable; run 'arc verify --debug' to inspect scopes, rules and executable checks before planning a migration."
+		}
 	case result.State == "partial":
-		plan.Guidance = "Review the unassessed checks before relying on this plan."
+		plan.Guidance = "Review the unassessed checks and run 'arc verify --debug' before relying on this plan."
 	case result.State == "complete" && len(result.Findings) == 0:
 		plan.Guidance = "No violations found for the selected target."
 	}

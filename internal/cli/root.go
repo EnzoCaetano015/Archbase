@@ -34,7 +34,7 @@ Available commands:
   arc update     Update Archbase to the latest stable release
   arc doctor     Inspect local configuration offline, without changes
   arc verify     Check architecture and review local verification history
-  arc migrate plan  Plan changes against a selected architecture
+  arc migrate plan  Plan changes against the current or selected architecture
 
 Workspace: add/create use the current directory as the project root.
 Use --project-root to select another root. Scopes live in .archbase/scopes.yaml;

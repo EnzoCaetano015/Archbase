@@ -19,6 +19,7 @@ import (
 
 func Verify(ctx context.Context, root, version string, options VerifyOptions) (result Verification) {
 	result = newVerification(version)
+	result.debugEnabled = options.Debug
 	defer result.finish()
 	if root == "" {
 		root = "."
@@ -27,7 +28,17 @@ func Verify(ctx context.Context, root, version string, options VerifyOptions) (r
 		options.Open = OpenRoot
 	}
 	if options.Limits.Files <= 0 {
+		entries := options.Limits.Entries
 		options.Limits = DefaultLimits
+		if entries > 0 {
+			options.Limits.Entries = entries
+		}
+	}
+	if result.debug != nil {
+		result.debug.Budget = DebugBudget{Limits: DebugLimits{
+			Entries: options.Limits.entryLimit(), Files: options.Limits.Files,
+			FileBytes: options.Limits.FileBytes, TotalBytes: options.Limits.TotalBytes,
+		}}
 	}
 	files := slices.Clone(options.Files)
 	if options.File != "" {
@@ -64,12 +75,21 @@ func Verify(ctx context.Context, root, version string, options VerifyOptions) (r
 		}
 		slices.Sort(patterns)
 	}
+	if result.debug != nil {
+		result.debug.Filters.Include = append([]string{}, options.Include...)
+		result.debug.Filters.Ignore = append([]string{}, options.Ignore...)
+	}
 	reader, err := options.Open(ctx, root, options.Limits)
 	if err != nil {
 		result.fail(reason(err), ".", "Could not safely open the project root")
 		return
 	}
 	defer reader.Close()
+	defer func() {
+		if result.debug != nil {
+			result.debug.Budget.Used = DebugUsage(reader.Usage())
+		}
+	}()
 	target := reader
 	if options.Target != "" {
 		target, err = options.Open(ctx, options.Target, options.Limits)
@@ -84,6 +104,10 @@ func Verify(ctx context.Context, root, version string, options VerifyOptions) (r
 		return
 	}
 	scan := scanner{ctx: ctx, reader: reader, config: config, options: options, result: &result}
+	scan.initDebug()
+	if patterns := scan.loadIgnore(".archbaseignore", "", "project-ignore"); len(patterns) > 0 {
+		scan.projectIgnores = patterns
+	}
 	if len(files) > 0 {
 		for _, name := range files {
 			info, e := reader.Lstat(name)
@@ -95,6 +119,7 @@ func Verify(ctx context.Context, root, version string, options VerifyOptions) (r
 				return
 			}
 		}
+		scan.loadAncestorIgnores(files)
 		for _, name := range files {
 			scan.file(name)
 		}
@@ -113,11 +138,15 @@ func Verify(ctx context.Context, root, version string, options VerifyOptions) (r
 }
 
 type scanner struct {
-	ctx     context.Context
-	reader  Reader
-	config  architecture
-	options VerifyOptions
-	result  *Verification
+	ctx            context.Context
+	reader         Reader
+	config         architecture
+	options        VerifyOptions
+	result         *Verification
+	projectIgnores []ignorePattern
+	gitIgnores     []ignorePattern
+	checkIndex     map[string]*DebugCheck
+	scopeIndex     map[string]int
 }
 
 // ProjectPath restricts agent-supplied source paths to the auditor's boundary.
@@ -125,21 +154,46 @@ func ProjectPath(name string) bool {
 	return safeName(name) && name != "." && !ignoredPath(name)
 }
 
-func ignoredPath(name string) bool {
-	if excluded(name) {
-		return true
-	}
+var defaultIgnoredDirectories = map[string]bool{
+	".archbase": true, ".archbase.lock": true, ".git": true, ".hg": true, ".svn": true,
+	"node_modules": true, "vendor": true, ".venv": true, "venv": true, "__pycache__": true,
+	".next": true, ".nuxt": true, ".svelte-kit": true, ".turbo": true, "dist": true, "build": true,
+	"coverage": true, "bin": true, "obj": true, "target": true, "playwright-report": true, "test-results": true,
+	".serena-local": true, ".pytest_cache": true, ".mypy_cache": true, ".ruff_cache": true,
+	".tox": true, ".nox": true, ".eggs": true, ".cache": true, ".parcel-cache": true,
+	".dart_tool": true, ".gradle": true, ".terraform": true, ".yarn": true, ".pnpm-store": true,
+}
+
+func hardIgnoredPath(name string) bool {
 	for _, part := range strings.Split(strings.ToLower(name), "/") {
-		switch part {
-		case ".archbase", ".archbase.lock", ".git", ".hg", ".svn", "node_modules", "vendor", ".venv", "__pycache__", ".next", "dist", "build", "coverage", "bin", "obj":
+		if part == ".archbase" || part == ".archbase.lock" || part == ".git" || part == ".hg" || part == ".svn" {
 			return true
+		}
+	}
+	return false
+}
+
+func defaultIgnoredInfo(name string) (string, string) {
+	parts := strings.Split(name, "/")
+	for i, part := range parts {
+		if defaultIgnoredDirectories[strings.ToLower(part)] {
+			return strings.Join(parts[:i+1], "/"), "default-ignored"
 		}
 	}
 	switch strings.ToLower(path.Ext(name)) {
 	case ".exe", ".dll", ".so", ".dylib", ".a", ".o", ".class", ".jar", ".zip", ".gz", ".tar", ".7z", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".pdf", ".woff", ".woff2", ".wasm", ".pyc", ".db", ".sqlite", ".mp3", ".mp4":
-		return true
+		return name, "binary-file"
 	}
-	return false
+	return "", ""
+}
+
+func defaultIgnoredReason(name string) string {
+	_, reason := defaultIgnoredInfo(name)
+	return reason
+}
+
+func ignoredPath(name string) bool {
+	return excluded(name) || hardIgnoredPath(name) || defaultIgnoredReason(name) != ""
 }
 
 func matches(patterns []string, name string) bool {
@@ -151,7 +205,131 @@ func matches(patterns []string, name string) bool {
 	return false
 }
 
+func (s *scanner) initDebug() {
+	if s.result.debug == nil {
+		return
+	}
+	s.checkIndex = map[string]*DebugCheck{}
+	for ri := range s.result.debug.Rules {
+		rule := &s.result.debug.Rules[ri]
+		for ci := range rule.Checks {
+			check := &rule.Checks[ci]
+			s.checkIndex[rule.ID+"/"+check.ID] = check
+		}
+	}
+	s.scopeIndex = map[string]int{}
+	for i := range s.result.debug.Scopes {
+		s.scopeIndex[s.result.debug.Scopes[i].Path] = i
+	}
+}
+
+func (s *scanner) loadIgnore(name, base, source string) []ignorePattern {
+	data, err := s.reader.ReadFile(name)
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		s.result.skip(name, source, reason(err))
+		return nil
+	}
+	patterns := parseIgnoreFile(data, base, source)
+	s.result.addIgnorePatterns(patterns)
+	return patterns
+}
+
+func (s *scanner) loadAncestorIgnores(files []string) {
+	loaded := map[string]bool{}
+	load := func(dir string) {
+		if loaded[dir] {
+			return
+		}
+		loaded[dir] = true
+		if patterns := s.loadIgnore(path.Join(dir, ".gitignore"), ignoreFileBase(dir), "gitignore"); len(patterns) > 0 {
+			s.gitIgnores = append(s.gitIgnores, patterns...)
+		}
+	}
+	load(".")
+	for _, name := range files {
+		dir := path.Dir(name)
+		if dir == "." {
+			continue
+		}
+		parts := strings.Split(dir, "/")
+		for i := 1; i <= len(parts); i++ {
+			load(path.Join(parts[:i]...))
+		}
+	}
+}
+
+func (s *scanner) matchIgnores(name string, isDir bool) (ignoreDecision, string) {
+	if decision := matchIgnorePatterns(s.projectIgnores, name, isDir); decision != ignoreNoMatch {
+		return decision, "project-ignore"
+	}
+	if decision := matchIgnorePatterns(s.gitIgnores, name, isDir); decision != ignoreNoMatch {
+		return decision, "gitignore"
+	}
+	return ignoreNoMatch, ""
+}
+
+func (s *scanner) exclusionReason(name string, isDir bool) string {
+	if excluded(name) {
+		return "sensitive-path"
+	}
+	if hardIgnoredPath(name) {
+		return "metadata-path"
+	}
+	if matches(s.options.Ignore, name) {
+		return "cli-ignore"
+	}
+	decision, source := s.matchIgnores(name, isDir)
+	if decision == ignoreExclude {
+		allowed := false
+		if len(s.options.Include) > 0 {
+			if isDir {
+				allowed = explicitIncludeDir(s.options.Include, name)
+			} else {
+				allowed = explicitIncludeFile(s.options.Include, name, "")
+			}
+		}
+		if !allowed {
+			return source
+		}
+	}
+	if decision != ignoreInclude {
+		if ignoredRoot, reason := defaultIgnoredInfo(name); reason != "" {
+			allowed := false
+			if len(s.options.Include) > 0 {
+				if isDir {
+					allowed = explicitIncludeDir(s.options.Include, name)
+				} else {
+					allowed = explicitIncludeFile(s.options.Include, name, ignoredRoot)
+				}
+			}
+			if !allowed {
+				return reason
+			}
+		}
+	}
+	if !isDir && len(s.options.Include) > 0 && !matches(s.options.Include, name) {
+		return "include-filter"
+	}
+	return ""
+}
+
+func (s *scanner) skipFile(name, state, why string) {
+	s.result.Files = append(s.result.Files, FileResult{name, state})
+	if why == "sensitive-path" {
+		return
+	}
+	s.result.addDebugFile(name, state, why)
+}
+
 func (s *scanner) walk(dir string) {
+	mark := len(s.gitIgnores)
+	if patterns := s.loadIgnore(path.Join(dir, ".gitignore"), ignoreFileBase(dir), "gitignore"); len(patterns) > 0 {
+		s.gitIgnores = append(s.gitIgnores, patterns...)
+	}
+	defer func() { s.gitIgnores = s.gitIgnores[:mark] }()
 	entries, err := s.reader.ReadDir(dir)
 	if err != nil {
 		s.result.skip(dir, "enumeration", reason(err))
@@ -167,49 +345,60 @@ func (s *scanner) walk(dir string) {
 			s.result.skip(dir, "enumeration", "invalid-name")
 			continue
 		}
-		if ignoredPath(name) || matches(s.options.Ignore, name) || (!entry.IsDir() && len(s.options.Include) > 0 && !matches(s.options.Include, name)) {
-			if !entry.IsDir() {
-				s.result.Files = append(s.result.Files, FileResult{name, "ignored"})
+		isDir := entry.IsDir()
+		if reason := s.exclusionReason(name, isDir); reason != "" {
+			s.result.addExclusion(reason, name)
+			if !isDir {
+				s.skipFile(name, "ignored", reason)
 			}
 			continue
 		}
 		if entry.Type()&(fs.ModeSymlink|fs.ModeIrregular) != 0 {
 			s.result.skip(name, "enumeration", "unsafe-path-or-link")
-			s.result.Files = append(s.result.Files, FileResult{name, "unevaluated"})
+			s.skipFile(name, "unevaluated", "unsafe-path-or-link")
 			continue
 		}
-		if entry.IsDir() {
+		if isDir {
 			s.walk(name)
 			continue
 		}
 		if !entry.Type().IsRegular() {
 			s.result.skip(name, "enumeration", "non-regular-file")
-			s.result.Files = append(s.result.Files, FileResult{name, "unevaluated"})
+			s.skipFile(name, "unevaluated", "non-regular-file")
 			continue
 		}
-		s.file(name)
+		state, why := s.evaluate(name)
+		s.skipFile(name, state, why)
 	}
 }
 
 func (s *scanner) file(name string) {
-	state := "ignored"
-	if !ignoredPath(name) && !matches(s.options.Ignore, name) && (len(s.options.Include) == 0 || matches(s.options.Include, name)) {
-		state = s.evaluate(name)
+	if reason := s.exclusionReason(name, false); reason != "" {
+		s.result.addExclusion(reason, name)
+		s.skipFile(name, "ignored", reason)
+		return
 	}
-	s.result.Files = append(s.result.Files, FileResult{name, state})
+	state, why := s.evaluate(name)
+	s.skipFile(name, state, why)
 }
 
-func (s *scanner) evaluate(name string) string {
+func (s *scanner) evaluate(name string) (string, string) {
 	scope := workspace.NearestScope(s.config.index, name)
 	if scope == nil {
-		return "no-checks"
+		return "no-checks", "no-scope"
 	}
+	if idx, ok := s.scopeIndex[scope.Scope.Path]; ok {
+		s.result.debug.Scopes[idx].Files++
+	}
+	s.result.debug.Summary.ScopedFiles++
 	before, skipped := len(s.result.Findings), len(s.result.Unassessed)
 	var data []byte
 	var hash string
 	var imports []goImport
 	var importErr error
 	parsed := false
+	ruleMatched := false
+	checkMatched := false
 	for _, rule := range s.config.rules {
 		applicable := false
 		for _, binding := range rule.Scopes {
@@ -221,27 +410,38 @@ func (s *scanner) evaluate(name string) string {
 		if !applicable {
 			continue
 		}
+		if !ruleMatched {
+			ruleMatched = true
+			s.result.debug.Summary.RuleMatchedFiles++
+		}
 		for _, check := range rule.Checks {
 			if err := s.ctx.Err(); err != nil {
 				s.result.skip(name, "evaluation", reason(err))
-				return "unevaluated"
+				return "unevaluated", reason(err)
 			}
 			if !doublestar.MatchUnvalidated(check.Files, name) {
 				continue
+			}
+			if !checkMatched {
+				checkMatched = true
+				s.result.debug.Summary.CheckMatchedFiles++
+			}
+			if stat := s.checkIndex[rule.ID+"/"+check.ID]; stat != nil {
+				stat.Matched++
 			}
 			if hash == "" {
 				var err error
 				data, err = s.reader.ReadFile(name)
 				if err != nil {
 					s.result.skip(name, "read", reason(err))
-					return "unevaluated"
+					return "unevaluated", reason(err)
 				}
 				if bytes.IndexByte(data, 0) >= 0 {
-					return "ignored"
+					return "ignored", "binary-content"
 				}
 				if !utf8.Valid(data) {
 					s.result.skip(name, "read", "unsupported-encoding")
-					return "unevaluated"
+					return "unevaluated", "unsupported-encoding"
 				}
 				hash = digest(data)
 			}
@@ -288,15 +488,21 @@ func (s *scanner) evaluate(name string) string {
 		}
 	}
 	if len(s.result.Unassessed) > skipped {
-		return "unevaluated"
+		return "unevaluated", "unassessed-check"
 	}
 	if len(s.result.Findings) > before {
-		return "nonconforming"
+		return "nonconforming", "matched-check"
 	}
 	if hash != "" {
-		return "conforming"
+		return "conforming", "matched-check"
 	}
-	return "no-checks"
+	if !ruleMatched {
+		return "no-checks", "no-applicable-rule"
+	}
+	if !checkMatched {
+		return "no-checks", "no-matching-check"
+	}
+	return "no-checks", "no-matching-check"
 }
 
 func (s *scanner) unassessed(rule, check, name, why string) {

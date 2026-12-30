@@ -87,10 +87,11 @@ or metadata changes invalidate snapshot verification. This is not a filesystem
 freeze: other processes can still change files, and metadata checks cannot
 detect every possible concurrent content edit that restores the same metadata.
 
-Inspection is bounded to 10,000 directory entries/file opens, 1 MiB per file and
-50 MiB of file reads in total. Directory listings are cached only while their
-identity and metadata remain unchanged. Exhaustion and permission denial become
-`not-run`, never silent truncation. Cancellation is checked between reads.
+Inspection is bounded to 10,000 directory entries, 10,000 file reads, 1 MiB per
+file and 50 MiB of file reads in total. Directory listings are cached only
+while their identity and metadata remain unchanged. Exhaustion and permission
+denial become `not-run`, never silent truncation. Cancellation is checked
+between reads.
 
 Only expected metadata, declared bundle files and native instruction files are
 read. Known credential/environment paths (including `.env*`, private keys,

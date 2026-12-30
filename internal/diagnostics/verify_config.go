@@ -54,6 +54,9 @@ func (v *Verification) loadArchitecture(ctx context.Context, reader Reader, opti
 			return config
 		}
 		v.ScopePaths = append(v.ScopePaths, scope.Scope.Path)
+		if v.debug != nil {
+			v.debug.Scopes = append(v.debug.Scopes, DebugScope{Path: scope.Scope.Path, Pattern: scope.Pattern.ID, Source: scope.Pattern.Source})
+		}
 		info, e := reader.Lstat(scope.Scope.Path)
 		if e == nil && !info.IsDir() {
 			e = ErrBoundary
@@ -193,6 +196,15 @@ func (v *Verification) loadArchitecture(ctx context.Context, reader Reader, opti
 			}
 		}
 		config.rules = append(config.rules, rule.Definition)
+		if v.debug != nil {
+			checks := make([]DebugCheck, 0, len(rule.Definition.Checks))
+			for _, check := range rule.Definition.Checks {
+				checks = append(checks, DebugCheck{ID: check.ID, Kind: check.Kind, Severity: check.Severity, Files: debugBoundText(check.Files), Value: debugBoundText(check.Value)})
+			}
+			v.debug.Rules = append(v.debug.Rules, DebugRule{ID: id, Checks: checks})
+			v.debug.Summary.Rules++
+			v.debug.Summary.Checks += len(checks)
+		}
 		source := rule.Source
 		if mode == "managed-document" && source != "official-embedded" {
 			source = "local"

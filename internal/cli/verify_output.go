@@ -70,6 +70,10 @@ func printVerification(cmd *cobra.Command, root string, v diagnostics.Verificati
 	}
 	fmt.Fprintf(&b, "Files: %d discovered · %d ignored · %d without checks · %d eligible · %d evaluated · %d unevaluated\n", m.Discovered, m.Ignored, m.WithoutChecks, m.Eligible, m.Evaluated, m.Unevaluated)
 	fmt.Fprintf(&b, "%d conforming · %d nonconforming · %d violations\n", m.Conforming, m.Nonconforming, m.Violations)
+	if zero := v.ZeroDiagnostic(); zero != nil {
+		fmt.Fprintln(&b, zero.Message)
+		fmt.Fprintln(&b, "Next:", zero.Guidance)
+	}
 	if change := v.Evolution; change != nil {
 		if change.Delta != nil {
 			fmt.Fprintf(&b, "Change: %+.2f pp\n", *change.Delta)
@@ -102,8 +106,89 @@ func printVerification(cmd *cobra.Command, root string, v diagnostics.Verificati
 			fmt.Fprintln(&b, "Migration: arc migrate plan --target current")
 		}
 	}
+	if v.Debug != nil {
+		printDebugReport(&b, v.Debug)
+	}
 	_, err := io.WriteString(cmd.OutOrStdout(), b.String())
 	return err
+}
+
+func debugText(s string) string {
+	clean := strings.NewReplacer("\r", " ", "\n", " ", "\t", " ").Replace(safeText(s))
+	runes := []rune(clean)
+	if len(runes) > 240 {
+		return string(runes[:240]) + "..."
+	}
+	return clean
+}
+
+func printDebugReport(out *strings.Builder, d *diagnostics.DebugReport) {
+	fmt.Fprintln(out, "Debug diagnostics:")
+	fmt.Fprintf(out, "Loaded rules: %d · executable checks: %d\n", d.Summary.Rules, d.Summary.Checks)
+	for _, rule := range d.Rules {
+		fmt.Fprintln(out, "Rule:", debugText(rule.ID))
+		if len(rule.Checks) == 0 {
+			fmt.Fprintln(out, "  (no executable checks)")
+			continue
+		}
+		for _, check := range rule.Checks {
+			fmt.Fprintf(out, "  %s [%s/%s] files=%s value=%s matched=%d\n",
+				debugText(check.ID), debugText(check.Kind), debugText(check.Severity), debugText(check.Files), debugText(check.Value), check.Matched)
+		}
+	}
+	for _, scope := range d.Scopes {
+		fmt.Fprintf(out, "Scope: %s · pattern %s (%s) · scoped files: %d\n",
+			debugText(scope.Path), debugText(scope.Pattern), debugText(scope.Source), scope.Files)
+	}
+	if len(d.Scopes) == 0 {
+		fmt.Fprintln(out, "Scopes: none")
+	}
+	fmt.Fprintf(out, "Filters: include=%v ignore=%v project-ignore=%d gitignore=%d\n",
+		debugText(strings.Join(d.Filters.Include, ",")), debugText(strings.Join(d.Filters.Ignore, ",")),
+		len(d.Filters.ProjectIgnore), len(d.Filters.GitIgnore))
+	if len(d.Exclusions) > 0 {
+		fmt.Fprintln(out, "Exclusions:")
+		for _, exclusion := range d.Exclusions {
+			fmt.Fprintf(out, "  %s: %d", debugText(exclusion.Reason), exclusion.Count)
+			if len(exclusion.Samples) > 0 {
+				samples := make([]string, 0, len(exclusion.Samples))
+				for _, sample := range exclusion.Samples {
+					samples = append(samples, debugText(sample))
+				}
+				fmt.Fprintf(out, " (e.g. %s)", strings.Join(samples, ", "))
+			}
+			fmt.Fprintln(out)
+		}
+	}
+	if len(d.Files) > 0 {
+		fmt.Fprintln(out, "File reasons:")
+		for _, file := range d.Files {
+			fmt.Fprintf(out, "  [%s] %s · %s\n", debugText(file.State), debugText(file.Path), debugText(file.Reason))
+		}
+	}
+	budgetState := "within budget"
+	if d.Budget.Exhausted {
+		budgetState = "exhausted"
+	}
+	fmt.Fprintf(out, "Budget: entries %d/%d · files %d/%d · bytes %d/%d (%s)\n",
+		d.Budget.Used.Entries, d.Budget.Limits.Entries, d.Budget.Used.FilesRead, d.Budget.Limits.Files,
+		d.Budget.Used.BytesRead, d.Budget.Limits.TotalBytes, budgetState)
+	if len(d.Interruptions) > 0 {
+		fmt.Fprintln(out, "Interruptions:")
+		for _, interruption := range d.Interruptions {
+			fmt.Fprintf(out, "  [%s] %s · %s", debugText(interruption.Reason), debugText(interruption.Path), debugText(interruption.CheckID))
+			if interruption.RuleID != "" {
+				fmt.Fprintf(out, " (%s)", debugText(interruption.RuleID))
+			}
+			fmt.Fprintln(out)
+		}
+	}
+	if d.Zero != nil {
+		fmt.Fprintf(out, "Zero diagnostic: %s · %s\n", debugText(d.Zero.Reason), debugText(d.Zero.Guidance))
+	}
+	if d.Truncated {
+		fmt.Fprintln(out, "Debug output was truncated.")
+	}
 }
 
 func printRanking(out io.Writer, label string, counts map[string]int) {

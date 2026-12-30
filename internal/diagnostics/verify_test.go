@@ -3,6 +3,7 @@ package diagnostics
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -184,10 +185,10 @@ func TestVerifyProseAndTarget(t *testing.T) {
 	}
 	target := verifyFixture(t, importCheck())
 	plan, code := Plan(ctx, root, "dev", target)
-	if code != 1 || len(plan.Steps) != 1 || plan.Steps[0].Category != "review" {
+	if code != 1 || plan.Target != "local" || len(plan.Steps) != 1 || plan.Steps[0].Category != "review" {
 		t.Fatal(plan)
 	}
-	if plan, code = Plan(ctx, root, "dev", ""); code != 2 || len(plan.Steps) != 0 {
+	if plan, code = Plan(ctx, root, "dev", ""); code != 0 || plan.Target != "current" || len(plan.Steps) != 0 || !strings.Contains(plan.Guidance, "arc verify --debug") {
 		t.Fatal(plan)
 	}
 }
@@ -227,6 +228,286 @@ func TestVerifyPermissionFailure(t *testing.T) {
 	if result.ExitCode() != 3 || len(result.Unassessed) != 1 || result.Unassessed[0].Reason != "permission-denied" {
 		t.Fatal(result)
 	}
+	if zero := result.ZeroDiagnostic(); zero == nil || zero.Reason != "read-failures" || result.Debug != nil {
+		t.Fatal(result.ZeroDiagnostic(), result.Debug)
+	}
+}
+
+func TestNextFeatureNoExecutableChecks(t *testing.T) {
+	ctx := context.Background()
+	root := tempDir(t)
+	workspace := contracts.Workspace{SchemaVersion: 1, Scopes: []contracts.Scope{{
+		SchemaVersion: 1, Scope: contracts.ScopeSelector{Path: "."},
+		Pattern:  contracts.ScopePattern{Source: "registry", ID: "next-feature/page@1846"},
+		Behavior: contracts.ScopeBehavior{NearestScopeWins: true, AllowLocalCustomization: true},
+	}}}
+	save(t, root, workspace)
+	put(t, root, "app/dashboard/page.tsx", []byte("export default function Page() { return null }\n"))
+	put(t, root, "app/dashboard/route.ts", []byte("export function GET() {}\n"))
+	v := Verify(ctx, root, "dev", VerifyOptions{Debug: true})
+	if v.State != "not-applicable" || v.ExitCode() != 0 || v.Metrics.Evaluated != 0 || len(v.Findings) != 0 {
+		t.Fatal(v)
+	}
+	zero := v.ZeroDiagnostic()
+	if zero == nil || zero.Reason != "no-executable-checks" || !strings.Contains(zero.Message, "no executable checks") {
+		t.Fatal(zero)
+	}
+	if v.Debug == nil || v.Debug.Summary.Rules != 1 || v.Debug.Summary.Checks != 0 || len(v.Debug.Rules) != 1 || len(v.Debug.Rules[0].Checks) != 0 || !strings.Contains(v.Debug.Rules[0].ID, "next-feature-app-router") {
+		t.Fatal(v.Debug)
+	}
+	for _, file := range v.Files {
+		if strings.ContainsAny(file.Path, "\\:") {
+			t.Fatalf("unnormalized path %q", file.Path)
+		}
+	}
+	plan, code := Plan(ctx, root, "dev", "")
+	if code != 0 || plan.State != "not-applicable" || plan.Target != "current" || len(plan.Steps) != 0 || !strings.Contains(plan.Guidance, zero.Message) || !strings.Contains(plan.Guidance, "arc verify --debug") {
+		t.Fatal(plan, code)
+	}
+	checkVerifySchema(t, v, plan)
+}
+
+func TestVerifyDebugDiagnostics(t *testing.T) {
+	ctx := context.Background()
+	root := verifyFixture(t, importCheck())
+	put(t, root, "internal/domain/bad.go", []byte("package domain\nimport _ \"example.com/app/storage\"\n"))
+	put(t, root, "internal/domain/ok.go", []byte("package domain\n// SOURCE_SECRET\n"))
+	put(t, root, "internal/domain/readme.txt", []byte("readme"))
+	put(t, root, "other.txt", []byte("other"))
+	put(t, root, ".env", []byte("DO_NOT_READ"))
+	put(t, root, ".gitignore", []byte("internal/domain/generated.go\n"))
+	put(t, root, "internal/domain/generated.go", []byte("package domain\nimport _ \"example.com/app/storage\"\n"))
+	v := Verify(ctx, root, "dev", VerifyOptions{Debug: true})
+	if v.ExitCode() != 1 || v.Debug == nil || len(v.Findings) != 1 {
+		t.Fatal(v)
+	}
+	d := v.Debug
+	if d.Summary.Rules != 2 || d.Summary.Checks != 1 || d.Summary.ScopedFiles == 0 || d.Summary.RuleMatchedFiles == 0 || d.Summary.CheckMatchedFiles != 2 {
+		t.Fatal(d.Summary)
+	}
+	var checked *DebugRule
+	for i := range d.Rules {
+		if d.Rules[i].ID == "test/domain@1" {
+			checked = &d.Rules[i]
+		}
+	}
+	if checked == nil || len(checked.Checks) != 1 || checked.Checks[0].Matched != 2 || checked.Checks[0].Files != importCheck().Files {
+		t.Fatal(d.Rules)
+	}
+	if len(d.Scopes) != 1 || d.Scopes[0].Path != "." || d.Scopes[0].Files == 0 {
+		t.Fatal(d.Scopes)
+	}
+	if len(d.Filters.GitIgnore) != 1 || d.Filters.GitIgnore[0] != "internal/domain/generated.go" || len(d.Filters.ProjectIgnore) != 0 {
+		t.Fatal(d.Filters)
+	}
+	exclusions := map[string]DebugExclusion{}
+	for _, exclusion := range d.Exclusions {
+		exclusions[exclusion.Reason] = exclusion
+	}
+	if exclusions["gitignore"].Count != 1 || !reflect.DeepEqual(exclusions["gitignore"].Samples, []string{"internal/domain/generated.go"}) {
+		t.Fatal(exclusions["gitignore"])
+	}
+	if exclusions["sensitive-path"].Count != 1 || len(exclusions["sensitive-path"].Samples) != 0 {
+		t.Fatal(exclusions["sensitive-path"])
+	}
+	if exclusions["metadata-path"].Count == 0 {
+		t.Fatal(exclusions)
+	}
+	reasons := map[string]DebugFile{}
+	for _, file := range d.Files {
+		reasons[file.Path] = file
+	}
+	for path, want := range map[string]struct{ state, reason string }{
+		"internal/domain/bad.go":       {"nonconforming", "matched-check"},
+		"internal/domain/ok.go":        {"conforming", "matched-check"},
+		"internal/domain/readme.txt":   {"no-checks", "no-matching-check"},
+		"other.txt":                    {"no-checks", "no-applicable-rule"},
+		"internal/domain/generated.go": {"ignored", "gitignore"},
+	} {
+		if got := reasons[path]; got.State != want.state || got.Reason != want.reason {
+			t.Fatalf("%s: got %+v want %v", path, got, want)
+		}
+	}
+	if d.Budget.Limits.Entries != DefaultLimits.Entries || d.Budget.Limits.Files != DefaultLimits.Files || d.Budget.Used.Entries == 0 || d.Budget.Used.FilesRead == 0 || d.Budget.Exhausted {
+		t.Fatal(d.Budget)
+	}
+	raw, err := json.Marshal(v)
+	if err != nil || strings.Contains(string(raw), "SOURCE_SECRET") || strings.Contains(string(raw), "DO_NOT_READ") {
+		t.Fatal(string(raw), err)
+	}
+	checkVerifySchema(t, v)
+
+	for i := 0; i < 25; i++ {
+		put(t, root, fmt.Sprintf("extra/f%02d.txt", i), []byte("extra"))
+	}
+	limited := Verify(ctx, root, "dev", VerifyOptions{Debug: true})
+	if limited.Debug == nil || !limited.Debug.Truncated || len(limited.Debug.Files) > debugSampleLimit {
+		t.Fatal(limited.Debug)
+	}
+	checkVerifySchema(t, limited)
+}
+
+func TestVerifyZeroDiagnostics(t *testing.T) {
+	ctx := context.Background()
+	t.Run("no-scopes", func(t *testing.T) {
+		root := tempDir(t)
+		put(t, root, "file.go", []byte("package example\n"))
+		v := Verify(ctx, root, "dev", VerifyOptions{})
+		if zero := v.ZeroDiagnostic(); zero == nil || zero.Reason != "no-scopes" {
+			t.Fatal(zero)
+		}
+	})
+	t.Run("no-files", func(t *testing.T) {
+		root := verifyFixture(t, importCheck())
+		v := Verify(ctx, root, "dev", VerifyOptions{})
+		if zero := v.ZeroDiagnostic(); zero == nil || zero.Reason != "no-files" {
+			t.Fatal(zero)
+		}
+	})
+	t.Run("all-excluded", func(t *testing.T) {
+		root := verifyFixture(t, importCheck())
+		put(t, root, "internal/domain/ok.go", []byte("package domain\n"))
+		v := Verify(ctx, root, "dev", VerifyOptions{Include: []string{"nothing/**"}})
+		if zero := v.ZeroDiagnostic(); zero == nil || zero.Reason != "all-excluded" {
+			t.Fatal(zero)
+		}
+	})
+	t.Run("no-applicable-checks", func(t *testing.T) {
+		root := verifyFixture(t, importCheck())
+		put(t, root, "src/ok.go", []byte("package src\n"))
+		v := Verify(ctx, root, "dev", VerifyOptions{})
+		if zero := v.ZeroDiagnostic(); zero == nil || zero.Reason != "no-applicable-checks" {
+			t.Fatal(zero)
+		}
+	})
+	t.Run("no-matching-files", func(t *testing.T) {
+		root := verifyFixture(t, importCheck())
+		put(t, root, "internal/domain/ok.txt", []byte("text"))
+		v := Verify(ctx, root, "dev", VerifyOptions{})
+		if zero := v.ZeroDiagnostic(); zero == nil || zero.Reason != "no-matching-files" {
+			t.Fatal(zero)
+		}
+	})
+}
+
+func TestVerifyIgnoreSourcesAndExplicitExceptions(t *testing.T) {
+	ctx := context.Background()
+	root := verifyFixture(t, importCheck())
+	put(t, root, "internal/domain/ok.go", []byte("package domain\n"))
+	put(t, root, ".gitignore", []byte("*.generated.go\n!internal/domain/keep.generated.go\ninternal/domain/nested-ignore/\n"))
+	put(t, root, ".archbaseignore", []byte("internal/domain/project-skip.go\n"))
+	put(t, root, "internal/domain/.gitignore", []byte("nested-skip.go\n"))
+	put(t, root, "internal/domain/skip.generated.go", []byte("package domain\nimport _ \"example.com/app/storage\"\n"))
+	put(t, root, "internal/domain/keep.generated.go", []byte("package domain\nimport _ \"example.com/app/storage\"\n"))
+	put(t, root, "internal/domain/nested-skip.go", []byte("package domain\nimport _ \"example.com/app/storage\"\n"))
+	put(t, root, "internal/domain/project-skip.go", []byte("package domain\nimport _ \"example.com/app/storage\"\n"))
+	put(t, root, "internal/domain/nested-ignore/ignored.go", []byte("package domain\nimport _ \"example.com/app/storage\"\n"))
+	ignoredDirs := []string{".serena-local", "node_modules", "node_modules/pkg", ".next", ".turbo", ".venv", "dist", "build", "coverage", "playwright-report", "test-results", "internal/domain/node_modules/pkg"}
+	for _, dir := range ignoredDirs {
+		put(t, root, dir+"/ignored.go", []byte("package domain\nimport _ \"example.com/app/storage\"\n"))
+	}
+	var opened []string
+	v := Verify(ctx, root, "dev", VerifyOptions{Debug: true, Options: Options{Open: func(ctx context.Context, p string, l Limits) (Reader, error) {
+		r, err := OpenRoot(ctx, p, l)
+		if err != nil {
+			return nil, err
+		}
+		r.(*rootReader).beforeOpen = func(name string) { opened = append(opened, name) }
+		return r, nil
+	}}})
+	if v.ExitCode() != 1 || len(v.Findings) != 1 || v.Findings[0].Evidence.Path != "internal/domain/keep.generated.go" {
+		t.Fatal(v.Findings, v)
+	}
+	for _, name := range opened {
+		for _, excludedName := range []string{"skip.generated.go", "nested-skip.go", "project-skip.go", "nested-ignore", "node_modules", ".serena-local", ".next", ".turbo", ".venv", "/dist/", "/build/", "/coverage/", "playwright-report", "test-results"} {
+			if strings.Contains(name, excludedName) {
+				t.Fatalf("read excluded path %q via %q", name, excludedName)
+			}
+		}
+	}
+	if v.Debug == nil {
+		t.Fatal("missing debug report")
+	}
+	exclusions := map[string]DebugExclusion{}
+	for _, exclusion := range v.Debug.Exclusions {
+		exclusions[exclusion.Reason] = exclusion
+	}
+	for _, reason := range []string{"gitignore", "project-ignore", "default-ignored"} {
+		if exclusions[reason].Count == 0 || len(exclusions[reason].Samples) == 0 {
+			t.Fatalf("missing exclusion %s: %+v", reason, exclusions)
+		}
+	}
+	if v.Debug.Budget.Exhausted {
+		t.Fatal(v.Debug.Budget)
+	}
+	checkVerifySchema(t, v)
+
+	root2 := verifyFixture(t, importCheck())
+	put(t, root2, "internal/domain/ok.go", []byte("package domain\n"))
+	put(t, root2, "internal/domain/node_modules/pkg/keep.go", []byte("package domain\nimport _ \"example.com/app/storage\"\n"))
+	put(t, root2, "internal/domain/gitkeep.go", []byte("package domain\nimport _ \"example.com/app/storage\"\n"))
+	put(t, root2, ".gitignore", []byte("internal/domain/gitkeep.go\n"))
+	plain := Verify(ctx, root2, "dev", VerifyOptions{})
+	if plain.ExitCode() != 0 || len(plain.Findings) != 0 {
+		t.Fatal(plain)
+	}
+	explicit := Verify(ctx, root2, "dev", VerifyOptions{Include: []string{
+		"internal/domain/ok.go", "internal/domain/node_modules/pkg/keep.go", "internal/domain/gitkeep.go",
+	}})
+	if explicit.ExitCode() != 1 || len(explicit.Findings) != 2 {
+		t.Fatal(explicit)
+	}
+	found := map[string]bool{}
+	for _, finding := range explicit.Findings {
+		found[finding.Evidence.Path] = true
+	}
+	if !found["internal/domain/node_modules/pkg/keep.go"] || !found["internal/domain/gitkeep.go"] {
+		t.Fatal(found)
+	}
+}
+
+func TestVerifyPrunesBulkyIgnoredDirectories(t *testing.T) {
+	ctx := context.Background()
+	root := verifyFixture(t, importCheck())
+	put(t, root, "internal/domain/ok.go", []byte("package domain\n"))
+	for i := 0; i < 250; i++ {
+		put(t, root, fmt.Sprintf(".venv/lib/pkg%03d/module.go", i), []byte("package module\nimport _ \"example.com/app/storage\"\n"))
+	}
+	limits := DefaultLimits
+	limits.Files = 100
+	limits.Entries = 150
+	v := Verify(ctx, root, "dev", VerifyOptions{Debug: true, Options: Options{Limits: limits}})
+	if v.ExitCode() != 0 || v.State != "complete" || len(v.Findings) != 0 || v.Debug == nil || v.Debug.Budget.Exhausted || v.Debug.Budget.Used.Entries >= limits.Entries {
+		t.Fatal(v, v.Debug)
+	}
+	checkVerifySchema(t, v)
+}
+
+func TestVerifyDebugTruncation(t *testing.T) {
+	ctx := context.Background()
+	root := verifyFixture(t, importCheck())
+	var ignore strings.Builder
+	for i := 0; i < 60; i++ {
+		fmt.Fprintf(&ignore, "ignored-%02d.tmp\n", i)
+	}
+	put(t, root, ".gitignore", []byte(ignore.String()))
+	for i := 0; i < 25; i++ {
+		put(t, root, fmt.Sprintf("internal/domain/f%02d.go", i), []byte("package domain\n"))
+	}
+	v := Verify(ctx, root, "dev", VerifyOptions{Debug: true})
+	if v.Debug == nil || !v.Debug.Truncated || len(v.Debug.Files) > debugSampleLimit || len(v.Debug.Filters.GitIgnore) > debugPatternLimit {
+		t.Fatal(v.Debug)
+	}
+	checkVerifySchema(t, v)
+}
+
+func TestMigrateDefaultWorkspaceDiagnostics(t *testing.T) {
+	root := tempDir(t)
+	plan, code := Plan(context.Background(), root, "dev", "")
+	if code != 2 || plan.State != "error" || plan.Target != "current" || len(plan.Steps) != 0 || len(plan.Errors) != 1 || plan.Errors[0].Code != "missing-workspace" || !strings.Contains(plan.Errors[0].Message, "local project root") {
+		t.Fatal(plan, code)
+	}
+	checkVerifySchema(t, plan)
 }
 
 func TestVerifyMetrics(t *testing.T) {
