@@ -7,6 +7,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/EnzoCaetano015/Archbase/internal/app"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/spf13/cobra"
 )
@@ -53,23 +54,23 @@ func startProgress(cmd *cobra.Command, label string) func() {
 	return func() { once.Do(func() { stop(); restore() }) }
 }
 
-func operationLabel(a action) string {
+func operationLabel(a app.Action) string {
 	switch a {
-	case addPattern:
+	case app.AddPattern:
 		return "Installing pattern…"
-	case createPattern:
+	case app.CreatePattern:
 		return "Creating local pattern…"
-	case resolvePath:
+	case app.ResolvePath:
 		return "Resolving active pattern…"
-	case inspectPattern:
+	case app.InspectPattern:
 		return "Inspecting pattern…"
-	case inspectRule:
+	case app.InspectRule:
 		return "Inspecting rule…"
-	case listRules:
+	case app.ListRules:
 		return "Loading architecture rules…"
-	case exportRule:
+	case app.ExportRule:
 		return "Exporting architecture rule…"
-	case removeRule:
+	case app.RemoveRule:
 		return "Removing managed rule exports…"
 	default:
 		return "Loading…"

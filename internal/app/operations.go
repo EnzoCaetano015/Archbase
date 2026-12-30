@@ -1,43 +1,60 @@
-package cli
+package app
 
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/EnzoCaetano015/Archbase/internal/registry"
 	archrules "github.com/EnzoCaetano015/Archbase/internal/rules"
 	"github.com/EnzoCaetano015/Archbase/internal/workspace"
 )
 
-type action string
+type Action string
 
 const (
-	listPatterns   action = "patterns"
-	listRules      action = "rules"
-	inspectPattern action = "inspect"
-	inspectRule    action = "rules inspect"
-	resolvePath    action = "resolve"
-	addPattern     action = "add"
-	createPattern  action = "create"
-	exportRule     action = "rules add"
-	removeRule     action = "remove"
+	ListPatterns   Action = "patterns"
+	ListRules      Action = "rules"
+	InspectPattern Action = "inspect"
+	InspectRule    Action = "rules inspect"
+	ResolvePath    Action = "resolve"
+	AddPattern     Action = "add"
+	CreatePattern  Action = "create"
+	ExportRule     Action = "rules add"
+	RemoveRule     Action = "remove"
 )
 
-type request struct {
-	Action                 action
+type Options struct {
+	ProjectRoot  string
+	URL          string
+	Ref          string
+	Subdirectory string
+	CacheRoot    string
+	TTL          time.Duration
+}
+
+type Dependencies struct {
+	FileSystem          workspace.FileSystem
+	RuleFileSystem      archrules.ExportFileSystem
+	ResolverFactory     func(context.Context, Options) (*registry.Resolver, error)
+	RuleResolverFactory func(context.Context, Options, *registry.Resolver) (*archrules.Resolver, error)
+}
+
+type Request struct {
+	Action                 Action
 	ID, Path, From, Format string
 	Overwrite, Merge, All  bool
 	WithNames              bool
 }
 
-func (r request) writes() bool {
-	return r.Action == addPattern || r.Action == createPattern || r.Action == exportRule || r.Action == removeRule
+func (r Request) Writes() bool {
+	return r.Action == AddPattern || r.Action == CreatePattern || r.Action == ExportRule || r.Action == RemoveRule
 }
 
-// operationResult is shared by the shell and the interactive application.
+// Result is shared by the shell and the interactive application.
 // Neither presentation parses text or launches the CLI as a subprocess.
-type operationResult struct {
-	Action     action
+type Result struct {
+	Action     Action
 	Patterns   []registry.Entry
 	Rules      []archrules.Entry
 	Pattern    *registry.Pattern
@@ -51,18 +68,34 @@ type operationResult struct {
 	Names      map[string]string
 }
 
-type operations struct {
+type Operations struct {
 	dependencies Dependencies
-	options      RegistryOptions
+	options      Options
 }
 
-func (o operations) run(ctx context.Context, r request) (operationResult, error) {
-	result := operationResult{Action: r.Action, ID: r.ID}
+func New(dependencies Dependencies, options Options) Operations {
+	return Operations{dependencies: dependencies, options: options}
+}
+
+func (o Operations) Options() Options { return o.options }
+
+func (o Operations) WithOptions(options Options) Operations {
+	o.options = options
+	return o
+}
+
+func (o Operations) WithProjectRoot(root string) Operations {
+	o.options.ProjectRoot = root
+	return o
+}
+
+func (o Operations) Run(ctx context.Context, r Request) (Result, error) {
+	result := Result{Action: r.Action, ID: r.ID}
 	if err := ctx.Err(); err != nil {
 		return result, err
 	}
 	// Removal needs only local export ownership, never a registry connection.
-	if r.Action == removeRule {
+	if r.Action == RemoveRule {
 		exporter, err := archrules.NewExporter(o.dependencies.RuleFileSystem)
 		if err != nil {
 			return result, err
@@ -71,17 +104,17 @@ func (o operations) run(ctx context.Context, r request) (operationResult, error)
 		result.Removed = &removed
 		return result, err
 	}
-	if r.Action == exportRule {
+	if r.Action == ExportRule {
 		if _, err := archrules.ParseFormat(r.Format); err != nil {
 			return result, err
 		}
 	}
-	ws, patterns, err := service(ctx, o.dependencies, o.options)
+	ws, patterns, err := NewWorkspace(ctx, o.dependencies, o.options)
 	if err != nil {
 		return result, err
 	}
 	switch r.Action {
-	case listPatterns:
+	case ListPatterns:
 		listed, err := patterns.List(ctx)
 		result.Patterns, result.Warnings = listed.Entries, listed.Warnings
 		if err == nil && r.WithNames {
@@ -98,7 +131,7 @@ func (o operations) run(ctx context.Context, r request) (operationResult, error)
 			}
 		}
 		return result, err
-	case inspectPattern:
+	case InspectPattern:
 		if _, parseErr := registry.ParsePatternID(r.ID); parseErr == nil {
 			resolved, err := patterns.Resolve(ctx, r.ID)
 			result.Pattern, result.Warnings = &resolved.Pattern, resolved.Warnings
@@ -107,25 +140,25 @@ func (o operations) run(ctx context.Context, r request) (operationResult, error)
 		resolved, err := ws.Resolve(ctx, r.ID)
 		result.Resolution, result.Pattern, result.Warnings = &resolved, &resolved.Pattern, resolved.Warnings
 		return result, err
-	case resolvePath:
+	case ResolvePath:
 		resolved, err := ws.Resolve(ctx, r.Path)
 		result.Resolution, result.Warnings = &resolved, resolved.Warnings
 		return result, err
-	case addPattern, createPattern:
+	case AddPattern, CreatePattern:
 		var installed workspace.Installed
-		if r.Action == addPattern {
+		if r.Action == AddPattern {
 			installed, err = ws.Add(ctx, r.ID, r.Path)
 		} else {
 			installed, err = ws.Create(ctx, r.ID, r.Path, r.From)
 		}
 		result.Installed, result.Warnings = &installed, installed.Warnings
 		return result, err
-	case listRules, inspectRule, exportRule:
+	case ListRules, InspectRule, ExportRule:
 		rules, err := o.dependencies.RuleResolverFactory(ctx, o.options, patterns)
 		if err != nil {
 			return result, err
 		}
-		if r.Action == listRules {
+		if r.Action == ListRules {
 			listed, err := rules.List(ctx)
 			result.Rules, result.Warnings = listed.Entries, listed.Warnings
 			if err == nil && r.WithNames {
@@ -148,7 +181,7 @@ func (o operations) run(ctx context.Context, r request) (operationResult, error)
 			return result, err
 		}
 		result.Rule, result.Warnings = &resolved.Rule, resolved.Warnings
-		if r.Action == inspectRule {
+		if r.Action == InspectRule {
 			return result, nil
 		}
 		format, _ := archrules.ParseFormat(r.Format)
@@ -162,4 +195,16 @@ func (o operations) run(ctx context.Context, r request) (operationResult, error)
 	default:
 		return result, fmt.Errorf("unknown action %q", r.Action)
 	}
+}
+
+func NewWorkspace(ctx context.Context, dependencies Dependencies, options Options) (*workspace.Service, *registry.Resolver, error) {
+	resolver, err := dependencies.ResolverFactory(ctx, options)
+	if err != nil {
+		return nil, nil, err
+	}
+	workspaceService, err := workspace.NewService(dependencies.FileSystem, resolver)
+	if err == nil && options.ProjectRoot != "" {
+		workspaceService = workspaceService.WithProjectRoot(options.ProjectRoot)
+	}
+	return workspaceService, resolver, err
 }

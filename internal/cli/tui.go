@@ -12,6 +12,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
+	"github.com/EnzoCaetano015/Archbase/internal/app"
 	"github.com/charmbracelet/colorprofile"
 	"github.com/charmbracelet/x/ansi"
 	"github.com/spf13/cobra"
@@ -48,14 +49,14 @@ var uiMenu = []menuItem{
 type catalogEntry struct{ id, name, version, source, description string }
 type operationMsg struct {
 	generation uint64
-	result     operationResult
+	result     app.Result
 	err        error
 }
 type terminalSignal struct{}
 
 type uiModel struct {
 	ctx                      context.Context
-	backend                  operations
+	backend                  app.Operations
 	version, project         string
 	theme                    theme
 	color                    bool
@@ -63,7 +64,7 @@ type uiModel struct {
 	screen                   screen
 	detailReturn             screen
 	homeSelected             int
-	catalog                  action
+	catalog                  app.Action
 	entries                  []catalogEntry
 	selected                 int
 	query                    textinput.Model
@@ -76,12 +77,12 @@ type uiModel struct {
 	message                  string
 	messageReturn            screen
 	spinner                  spinner.Model
-	result                   operationResult
+	result                   app.Result
 	fields                   []formField
 	focus                    int
 	formAction               string
 	formReturn               screen
-	pending                  request
+	pending                  app.Request
 	busy, writing, exitAfter bool
 	generation               uint64
 	cancel                   context.CancelFunc
@@ -90,8 +91,8 @@ type uiModel struct {
 	exitErr                  error
 }
 
-func newUI(ctx context.Context, backend operations, version, project string, color bool) *uiModel {
-	backend.options.ProjectRoot = project
+func newUI(ctx context.Context, backend app.Operations, version, project string, color bool) *uiModel {
+	backend = backend.WithProjectRoot(project)
 	query := textinput.New()
 	query.Prompt = "Search  "
 	query.Placeholder = "ID, name or description"
@@ -122,7 +123,7 @@ func runInteractive(cmd *cobra.Command, deps Dependencies, options RegistryOptio
 			return err
 		}
 	}
-	m := newUI(cmd.Context(), operations{deps, options}, version, project, os.Getenv("NO_COLOR") == "")
+	m := newUI(cmd.Context(), deps.operations(options), version, project, os.Getenv("NO_COLOR") == "")
 	opts := []tea.ProgramOption{tea.WithInput(cmd.InOrStdin()), tea.WithOutput(cmd.OutOrStdout()), tea.WithoutSignalHandler()}
 	if !m.color {
 		opts = append(opts, tea.WithColorProfile(colorprofile.Ascii))
@@ -204,8 +205,8 @@ func (m *uiModel) stopRead() {
 	m.busy = false
 }
 
-func (m *uiModel) start(r request) tea.Cmd {
-	if r.Action != listPatterns && r.Action != listRules {
+func (m *uiModel) start(r app.Request) tea.Cmd {
+	if r.Action != app.ListPatterns && r.Action != app.ListRules {
 		m.detailReturn = homeScreen
 		if m.screen == catalogScreen || (m.formReturn == detailScreen && len(m.entries) > 0) {
 			m.detailReturn = catalogScreen
@@ -215,18 +216,18 @@ func (m *uiModel) start(r request) tea.Cmd {
 	m.generation++
 	generation := m.generation
 	ctx, cancel := context.WithCancel(m.ctx)
-	if r.writes() {
+	if r.Writes() {
 		// Once confirmed, writes are not interrupted mid-transaction.
 		ctx = context.WithoutCancel(m.ctx)
 	}
 	m.cancel = cancel
-	m.busy, m.writing, m.err, m.notice = true, r.writes(), "", ""
+	m.busy, m.writing, m.err, m.notice = true, r.Writes(), "", ""
 	backend := m.backend // Snapshot session settings for this request.
 	done := make(chan struct{})
 	m.operationDone = done
 	return tea.Batch(m.spinner.Tick, func() tea.Msg {
 		defer close(done)
-		result, err := backend.run(ctx, r)
+		result, err := backend.Run(ctx, r)
 		return operationMsg{generation, result, err}
 	})
 }
@@ -270,7 +271,7 @@ func (m *uiModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.result = msg.result
 		m.err = ""
-		if msg.result.Action == listPatterns || msg.result.Action == listRules {
+		if msg.result.Action == app.ListPatterns || msg.result.Action == app.ListRules {
 			m.entries = nil
 			for _, e := range msg.result.Patterns {
 				m.entries = append(m.entries, catalogEntry{e.ID.String(), msg.result.Names[e.ID.String()], e.Version, e.Source, e.Description})
@@ -422,12 +423,12 @@ func (m *uiModel) activate(target string) (tea.Model, tea.Cmd) {
 	}
 	switch target {
 	case "patterns", "rules":
-		m.catalog = action(target)
+		m.catalog = app.Action(target)
 		m.screen, m.selected, m.searching = catalogScreen, 0, false
 		m.query.SetValue("")
 		m.query.Blur()
 		m.entries = nil
-		return m, m.start(request{Action: m.catalog, WithNames: true})
+		return m, m.start(app.Request{Action: m.catalog, WithNames: true})
 	case "mcp":
 		m.screen = mcpScreen
 		m.viewport.GotoTop()
@@ -478,13 +479,13 @@ func (m *uiModel) updateCatalog(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 			m.searching = false
 			m.query.Blur()
-			act := inspectPattern
-			if m.catalog == listRules {
-				act = inspectRule
+			act := app.InspectPattern
+			if m.catalog == app.ListRules {
+				act = app.InspectRule
 			}
-			return m, m.start(request{Action: act, ID: entries[m.selected].id})
+			return m, m.start(app.Request{Action: act, ID: entries[m.selected].id})
 		case "ctrl+r":
-			return m, m.start(request{Action: m.catalog, WithNames: true})
+			return m, m.start(app.Request{Action: m.catalog, WithNames: true})
 		}
 	}
 	if m.searching {
