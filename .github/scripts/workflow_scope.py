@@ -27,7 +27,7 @@ def classify(paths):
             return dict.fromkeys(scope, True)
         if path in INSTALLERS:
             scope.update(cli=True, installer=True)
-        elif path in {"README.md", "LICENSE", "AGENTS.md"} or path.startswith(POLICY_TREES):
+        elif path in {"README.md", "LICENSE", "AGENTS.md", "CONTRIBUTING.md"} or path.startswith(POLICY_TREES):
             scope["policies"] = True
         elif path == ".gitattributes":
             # Checkout conversion can affect the published installers.

@@ -1,6 +1,8 @@
 # Development and contributions
 
-Building Archbase requires Go 1.26 or newer. Keep Go packages under `internal/` until a public API is intentionally designed.
+Building Archbase requires Go 1.26 or newer. Start with
+[CONTRIBUTING.md](../CONTRIBUTING.md) and keep Go packages under `internal/`
+until a public API is intentionally designed.
 
 ## Build and validate
 
@@ -14,6 +16,36 @@ go build -trimpath ./cmd/arc
 ```
 
 On Windows, run the binary with `.\arc.exe help`. Source builds report `arc dev` by default. Installation options are documented in the [installation guide](installation.md).
+
+### Checks in CI
+
+The [CI matrix](../.github/workflows/ci.yml) runs tests, vet and a native
+build on Linux, macOS, and Windows with Go 1.26 and 1.27. One Linux matrix
+entry also checks formatting, runs Staticcheck, and runs the race detector:
+
+```sh
+gofmt -l cmd internal registry schemas
+go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+go test -race ./...
+```
+
+Run the formatting check in a checkout with LF line endings. Staticcheck
+uses Go 1.27 in CI; the race detector requires cgo and a supported C compiler.
+For cross-platform release artifacts, the release packager builds amd64 and
+arm64 binaries for all three systems (see below).
+
+## Package map
+
+| Path | Responsibility |
+| --- | --- |
+| `cmd/arc`, `internal/cli`, `internal/app` | Process entry point, CLI/TUI presentation, and shared typed operations |
+| `internal/contracts`, `schemas` | Public document types, validation, and embedded schema files |
+| `internal/patterns`, `internal/registry`, `registry` | Pattern bundles, registry sources/cache, and embedded catalog data |
+| `internal/workspace`, `internal/filesystem` | Scope selection, installation, storage, and filesystem primitives |
+| `internal/rules`, `internal/diagnostics` | Rule catalogs/exports, doctor, verification, and migration planning |
+| `internal/mcp`, `internal/providers/cursor` | Read-only MCP tools and the Cursor-specific reviewed-write integration |
+| `internal/install`, `internal/update`, `internal/release`, `internal/version` | Installation paths, explicit updates, packaging, and version metadata |
+| `internal/skillbundle`, `internal/e2e` | Skill delivery tooling and cross-package flow tests |
 
 ## Contribute
 
@@ -38,6 +70,9 @@ To add a provider:
 3. Keep shared MCP, skillbundle/Tool Index, and core behavior provider-neutral; do not add placeholder providers or empty capability interfaces.
 
 The [Cursor Agent guide](cursor-agent.md) documents the reference integration.
+Exercise the provider from its wired entry point, including protocol output
+and any confirmation or cancellation paths. For Cursor, start with
+`go test ./internal/providers/cursor ./internal/mcp ./internal/cli`.
 
 When changing the terminal UI, check navigation, forms, and scrolling at 60, 80, and 120 columns. Verify terminal restoration after exit and failure on Linux and Windows, along with the existing build matrix. Automated model tests cover state transitions, cancellation, stale results, review-before-write, content preservation, and layout bounds.
 

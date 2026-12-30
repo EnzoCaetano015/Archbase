@@ -8,6 +8,7 @@ class WorkflowScopeTest(unittest.TestCase):
     def test_isolated_areas(self):
         cases = {
             "README.md": (False, False, True),
+            "CONTRIBUTING.md": (False, False, True),
             "site/src/App.tsx": (False, False, False),
             "skills/catalog.lock.json": (False, False, False),
             "internal/skillbundle/catalog.go": (False, False, False),

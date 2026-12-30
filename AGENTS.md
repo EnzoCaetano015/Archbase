@@ -1,5 +1,7 @@
 # Archbase contribution rules
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and the checks to run locally.
+
 ## Product boundaries
 
 - Patterns define how a type of code is structured; they are not feature boilerplates.

@@ -59,6 +59,20 @@ jobs:
       - run: go test ./...
       - run: go vet ./...
       - run: go build -trimpath ./cmd/arc
+      - name: Check Go formatting
+        if: runner.os == 'Linux' && matrix.go-version == '1.27.x'
+        run: |
+          unformatted="$(gofmt -l cmd internal registry schemas)"
+          if [[ -n "$unformatted" ]]; then
+            printf 'Run gofmt on:\n%s\n' "$unformatted"
+            exit 1
+          fi
+      - name: Run Staticcheck
+        if: runner.os == 'Linux' && matrix.go-version == '1.27.x'
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+      - name: Run Go race detector
+        if: runner.os == 'Linux' && matrix.go-version == '1.27.x'
+        run: go test -race ./...
       - uses: actions/setup-node@v6
         if: runner.os == 'macOS' && matrix.go-version == '1.26.x'
         with:

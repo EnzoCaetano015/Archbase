@@ -106,6 +106,7 @@ It remains MIT licensed alongside the CLI, MCP, patterns and official rules.
 | [Verify and migrate](docs/verify.md) | Architecture checks, coverage, local history and migration planning with `arc verify` and `arc migrate plan`. |
 | [Schemas](docs/schemas.md) | Public YAML contracts and versioning. |
 | [Development](docs/development.md) | Build, validation, contributions, and release workflow. |
+| [Contributing](CONTRIBUTING.md) | Set up a clone and run the contributor checks. |
 | [Code signing](docs/code-signing-policy.md) | Current signing status and release integrity policy. |
 | [Privacy](docs/privacy.md) | Network access and local data. |
 
