@@ -1,11 +1,13 @@
 package registry
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"io/fs"
 	"path"
+	"slices"
 	"sort"
 	"strings"
 
@@ -63,9 +65,10 @@ type catalogSource struct {
 	name    string
 	fsys    fs.FS
 	entries map[PatternID]Entry
+	bundles map[PatternID]patterns.Bundle
 }
 
-func newCatalogSource(name string, fsys fs.FS) (*catalogSource, error) {
+func newCatalogSource(name string, fsys fs.FS, embedded bool) (*catalogSource, error) {
 	data, err := fs.ReadFile(fsys, "index.yaml")
 	if err != nil {
 		return nil, fmt.Errorf("registry %s: read index.yaml: %w", name, err)
@@ -78,6 +81,10 @@ func newCatalogSource(name string, fsys fs.FS) (*catalogSource, error) {
 		return nil, fmt.Errorf("registry %s: unsupported schemaVersion %d", name, index.SchemaVersion)
 	}
 	entries := make(map[PatternID]Entry, len(index.Patterns))
+	var bundles map[PatternID]patterns.Bundle
+	if embedded {
+		bundles = make(map[PatternID]patterns.Bundle, len(index.Patterns))
+	}
 	previousID := PatternID("")
 	for position, raw := range index.Patterns {
 		id, err := ParsePatternID(raw.ID)
@@ -103,8 +110,11 @@ func newCatalogSource(name string, fsys fs.FS) (*catalogSource, error) {
 			return nil, fmt.Errorf("registry %s: pattern %q metadata does not match its manifest", name, id)
 		}
 		entries[id] = Entry{ID: id, Version: raw.Version, Path: cleanPath, Description: raw.Description}
+		if embedded {
+			bundles[id] = bundle
+		}
 	}
-	return &catalogSource{name: name, fsys: fsys, entries: entries}, nil
+	return &catalogSource{name: name, fsys: fsys, entries: entries, bundles: bundles}, nil
 }
 
 func (s *catalogSource) Name() string { return s.name }
@@ -116,6 +126,20 @@ func (s *catalogSource) Lookup(ctx context.Context, id PatternID) (LookupResult,
 	entry, ok := s.entries[id]
 	if !ok {
 		return LookupResult{}, fmt.Errorf("registry %s: %w: %s", s.name, ErrPatternNotFound, id)
+	}
+	if cached, ok := s.bundles[id]; ok {
+		// Each lookup owns its data, including slices nested in the bundle.
+		cached.Manifest.Structure.Files = slices.Clone(cached.Manifest.Structure.Files)
+		cached.Manifest.AllowedChanges = slices.Clone(cached.Manifest.AllowedChanges)
+		cached.Manifest.Preserve = slices.Clone(cached.Manifest.Preserve)
+		cached.Manifest.Metadata = cached.Manifest.Metadata.Clone()
+		cached.ManifestContent = bytes.Clone(cached.ManifestContent)
+		cached.Files = slices.Clone(cached.Files)
+		for i := range cached.Files {
+			cached.Files[i].Content = bytes.Clone(cached.Files[i].Content)
+			cached.Files[i].DocumentContent = bytes.Clone(cached.Files[i].DocumentContent)
+		}
+		return LookupResult{Pattern: Pattern{Entry: entry, Bundle: cached, Source: s.name}}, nil
 	}
 	bundle, err := patterns.Load(s.fsys, entry.Path)
 	if err != nil {

@@ -20,9 +20,10 @@ and compatibility routes have their own HTML with readable content and metadata,
 so direct URLs work on GitHub Pages. Search and navigation run locally in the
 browser. No Figma runtime, analytics, API or backend is required.
 
-`public/install.sh` and `public/install.ps1` are byte-for-byte copies of the
-existing canonical `site/install.*` files. The content check fails if they drift.
-The original repository logo remains in the home hero, header and footer.
+Edit the installers in `site/install.*` and the shared logos in `docs/img/`.
+The dev server and build copy them into Vite's `public/` directory at their
+existing URLs. `npm run check` compares the published files with the sources
+byte for byte.
 
 Skill availability and prices were checked with the authenticated Agensi creator
 connector on November 4, 2026: all 11 live/approved. URLs and content versions are

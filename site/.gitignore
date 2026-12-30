@@ -1,3 +1,8 @@
 node_modules/
 dist/
 src/generated/catalog.json
+/public/install.sh
+/public/install.ps1
+/public/assets/logo.jpg
+/public/assets/logo_full.jpg
+/public/assets/logo_without_background.png

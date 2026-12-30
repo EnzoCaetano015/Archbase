@@ -8,7 +8,6 @@ from pathlib import Path
 
 INSTALLERS = {
     "site/install.sh", "site/install.ps1",
-    "site/public/install.sh", "site/public/install.ps1",
 }
 POLICY_TREES = ("docs/", ".signpath/")
 ROUTING_FILES = {
@@ -28,10 +27,10 @@ def classify(paths):
             return dict.fromkeys(scope, True)
         if path in INSTALLERS:
             scope.update(cli=True, installer=True)
-        elif path in {"README.md", "LICENSE", "AGENTS.md"} or path.startswith(POLICY_TREES):
+        elif path in {"README.md", "LICENSE", "AGENTS.md", "CONTRIBUTING.md"} or path.startswith(POLICY_TREES):
             scope["policies"] = True
         elif path == ".gitattributes":
-            # Checkout conversion can affect the two published installer copies.
+            # Checkout conversion can affect the published installers.
             return dict.fromkeys(scope, True)
         elif (path in OTHER_WORKFLOWS or path in {"scripts/verify-skills.ps1", ".gitignore", ".github/CODEOWNERS"}
               or path.startswith(("site/", "skills/", "internal/skillbundle/"))):

@@ -241,7 +241,7 @@ func TestGitSourceConfigSecurityAndCacheKey(t *testing.T) {
 	}
 }
 
-func newTestGitSource(t *testing.T, remote, ref, cacheRoot string) *GitSource {
+func newTestGitSource(t testing.TB, remote, ref, cacheRoot string) *GitSource {
 	t.Helper()
 	source, err := NewGitSource(GitSourceConfig{
 		URL:       fileURL(remote),
@@ -255,7 +255,7 @@ func newTestGitSource(t *testing.T, remote, ref, cacheRoot string) *GitSource {
 	return source
 }
 
-func createGitRegistry(t *testing.T, content string) (string, *git.Repository, plumbing.Hash) {
+func createGitRegistry(t testing.TB, content string) (string, *git.Repository, plumbing.Hash) {
 	t.Helper()
 	root := filepath.Join(t.TempDir(), "remote")
 	repository, err := git.PlainInit(root, false)
@@ -288,14 +288,14 @@ func updateGitRegistry(t *testing.T, root, content string) plumbing.Hash {
 	return commitRegistry(t, repository, "update registry")
 }
 
-func writeRegistryTree(t *testing.T, root, content string) {
+func writeRegistryTree(t testing.TB, root, content string) {
 	t.Helper()
 	index := "schemaVersion: 1\npatterns:\n  - id: test/item@1\n    version: 1.0.0\n    path: test/item/1\n"
 	writeFile(t, filepath.Join(root, "index.yaml"), index)
 	writePattern(t, filepath.Join(root, "test", "item", "1"), "test/item@1", content)
 }
 
-func commitRegistry(t *testing.T, repository *git.Repository, message string) plumbing.Hash {
+func commitRegistry(t testing.TB, repository *git.Repository, message string) plumbing.Hash {
 	t.Helper()
 	worktree, err := repository.Worktree()
 	if err != nil {

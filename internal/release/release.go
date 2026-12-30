@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"archive/zip"
 	"bufio"
+	"bytes"
 	"compress/gzip"
 	"context"
 	"crypto/sha256"
@@ -91,6 +92,10 @@ func Build(ctx context.Context, options Options) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	assetNames, err := AssetNames(options.Tag)
+	if err != nil {
+		return nil, err
+	}
 	if options.ModuleRoot == "" {
 		options.ModuleRoot = "."
 	}
@@ -126,8 +131,8 @@ func Build(ctx context.Context, options Options) ([]string, error) {
 		return nil, fmt.Errorf("create release build directory: %w", err)
 	}
 
-	archiveNames := make([]string, 0, len(Targets))
-	for _, target := range Targets {
+	archiveNames := assetNames[:len(Targets)]
+	for index, target := range Targets {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
@@ -146,27 +151,20 @@ func Build(ctx context.Context, options Options) ([]string, error) {
 		if err != nil {
 			return nil, fmt.Errorf("read built binary %q: %w", binaryPath, err)
 		}
-		extension := ".tar.gz"
-		if target.OS == "windows" {
-			extension = ".zip"
-		}
-		archiveName := fmt.Sprintf("arc_v%s_%s_%s%s", version, target.OS, target.Arch, extension)
-		if err := writeArchive(filepath.Join(staging, archiveName), target, binaryName, content, options.Timestamp); err != nil {
+		if err := writeArchive(filepath.Join(staging, archiveNames[index]), target, binaryName, content, options.Timestamp); err != nil {
 			return nil, err
 		}
-		archiveNames = append(archiveNames, archiveName)
 	}
 	if err := os.RemoveAll(buildDirectory); err != nil {
 		return nil, fmt.Errorf("remove release build directory %q: %w", buildDirectory, err)
 	}
-	checksumName := fmt.Sprintf("arc_v%s_SHA256SUMS.txt", version)
-	if err := WriteChecksums(staging, archiveNames, checksumName); err != nil {
+	if err := WriteChecksums(staging, archiveNames, assetNames[len(Targets)]); err != nil {
 		return nil, err
 	}
 	if err := os.Rename(staging, output); err != nil {
 		return nil, fmt.Errorf("promote release output to %q: %w", output, err)
 	}
-	return append(archiveNames, checksumName), nil
+	return assetNames, nil
 }
 
 type commandRunner func(context.Context, string, []string, string, ...string) ([]byte, error)
@@ -354,7 +352,7 @@ func writeZIP(output io.Writer, name string, content []byte, timestamp time.Time
 	zipWriter := zip.NewWriter(output)
 	header := &zip.FileHeader{Name: name, Method: zip.Deflate}
 	header.SetMode(0o755)
-	header.SetModTime(timestamp.UTC().Truncate(2 * time.Second))
+	header.Modified = timestamp.UTC().Truncate(2 * time.Second)
 	entry, err := zipWriter.CreateHeader(header)
 	if err != nil {
 		return err
@@ -423,7 +421,7 @@ func VerifyChecksums(directory, checksumName string) error {
 			return fmt.Errorf("read checksummed file %q: %w", name, err)
 		}
 		actual := sha256.Sum256(content)
-		if !equalBytes(expected, actual[:]) {
+		if !bytes.Equal(expected, actual[:]) {
 			return fmt.Errorf("checksum mismatch for %q", name)
 		}
 	}
@@ -434,15 +432,4 @@ func VerifyChecksums(directory, checksumName string) error {
 		return errors.New("checksum manifest is empty")
 	}
 	return nil
-}
-
-func equalBytes(left, right []byte) bool {
-	if len(left) != len(right) {
-		return false
-	}
-	var difference byte
-	for index := range left {
-		difference |= left[index] ^ right[index]
-	}
-	return difference == 0
 }

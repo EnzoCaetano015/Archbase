@@ -61,6 +61,7 @@ func (p *Project) watch(parent context.Context, session *mcp.ServerSession) {
 					continue
 				}
 				findings := result.Findings[:min(10, len(result.Findings))]
+				//lint:ignore SA1019 MCP logging remains an observable protocol behavior during its deprecation window.
 				_ = session.Log(ctx, &mcp.LoggingMessageParams{Level: "warning", Logger: "archbase", Data: map[string]any{"violations": len(result.Findings), "findings": findings, "details": "verify_architecture"}})
 				// Outside an active chat the editor can ignore MCP log messages.
 				if p.plugin && previous != nil && os.Getenv("ARCHBASE_NOTIFY") != "0" {

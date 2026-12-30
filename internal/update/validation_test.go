@@ -23,10 +23,12 @@ import (
 func TestValidateRealVersionExecutable(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
-	goBinary := filepath.Join(runtime.GOROOT(), "bin", "go")
+	goBinary, err := exec.LookPath("go")
+	if err != nil {
+		t.Fatal(err)
+	}
 	output := filepath.Join(t.TempDir(), "arc")
 	if runtime.GOOS == "windows" {
-		goBinary += ".exe"
 		output += ".exe"
 	}
 	command := exec.CommandContext(ctx, goBinary, "build", "-o", output, "./testdata/version")

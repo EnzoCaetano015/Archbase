@@ -10,6 +10,7 @@ import (
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
+	"github.com/EnzoCaetano015/Archbase/internal/app"
 	"github.com/EnzoCaetano015/Archbase/internal/registry"
 	archrules "github.com/EnzoCaetano015/Archbase/internal/rules"
 	"github.com/charmbracelet/x/ansi"
@@ -71,7 +72,7 @@ func (m *uiModel) openForm(target, id string) (tea.Model, tea.Cmd) {
 	case "remove":
 		m.fields = []formField{textField("id", "Rule ID", id, "Leave empty only when removing all managed exports"), path("Destination project"), checkField("all", "Remove ALL managed rule exports", "Only Archbase-owned files and blocks may be removed")}
 	case "settings":
-		o := m.backend.options
+		o := m.backend.Options()
 		m.fields = []formField{textField("project", "Project directory", m.project, "An existing directory; changes apply only to this session"), textField("url", "Registry URL (optional)", o.URL, "Public https, git or file URL; blank uses the built-in catalog"), textField("ref", "Registry branch or tag", o.Ref, ""), textField("subdir", "Registry subdirectory", o.Subdirectory, ""), textField("cache", "Registry cache directory", o.CacheRoot, "Absolute path"), textField("ttl", "Cache time to live", o.TTL.String(), "Example: 15m")}
 	default:
 		m.screen = homeScreen
@@ -161,17 +162,17 @@ func (m *uiModel) formValue(id string) string {
 	return ""
 }
 
-func (m *uiModel) buildRequest() (request, error) {
-	r := request{Action: action(m.formAction), ID: strings.TrimSpace(m.formValue("id")), Path: m.projectPath(m.formValue("path")), From: strings.TrimSpace(m.formValue("from")), Format: m.formValue("format"), All: m.formValue("all") == "true", Overwrite: m.formValue("overwrite") == "true", Merge: m.formValue("merge") == "true"}
-	if r.Action != resolvePath && r.ID == "" && !(r.Action == removeRule && r.All) {
+func (m *uiModel) buildRequest() (app.Request, error) {
+	r := app.Request{Action: app.Action(m.formAction), ID: strings.TrimSpace(m.formValue("id")), Path: m.projectPath(m.formValue("path")), From: strings.TrimSpace(m.formValue("from")), Format: m.formValue("format"), All: m.formValue("all") == "true", Overwrite: m.formValue("overwrite") == "true", Merge: m.formValue("merge") == "true"}
+	if r.Action != app.ResolvePath && r.ID == "" && !(r.Action == app.RemoveRule && r.All) {
 		return r, fmt.Errorf("an ID or local name is required")
 	}
 	switch r.Action {
-	case addPattern:
+	case app.AddPattern:
 		if _, err := registry.ParsePatternID(r.ID); err != nil {
 			return r, err
 		}
-	case createPattern:
+	case app.CreatePattern:
 		if _, err := registry.ParsePatternID("local/" + r.ID + "@1"); err != nil {
 			return r, fmt.Errorf("invalid local name: %w", err)
 		}
@@ -180,14 +181,14 @@ func (m *uiModel) buildRequest() (request, error) {
 				return r, err
 			}
 		}
-	case exportRule:
+	case app.ExportRule:
 		if _, err := archrules.ParseRuleID(r.ID); err != nil {
 			return r, err
 		}
 		if _, err := archrules.ParseFormat(r.Format); err != nil {
 			return r, err
 		}
-	case removeRule:
+	case app.RemoveRule:
 		if r.All && r.ID != "" {
 			return r, fmt.Errorf("clear the Rule ID to remove all managed exports")
 		}
@@ -196,7 +197,7 @@ func (m *uiModel) buildRequest() (request, error) {
 				return r, err
 			}
 		}
-	case inspectPattern:
+	case app.InspectPattern:
 		if _, err := registry.ParsePatternID(r.ID); err != nil {
 			r.ID = m.projectPath(r.ID)
 		}
@@ -219,7 +220,7 @@ func (m *uiModel) reviewForm() (tea.Model, tea.Cmd) {
 		m.err = safeText(err.Error())
 		return m, nil
 	}
-	if r.writes() {
+	if r.Writes() {
 		m.pending, m.screen = r, confirmScreen
 		m.review.SetContent(ansi.Wrap(m.confirmView(), max(1, m.width-4), ""))
 		m.review.GotoTop()
@@ -245,15 +246,15 @@ func (m *uiModel) saveSettings() error {
 	if !filepath.IsAbs(cache) {
 		return fmt.Errorf("registry cache directory must be absolute")
 	}
-	options := RegistryOptions{URL: strings.TrimSpace(m.formValue("url")), Ref: strings.TrimSpace(m.formValue("ref")), Subdirectory: strings.TrimSpace(m.formValue("subdir")), CacheRoot: filepath.Clean(cache), TTL: ttl}
+	options := app.Options{ProjectRoot: project, URL: strings.TrimSpace(m.formValue("url")), Ref: strings.TrimSpace(m.formValue("ref")), Subdirectory: strings.TrimSpace(m.formValue("subdir")), CacheRoot: filepath.Clean(cache), TTL: ttl}
 	if options.URL != "" {
 		// Validate syntax without connecting or changing the registry cache.
 		if _, err := registry.NewGitSource(registry.GitSourceConfig{URL: options.URL, Ref: options.Ref, Subdirectory: options.Subdirectory, CacheRoot: options.CacheRoot, TTL: options.TTL}); err != nil {
 			return err
 		}
 	}
-	m.project, m.backend.options = project, options
-	m.backend.options.ProjectRoot = project
+	m.project = project
+	m.backend = m.backend.WithOptions(options)
 	m.entries = nil
 	return nil
 }

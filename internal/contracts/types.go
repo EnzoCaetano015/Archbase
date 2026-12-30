@@ -2,6 +2,36 @@ package contracts
 
 type Metadata map[string]any
 
+// Clone copies the maps and slices in YAML-decoded metadata.
+func (m Metadata) Clone() Metadata {
+	return Metadata(cloneMetadataValue(map[string]any(m)).(map[string]any))
+}
+
+func cloneMetadataValue(value any) any {
+	switch value := value.(type) {
+	case map[string]any:
+		if value == nil {
+			return value
+		}
+		copy := make(map[string]any, len(value))
+		for key, item := range value {
+			copy[key] = cloneMetadataValue(item)
+		}
+		return copy
+	case []any:
+		if value == nil {
+			return value
+		}
+		copy := make([]any, len(value))
+		for i, item := range value {
+			copy[i] = cloneMetadataValue(item)
+		}
+		return copy
+	default:
+		return value
+	}
+}
+
 type Manifest struct {
 	SchemaVersion  int              `yaml:"schemaVersion" json:"schemaVersion"`
 	ID             string           `yaml:"id" json:"id"`

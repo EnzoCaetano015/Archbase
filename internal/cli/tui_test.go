@@ -12,14 +12,15 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/EnzoCaetano015/Archbase/internal/app"
 	"github.com/EnzoCaetano015/Archbase/internal/contracts"
 	archrules "github.com/EnzoCaetano015/Archbase/internal/rules"
 	"github.com/charmbracelet/x/ansi"
 )
 
-func testUI(t *testing.T) *uiModel {
+func testUI(t testing.TB) *uiModel {
 	t.Helper()
-	return newUI(context.Background(), operations{defaultDependencies(), RegistryOptions{Ref: "main", CacheRoot: defaultCacheRoot()}}, "test", t.TempDir(), false)
+	return newUI(context.Background(), defaultDependencies().operations(RegistryOptions{Ref: "main", CacheRoot: defaultCacheRoot()}), "test", t.TempDir(), false)
 }
 
 func keyPress(code rune) tea.KeyPressMsg { return tea.KeyPressMsg{Code: code} }
@@ -172,7 +173,7 @@ func TestUIReadCancellationAndStaleResults(t *testing.T) {
 	if ctx.Err() == nil || m.busy {
 		t.Fatal("Ctrl+C must cancel an active read")
 	}
-	m.Update(operationMsg{generation: 3, result: operationResult{Action: inspectRule}})
+	m.Update(operationMsg{generation: 3, result: app.Result{Action: app.InspectRule}})
 	if m.screen != homeScreen {
 		t.Fatal("stale result changed the current screen")
 	}
@@ -220,11 +221,11 @@ func TestUISettingsAreSessionOnlyAndValidateBeforeCommit(t *testing.T) {
 	m := testUI(t)
 	m.openForm("settings", "")
 	project := t.TempDir()
-	before := m.backend.options
+	before := m.backend.Options()
 	setField(t, m, "project", project)
 	setField(t, m, "ttl", "invalid")
 	m.reviewForm()
-	if m.project == project || m.backend.options != before {
+	if m.project == project || m.backend.Options() != before {
 		t.Fatal("invalid settings were partially applied")
 	}
 	setField(t, m, "ttl", "30m")
@@ -257,7 +258,7 @@ func TestUILayoutAndLongContentAtSupportedWidths(t *testing.T) {
 			}
 			assertFits()
 			long := strings.Repeat("A long rule with Unicode ação 界 and a path/with/no/spaces/", 30)
-			m.result = operationResult{Action: inspectRule, Rule: &archrules.Rule{Definition: contracts.Rule{ID: "architecture/test@1", Name: "Long rule", Rules: []string{long, "FINAL_SENTINEL"}}}}
+			m.result = app.Result{Action: app.InspectRule, Rule: &archrules.Rule{Definition: contracts.Rule{ID: "architecture/test@1", Name: "Long rule", Rules: []string{long, "FINAL_SENTINEL"}}}}
 			m.screen = detailScreen
 			m.refreshDetail()
 			assertFits()
@@ -301,7 +302,7 @@ func TestPlainModeAndRedirectedOutputStayCompatible(t *testing.T) {
 }
 
 func TestRichRenderingPreservesContentAndStripsTerminalEscapes(t *testing.T) {
-	r := operationResult{Action: inspectRule, Rule: &archrules.Rule{Definition: contracts.Rule{ID: "architecture/test@1", Name: "\x1b]0;malicious\aSafe title", Rules: []string{"Do not truncate this rule."}}}}
+	r := app.Result{Action: app.InspectRule, Rule: &archrules.Rule{Definition: contracts.Rule{ID: "architecture/test@1", Name: "\x1b]0;malicious\aSafe title", Rules: []string{"Do not truncate this rule."}}}}
 	text := renderResult(r, newTheme(false), 60)
 	if strings.Contains(text, "\x1b") || strings.Contains(text, "malicious") || !strings.Contains(text, "Safe title") {
 		t.Fatalf("unsafe terminal content: %q", text)

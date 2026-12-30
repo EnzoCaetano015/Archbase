@@ -7,17 +7,26 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sync"
 
 	"github.com/EnzoCaetano015/Archbase/internal/registry"
 	registrydata "github.com/EnzoCaetano015/Archbase/registry"
 )
 
-func NewEmbeddedSource() (Source, error) {
+var embeddedSource = sync.OnceValues(func() (Source, error) {
 	rulesFS, err := fs.Sub(registrydata.FS, "rules")
 	if err != nil {
 		return nil, fmt.Errorf("open embedded rule registry: %w", err)
 	}
-	return newCatalogSource("official-embedded", rulesFS)
+	source, err := newCachedCatalogSource("official-embedded", rulesFS)
+	if err != nil {
+		return nil, err
+	}
+	return source, nil
+})
+
+func NewEmbeddedSource() (Source, error) {
+	return embeddedSource()
 }
 
 func NewDirectorySource(root string) (Source, error) {
@@ -100,6 +109,7 @@ func (s *gitSource) catalog(ctx context.Context) (*catalogSource, registry.Check
 		return nil, snapshot, false, fmt.Errorf("inspect Git rule catalog: %w", statErr)
 	}
 	if !info.IsDir() {
+		//lint:ignore ST1005 User-facing error preserved for compatibility.
 		return nil, snapshot, false, errors.New("Git rule catalog is not a directory")
 	}
 	rulesFS, err := fs.Sub(snapshot.FS, "rules")

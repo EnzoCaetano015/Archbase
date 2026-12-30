@@ -356,7 +356,8 @@ func TestMCPServeOverStdio(t *testing.T) {
 	var childStderr bytes.Buffer
 	command.Stderr = &childStderr
 	client := mcpsdk.NewClient(&mcpsdk.Implementation{Name: "cli-stdio-test", Version: "test"}, nil)
-	session, err := client.Connect(ctx, &mcpsdk.CommandTransport{Command: command, TerminateDuration: time.Second}, nil)
+	// The race runtime deliberately pauses for one second at subprocess exit.
+	session, err := client.Connect(ctx, &mcpsdk.CommandTransport{Command: command, TerminateDuration: 5 * time.Second}, nil)
 	if err != nil {
 		t.Fatalf("connect stdio MCP: %v: %s", err, childStderr.String())
 	}

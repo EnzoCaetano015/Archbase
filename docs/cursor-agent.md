@@ -118,7 +118,7 @@ The release workflow builds the ZIP and its checksum twice and compares both out
 ```sh
 python3 .github/scripts/package_cursor.py vX.Y.Z dist
 ARCHBASE_TEST_TAG=vX.Y.Z ARCHBASE_TEST_RELEASE="$PWD/dist" node --test plugins/archbase-agent/test/*.test.mjs
-go test ./internal/cursor ./internal/mcp ./internal/diagnostics
+go test ./internal/providers/cursor ./internal/mcp ./internal/diagnostics
 ```
 
 For the full local fixture, build `v9.8.7` with `internal/release/cmd/package` in a temporary directory and set `ARCHBASE_TEST_RELEASE` to that directory. The fixture uses a local MCP client, a bare Git remote and local release archives. It tests refusal, installation, restart, verification, planning, a blocked push, an explicit bypass, correction and removal. Test the same flow in the actual Cursor chat before public distribution, including automatic tool approval with a declined form.

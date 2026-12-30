@@ -26,6 +26,22 @@ metadata:
   extension: accepted
 `
 
+func TestMetadataCloneOwnsNestedData(t *testing.T) {
+	const nested = "  nested:\n    - key: original\n"
+	fsys := fstest.MapFS{"manifest.yaml": {Data: []byte(validManifest + nested)}}
+	manifest, err := LoadManifestFS(fsys, "manifest.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	clone := manifest.Metadata.Clone()
+	clone["nested"].([]any)[0].(map[string]any)["key"] = "changed"
+	clone["extension"] = "changed"
+	if manifest.Metadata["nested"].([]any)[0].(map[string]any)["key"] != "original" ||
+		manifest.Metadata["extension"] != "accepted" {
+		t.Fatal("clone modified manifest metadata")
+	}
+}
+
 func writeDocument(t *testing.T, name, content string) string {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), name)

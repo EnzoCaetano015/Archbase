@@ -1,15 +1,18 @@
 package rules
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"io/fs"
 	"path"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/EnzoCaetano015/Archbase/internal/contracts"
+	archfs "github.com/EnzoCaetano015/Archbase/internal/filesystem"
 	"github.com/goccy/go-yaml"
 )
 
@@ -29,9 +32,18 @@ type catalogSource struct {
 	name    string
 	fsys    fs.FS
 	entries map[RuleID]Entry
+	rules   map[RuleID]Rule
 }
 
 func newCatalogSource(name string, fsys fs.FS) (*catalogSource, error) {
+	return newCatalogSourceWithRules(name, fsys, false)
+}
+
+func newCachedCatalogSource(name string, fsys fs.FS) (*catalogSource, error) {
+	return newCatalogSourceWithRules(name, fsys, true)
+}
+
+func newCatalogSourceWithRules(name string, fsys fs.FS, cacheRules bool) (*catalogSource, error) {
 	if err := rejectSymlinkComponents(fsys, "index.yaml"); err != nil {
 		return nil, fmt.Errorf("rule registry %s: inspect index.yaml: %w", name, err)
 	}
@@ -47,6 +59,10 @@ func newCatalogSource(name string, fsys fs.FS) (*catalogSource, error) {
 		return nil, fmt.Errorf("rule registry %s: unsupported schemaVersion %d", name, index.SchemaVersion)
 	}
 	entries := make(map[RuleID]Entry, len(index.Rules))
+	var rules map[RuleID]Rule
+	if cacheRules {
+		rules = make(map[RuleID]Rule, len(index.Rules))
+	}
 	previousID := RuleID("")
 	for position, raw := range index.Rules {
 		id, err := ParseRuleID(raw.ID)
@@ -82,9 +98,17 @@ func newCatalogSource(name string, fsys fs.FS) (*catalogSource, error) {
 		if definition.ID != id.String() || definition.Version != raw.Version {
 			return nil, fmt.Errorf("rule registry %s: rule %q metadata does not match rule.yaml", name, id)
 		}
-		entries[id] = Entry{ID: id, Version: raw.Version, Path: cleanPath, Description: raw.Description, Source: name}
+		entry := Entry{ID: id, Version: raw.Version, Path: cleanPath, Description: raw.Description, Source: name}
+		entries[id] = entry
+		if cacheRules {
+			content, readErr := fs.ReadFile(fsys, rulePath)
+			if readErr != nil {
+				return nil, fmt.Errorf("rule registry %s: rule %q: %w", name, id, readErr)
+			}
+			rules[id] = Rule{Entry: entry, Definition: definition, Content: content, Source: name}
+		}
 	}
-	return &catalogSource{name: name, fsys: fsys, entries: entries}, nil
+	return &catalogSource{name: name, fsys: fsys, entries: entries, rules: rules}, nil
 }
 
 func (s *catalogSource) Name() string { return s.name }
@@ -96,6 +120,14 @@ func (s *catalogSource) Lookup(ctx context.Context, id RuleID) (LookupResult, er
 	entry, exists := s.entries[id]
 	if !exists {
 		return LookupResult{}, fmt.Errorf("rule registry %s: %w: %s", s.name, ErrRuleNotFound, id)
+	}
+	if rule, ok := s.rules[id]; ok {
+		rule.Definition.Scopes = slices.Clone(rule.Definition.Scopes)
+		rule.Definition.Rules = slices.Clone(rule.Definition.Rules)
+		rule.Definition.Checks = slices.Clone(rule.Definition.Checks)
+		rule.Definition.Metadata = rule.Definition.Metadata.Clone()
+		rule.Content = bytes.Clone(rule.Content)
+		return LookupResult{Rule: rule}, nil
 	}
 	rulePath := path.Join(entry.Path, "rule.yaml")
 	if err := rejectSymlinkComponents(s.fsys, rulePath); err != nil {
@@ -146,28 +178,9 @@ func safeCatalogPath(value string) (string, error) {
 }
 
 func rejectSymlinkComponents(fsys fs.FS, filePath string) error {
-	parts := strings.Split(filePath, "/")
-	current := "."
-	for _, part := range parts {
-		entries, err := fs.ReadDir(fsys, current)
-		if err != nil {
-			return err
-		}
-		found := false
-		for _, entry := range entries {
-			if entry.Name() != part {
-				continue
-			}
-			found = true
-			if entry.Type()&fs.ModeSymlink != 0 {
-				return errors.New("symbolic links are not allowed in rule catalogs")
-			}
-			break
-		}
-		if !found {
-			return fs.ErrNotExist
-		}
-		current = path.Join(current, part)
+	err := archfs.RejectSymlinkComponents(fsys, filePath)
+	if errors.Is(err, archfs.ErrSymlink) {
+		return errors.New("symbolic links are not allowed in rule catalogs")
 	}
-	return nil
+	return err
 }

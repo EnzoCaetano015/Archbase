@@ -170,6 +170,29 @@ func TestLookupMissingPattern(t *testing.T) {
 	}
 }
 
+func TestEmbeddedLookupOwnsBundle(t *testing.T) {
+	source, err := NewEmbeddedSource()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	const id PatternID = "next/page@1234"
+	first, err := source.Lookup(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first.Pattern.Bundle.Files[0].Content[0] ^= 1
+	first.Pattern.Bundle.Manifest.Structure.Files[0].Source = "changed"
+	second, err := source.Lookup(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.Pattern.Bundle.Files[0].Content[0] == second.Pattern.Bundle.Files[0].Content[0] ||
+		second.Pattern.Bundle.Manifest.Structure.Files[0].Source == "changed" {
+		t.Fatal("lookup modified cached bundle")
+	}
+}
+
 func TestDirectorySource(t *testing.T) {
 	root := createRegistry(t, "test/item@1", "test/item/1", "first")
 	source, err := NewDirectorySource(root)
@@ -265,7 +288,7 @@ func createRegistry(t *testing.T, id, registryPath, content string) string {
 	return root
 }
 
-func writePattern(t *testing.T, root, id, content string) {
+func writePattern(t testing.TB, root, id, content string) {
 	t.Helper()
 	manifest := "schemaVersion: 1\nid: " + id + `
 name: Test item
@@ -285,7 +308,7 @@ preserve: [file-type]
 	writeFile(t, filepath.Join(root, "README.md"), "# Test pattern\n")
 }
 
-func writeFile(t *testing.T, path, content string) {
+func writeFile(t testing.TB, path, content string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 		t.Fatal(err)

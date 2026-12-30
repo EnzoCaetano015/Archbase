@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "catalog": "node scripts/generate-catalog.mjs",
+    "public-files": "node scripts/public-files.mjs",
+    "prebuild": "npm run public-files",
     "build": "npm run catalog && tsc --noEmit && vite build && node scripts/build-routes.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "check": "node scripts/check-content.mjs",
-    "predev": "npm run catalog"
+    "check": "node scripts/check-content.mjs && node scripts/public-files.mjs --check",
+    "predev": "npm run public-files && npm run catalog"
   },
   "dependencies": {
     "react": "^19.0.0",

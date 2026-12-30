@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/EnzoCaetano015/Archbase/internal/contracts"
+	archfs "github.com/EnzoCaetano015/Archbase/internal/filesystem"
 )
 
 var (
@@ -144,28 +145,9 @@ func cleanRoot(root string) (string, error) {
 func normalizePath(value string) string { return strings.ReplaceAll(value, "\\", "/") }
 
 func rejectSymlinkComponents(fsys fs.FS, filePath string) error {
-	parts := strings.Split(filePath, "/")
-	current := "."
-	for _, part := range parts {
-		entries, err := fs.ReadDir(fsys, current)
-		if err != nil {
-			return err
-		}
-		found := false
-		for _, entry := range entries {
-			if entry.Name() != part {
-				continue
-			}
-			found = true
-			if entry.Type()&fs.ModeSymlink != 0 {
-				return ErrSymlink
-			}
-			break
-		}
-		if !found {
-			return fs.ErrNotExist
-		}
-		current = path.Join(current, part)
+	err := archfs.RejectSymlinkComponents(fsys, filePath)
+	if errors.Is(err, archfs.ErrSymlink) {
+		return ErrSymlink
 	}
-	return nil
+	return err
 }

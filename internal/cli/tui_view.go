@@ -7,6 +7,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/EnzoCaetano015/Archbase/internal/app"
 	"github.com/charmbracelet/x/ansi"
 )
 
@@ -74,7 +75,7 @@ func (m *uiModel) screenTitle() string {
 	}
 	switch m.screen {
 	case catalogScreen:
-		if m.catalog == listRules {
+		if m.catalog == app.ListRules {
 			return "Rules"
 		}
 		return "Patterns"
@@ -264,7 +265,7 @@ func (m *uiModel) formView() string {
 	if m.formAction == "settings" {
 		button = "Save session settings →"
 	}
-	if !(request{Action: action(m.formAction)}).writes() && m.formAction != "settings" {
+	if !(app.Request{Action: app.Action(m.formAction)}).Writes() && m.formAction != "settings" {
 		button = "Inspect →"
 		if m.formAction == "resolve" {
 			button = "Resolve scope →"
@@ -297,10 +298,10 @@ func (m *uiModel) confirmView() string {
 	if r.From != "" {
 		fmt.Fprintf(&b, "Derived from %s\n", safeText(r.From))
 	}
-	if r.Action == exportRule {
+	if r.Action == app.ExportRule {
 		fmt.Fprintf(&b, "Format       %s\nOverwrite    %t\nMerge        %t\n", r.Format, r.Overwrite, r.Merge)
 	}
-	if r.Action == removeRule {
+	if r.Action == app.RemoveRule {
 		b.WriteString("\nOnly Archbase-owned exports and managed blocks will be removed.\n")
 	}
 	b.WriteString("\n" + m.theme.accent.Render("Enter  Apply changes") + "    " + m.theme.muted.Render("Esc  Edit"))

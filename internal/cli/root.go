@@ -8,8 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"time"
 
+	"github.com/EnzoCaetano015/Archbase/internal/app"
 	"github.com/EnzoCaetano015/Archbase/internal/contracts"
 	archmcp "github.com/EnzoCaetano015/Archbase/internal/mcp"
 	"github.com/EnzoCaetano015/Archbase/internal/registry"
@@ -42,14 +42,7 @@ pattern examples use typed Markdown (.ts.md, .tsx.md, .cs.md).
 Rules live in .archbase/rules with synchronized native indices for
 agents, claude, cursor, and copilot. External instructions are preserved.`
 
-type RegistryOptions struct {
-	ProjectRoot  string
-	URL          string
-	Ref          string
-	Subdirectory string
-	CacheRoot    string
-	TTL          time.Duration
-}
+type RegistryOptions = app.Options
 
 type Dependencies struct {
 	FileSystem          workspace.FileSystem
@@ -59,6 +52,19 @@ type Dependencies struct {
 	RuleResolverFactory func(context.Context, RegistryOptions, *registry.Resolver) (*archrules.Resolver, error)
 	MCPRunner           func(context.Context, *archmcp.Service, string) error
 	UpdateRunner        func(context.Context, string, update.Options) (update.Result, error)
+}
+
+func (d Dependencies) appDependencies() app.Dependencies {
+	return app.Dependencies{
+		FileSystem:          d.FileSystem,
+		RuleFileSystem:      d.RuleFileSystem,
+		ResolverFactory:     d.ResolverFactory,
+		RuleResolverFactory: d.RuleResolverFactory,
+	}
+}
+
+func (d Dependencies) operations(options RegistryOptions) app.Operations {
+	return app.New(d.appDependencies(), options)
 }
 
 func defaultDependencies() Dependencies {
@@ -178,7 +184,7 @@ func newMCPCommand(dependencies Dependencies, options *RegistryOptions, cliVersi
 		if projectRoot == "" {
 			projectRoot = "."
 		}
-		workspaceService, patterns, err := service(cmd.Context(), dependencies, *options)
+		workspaceService, patterns, err := app.NewWorkspace(cmd.Context(), dependencies.appDependencies(), *options)
 		if err != nil {
 			return err
 		}
@@ -207,13 +213,13 @@ func newRulesCommand(dependencies Dependencies, options *RegistryOptions) *cobra
 
 func newRulesListCommand(dependencies Dependencies, options *RegistryOptions) *cobra.Command {
 	return &cobra.Command{Use: "list", Short: "List available architecture rules", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error {
-		return executeOperation(cmd, dependencies, *options, request{Action: listRules})
+		return executeOperation(cmd, dependencies, *options, app.Request{Action: app.ListRules})
 	}}
 }
 
 func newRulesInspectCommand(dependencies Dependencies, options *RegistryOptions) *cobra.Command {
 	return &cobra.Command{Use: "inspect <rule-id>", Short: "Inspect an architecture rule", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		return executeOperation(cmd, dependencies, *options, request{Action: inspectRule, ID: args[0]})
+		return executeOperation(cmd, dependencies, *options, app.Request{Action: app.InspectRule, ID: args[0]})
 	}}
 }
 
@@ -224,7 +230,7 @@ func newRulesAddCommand(dependencies Dependencies, options *RegistryOptions) *co
 		if format == "" {
 			return errors.New("--format is required")
 		}
-		return executeOperation(cmd, dependencies, *options, request{Action: exportRule, ID: args[0], Path: destination, Format: format, Overwrite: overwrite, Merge: merge})
+		return executeOperation(cmd, dependencies, *options, app.Request{Action: app.ExportRule, ID: args[0], Path: destination, Format: format, Overwrite: overwrite, Merge: merge})
 	}}
 	command.Flags().StringVar(&format, "format", "", "index format: agents, claude, cursor, or copilot")
 	command.Flags().StringVar(&destination, "destination", ".", "project root receiving exported files")
@@ -249,7 +255,7 @@ func newRemoveCommand(dependencies Dependencies) *cobra.Command {
 		if len(args) == 1 {
 			id = args[0]
 		}
-		return executeOperation(cmd, dependencies, RegistryOptions{}, request{Action: removeRule, ID: id, Path: destination, All: all})
+		return executeOperation(cmd, dependencies, RegistryOptions{}, app.Request{Action: app.RemoveRule, ID: id, Path: destination, All: all})
 	}}
 	command.Flags().StringVar(&destination, "destination", ".", "project root containing managed rule exports")
 	command.Flags().BoolVar(&all, "all", false, "remove every managed rule export in the project")
@@ -274,28 +280,16 @@ func defaultCacheRoot() string {
 	return filepath.Join(root, "archbase", "registries")
 }
 
-func service(ctx context.Context, dependencies Dependencies, options RegistryOptions) (*workspace.Service, *registry.Resolver, error) {
-	resolver, err := dependencies.ResolverFactory(ctx, options)
-	if err != nil {
-		return nil, nil, err
-	}
-	workspaceService, err := workspace.NewService(dependencies.FileSystem, resolver)
-	if err == nil && options.ProjectRoot != "" {
-		workspaceService = workspaceService.WithProjectRoot(options.ProjectRoot)
-	}
-	return workspaceService, resolver, err
-}
-
 func newAddCommand(dependencies Dependencies, options *RegistryOptions) *cobra.Command {
 	return &cobra.Command{Use: "add <pattern-id> <scope-path>", Short: "Install a pattern in a local scope", Args: cobra.ExactArgs(2), RunE: func(cmd *cobra.Command, args []string) error {
-		return executeOperation(cmd, dependencies, *options, request{Action: addPattern, ID: args[0], Path: args[1]})
+		return executeOperation(cmd, dependencies, *options, app.Request{Action: app.AddPattern, ID: args[0], Path: args[1]})
 	}}
 }
 
 func newCreateCommand(dependencies Dependencies, options *RegistryOptions) *cobra.Command {
 	var from string
 	command := &cobra.Command{Use: "create <name> <scope-path>", Short: "Create a customizable local pattern", Args: cobra.ExactArgs(2), RunE: func(cmd *cobra.Command, args []string) error {
-		return executeOperation(cmd, dependencies, *options, request{Action: createPattern, ID: args[0], Path: args[1], From: from})
+		return executeOperation(cmd, dependencies, *options, app.Request{Action: app.CreatePattern, ID: args[0], Path: args[1], From: from})
 	}}
 	command.Flags().StringVar(&from, "from", "", "derive the local pattern from a registry pattern ID")
 	return command
@@ -307,13 +301,13 @@ func newResolveCommand(dependencies Dependencies, options *RegistryOptions) *cob
 		if len(args) == 1 {
 			target = args[0]
 		}
-		return executeOperation(cmd, dependencies, *options, request{Action: resolvePath, Path: target})
+		return executeOperation(cmd, dependencies, *options, app.Request{Action: app.ResolvePath, Path: target})
 	}}
 }
 
 func newInspectCommand(dependencies Dependencies, options *RegistryOptions) *cobra.Command {
 	return &cobra.Command{Use: "inspect <path-or-pattern-id>", Short: "Inspect a local or registry pattern", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		return executeOperation(cmd, dependencies, *options, request{Action: inspectPattern, ID: args[0]})
+		return executeOperation(cmd, dependencies, *options, app.Request{Action: app.InspectPattern, ID: args[0]})
 	}}
 }
 
