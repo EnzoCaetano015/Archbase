@@ -66,10 +66,10 @@ func LoadSuite(file string) (Suite, error) {
 			return suite, fmt.Errorf("duplicate scenario %s", scenario.ID)
 		}
 		seen[scenario.ID] = true
-		if _, err := confinedFile(root, scenario.Prompt); err != nil {
+		promptPath, err := confinedFile(root, scenario.Prompt)
+		if err != nil {
 			return suite, err
 		}
-		promptPath, _ := confinedFile(root, scenario.Prompt)
 		prompt, err := os.ReadFile(promptPath)
 		if err != nil || len(strings.TrimSpace(string(prompt))) == 0 {
 			return suite, fmt.Errorf("%s: missing or empty prompt", scenario.ID)

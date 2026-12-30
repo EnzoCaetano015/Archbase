@@ -2,6 +2,7 @@ package skillbundle
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -173,11 +174,39 @@ func TestExecutionErrorsDoNotInventModelResponses(t *testing.T) {
 	}
 }
 
+func TestLoadSuitePromptValidation(t *testing.T) {
+	file, suite := localSuite(t)
+	first := suite.Scenarios[0]
+	prompt := filepath.Join(filepath.Dir(file), first.Prompt)
+	if err := os.WriteFile(prompt, []byte(" \r\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadSuite(file); err == nil || err.Error() != first.ID+": missing or empty prompt" {
+		t.Fatalf("empty prompt: %v", err)
+	}
+	if err := os.Remove(prompt); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadSuite(file); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("missing prompt: %v", err)
+	}
+	target := filepath.Join(tempRoot(t), "outside.md")
+	if err := os.WriteFile(target, []byte("outside"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(target, prompt); err != nil {
+		t.Skipf("symlink privilege unavailable: %v", err)
+	}
+	if _, err := LoadSuite(file); err == nil || err.Error() != "symlink: "+prompt {
+		t.Fatalf("symlink prompt: %v", err)
+	}
+}
+
 func TestEvaluationPathsAndUnknownScenarios(t *testing.T) {
 	suiteFile, suite := localSuite(t)
 	rewriteJSON(t, suiteFile, func(d map[string]any) { d["scenarios"].([]any)[0].(map[string]any)["prompt"] = "../outside.md" })
-	if _, err := LoadSuite(suiteFile); err == nil {
-		t.Fatal("prompt path escape accepted")
+	if _, err := LoadSuite(suiteFile); err == nil || err.Error() != `unsafe path component ".."` {
+		t.Fatalf("prompt path escape: %v", err)
 	}
 	suiteFile, _ = localSuite(t)
 	if err := PrepareEvaluation(suiteFile, "unknown", "0.1.0", strings.Repeat("1", 64), strings.Repeat("1", 40), filepath.Join(tempRoot(t), "unknown.json")); err == nil {
