@@ -6,10 +6,19 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+
+	"github.com/EnzoCaetano015/Archbase/internal/contracts"
 )
 
 type Resolution struct {
 	Pattern  Pattern
+	Stale    bool
+	Warnings []error
+}
+
+type ManifestResolution struct {
+	Manifest contracts.Manifest
+	Source   string
 	Stale    bool
 	Warnings []error
 }
@@ -37,6 +46,17 @@ func NewResolver(sources ...Source) (*Resolver, error) {
 }
 
 func (r *Resolver) Resolve(ctx context.Context, rawID string) (Resolution, error) {
+	return r.resolve(ctx, rawID, false)
+}
+
+// ResolveManifest avoids copying embedded file contents for metadata-only callers.
+// Other sources retain their full validation and fallback behavior.
+func (r *Resolver) ResolveManifest(ctx context.Context, rawID string) (ManifestResolution, error) {
+	result, err := r.resolve(ctx, rawID, true)
+	return ManifestResolution{Manifest: result.Pattern.Bundle.Manifest, Source: result.Pattern.Source, Stale: result.Stale, Warnings: result.Warnings}, err
+}
+
+func (r *Resolver) resolve(ctx context.Context, rawID string, manifestOnly bool) (Resolution, error) {
 	id, err := ParsePatternID(rawID)
 	if err != nil {
 		return Resolution{}, err
@@ -48,7 +68,12 @@ func (r *Resolver) Resolve(ctx context.Context, rawID string) (Resolution, error
 			return Resolution{}, err
 		}
 		searched = append(searched, source.Name())
-		result, err := source.Lookup(ctx, id)
+		var result LookupResult
+		if catalog, ok := source.(*catalogSource); ok && manifestOnly {
+			result, err = catalog.lookup(ctx, id, true)
+		} else {
+			result, err = source.Lookup(ctx, id)
+		}
 		if result.Warning != nil {
 			warnings = append(warnings, result.Warning)
 		}

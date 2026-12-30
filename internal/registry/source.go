@@ -118,6 +118,10 @@ func newCatalogSource(name string, fsys fs.FS, embedded bool) (*catalogSource, e
 func (s *catalogSource) Name() string { return s.name }
 
 func (s *catalogSource) Lookup(ctx context.Context, id PatternID) (LookupResult, error) {
+	return s.lookup(ctx, id, false)
+}
+
+func (s *catalogSource) lookup(ctx context.Context, id PatternID, manifestOnly bool) (LookupResult, error) {
 	if err := ctx.Err(); err != nil {
 		return LookupResult{}, err
 	}
@@ -131,6 +135,9 @@ func (s *catalogSource) Lookup(ctx context.Context, id PatternID) (LookupResult,
 		cached.Manifest.AllowedChanges = slices.Clone(cached.Manifest.AllowedChanges)
 		cached.Manifest.Preserve = slices.Clone(cached.Manifest.Preserve)
 		cached.Manifest.Metadata = cached.Manifest.Metadata.Clone()
+		if manifestOnly {
+			return LookupResult{Pattern: Pattern{Entry: entry, Bundle: patterns.Bundle{Manifest: cached.Manifest}, Source: s.name}}, nil
+		}
 		cached.ManifestContent = bytes.Clone(cached.ManifestContent)
 		cached.Files = slices.Clone(cached.Files)
 		for i := range cached.Files {

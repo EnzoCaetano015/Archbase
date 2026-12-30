@@ -193,6 +193,43 @@ func TestEmbeddedLookupOwnsBundle(t *testing.T) {
 	}
 }
 
+func TestManifestLookupOwnsDataAndValidatesDirectory(t *testing.T) {
+	ctx := context.Background()
+	source, err := NewEmbeddedSource()
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolver, err := NewResolver(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, err := resolver.ResolveManifest(ctx, "next/page@1234")
+	if err != nil {
+		t.Fatal(err)
+	}
+	first.Manifest.Structure.Files[0].Source = "changed"
+	second, err := resolver.ResolveManifest(ctx, "next/page@1234")
+	if err != nil || second.Manifest.Structure.Files[0].Source == "changed" {
+		t.Fatalf("cached manifest changed: %v", err)
+	}
+
+	root := createRegistry(t, "test/item@1", "test/item/1", "first")
+	directory, err := NewDirectorySource(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolver, err = NewResolver(directory, source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(root, "test", "item", "1", "Example.txt")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := resolver.ResolveManifest(ctx, "test/item@1"); err == nil || !strings.Contains(err.Error(), "required pattern file") {
+		t.Fatalf("expected required-file error, got %v", err)
+	}
+}
+
 func TestDirectorySource(t *testing.T) {
 	root := createRegistry(t, "test/item@1", "test/item/1", "first")
 	source, err := NewDirectorySource(root)
