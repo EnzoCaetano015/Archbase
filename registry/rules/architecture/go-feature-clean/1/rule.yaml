@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: architecture/go-feature-clean@1
+name: "Go feature-local clean architecture"
+description: "Feature-local entities, role-sized ports, application DTOs and versioned HTTP delivery under internal/app."
+version: 1.0.0
+scopes:
+  - path: "internal/app/*/entities/**"
+    pattern: go-feature-clean/entity@9938
+  - path: "internal/app/*/repository.go"
+    pattern: go-feature-clean/capability-port@7008
+  - path: "internal/app/*/usecase.go"
+    pattern: go-feature-clean/capability-port@7008
+  - path: "internal/app/*/usecase/**"
+    pattern: go-feature-clean/use-case@2866
+  - path: "internal/app/*/delivery/http/**"
+    pattern: go-feature-clean/http-delivery@3516
+rules:
+  - "Keep entities, DTOs, capability ports, use cases and delivery within each internal/app/<feature> boundary."
+  - "Use cases depend on role-sized ports; SQL and framework types do not enter those contracts."
+  - "Concrete repositories and security adapters implement feature ports and are wired by server composition."
+  - "Versioned delivery binds and validates inputs before invoking a capability; centralize safe error mapping."
+  - "Architecture tests should enforce dependency direction rather than justify cross-feature implementation imports."
+metadata:
+  variant: go-feature-clean
+  reference: "golang-clean-architecture-main.zip"
+  maturity: foundation

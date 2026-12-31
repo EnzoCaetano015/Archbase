@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-shiny-quarto/module@3843
+name: "R packaged Shiny, targets and Quarto - module"
+description: "Namespaced analysis module consuming injected reactive data."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "R/mod_analysis.R.md"
+    destination: "{{Name}}/R/mod_analysis.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "namespaced-ui"
+- "injected-reactive-data"
+metadata:
+  variant: r-shiny-quarto
+  reference: "demo-r-package-shiny-quarto-main.zip"
+  maturity: foundation-sample

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swiftui-service-mvvm/model@7479
+name: "SwiftUI actor-service MVVM - model"
+description: "Decodable transferable model independent of views."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "SwiftUICleanArchitecture/Model/Item.swift.md"
+    destination: "{{Name}}/SwiftUICleanArchitecture/Model/Item.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "decodable-model"
+- "no-view-dependencies"
+metadata:
+  variant: swiftui-service-mvvm
+  reference: "SwiftUICleanArchitecture-main.zip"
+  maturity: foundation-sample

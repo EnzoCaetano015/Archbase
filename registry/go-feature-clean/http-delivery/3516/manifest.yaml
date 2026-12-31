@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: go-feature-clean/http-delivery@3516
+name: "Go feature-local clean architecture - http-delivery"
+description: "Versioned feature delivery depending on an application capability."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "internal/app/items/delivery/http/v1/handler.go.md"
+    destination: "{{Name}}/internal/app/items/delivery/http/v1/handler.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "transport-only-validation"
+- "capability-delegation"
+metadata:
+  variant: go-feature-clean
+  reference: "golang-clean-architecture-main.zip"
+  maturity: foundation-sample

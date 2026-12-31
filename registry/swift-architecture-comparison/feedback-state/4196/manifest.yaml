@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-architecture-comparison/feedback-state@4196
+name: "Swift iOS architecture comparison - feedback-state"
+description: "Explicit state/event reduction core for the RxFeedback demonstration."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "RxFeedback-MVC/RxFeedback-MVC/CurrentWeatherScene/WeatherState.swift.md"
+    destination: "{{Name}}/RxFeedback-MVC/RxFeedback-MVC/CurrentWeatherScene/WeatherState.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "explicit-feedback-state"
+- "pure-event-reducer"
+metadata:
+  variant: swift-architecture-comparison
+  reference: "iOS-architecture-examples-master.zip"
+  maturity: foundation-sample

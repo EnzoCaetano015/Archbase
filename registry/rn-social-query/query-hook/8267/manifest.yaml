@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: rn-social-query/query-hook@8267
+name: "React Native social query architecture - query-hook"
+description: "Scoped server query propagating cancellation."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/state/queries/post.ts.md"
+    destination: "{{Name}}/src/state/queries/post.ts"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "account-scoped-key"
+- "abort-propagation"
+metadata:
+  variant: rn-social-query
+  reference: "social-app-main.zip"
+  maturity: foundation-sample

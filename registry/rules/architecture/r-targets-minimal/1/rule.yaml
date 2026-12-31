@@ -1,0 +1,22 @@
+schemaVersion: 1
+id: architecture/r-targets-minimal@1
+name: "R minimal targets analysis"
+description: "An explicit targets DAG separating tracked input files, analysis helpers and report rendering."
+version: 1.0.0
+scopes:
+  - path: "_targets.R"
+    pattern: r-targets-minimal/pipeline@6714
+  - path: "R/functions.R"
+    pattern: r-targets-minimal/analysis-helper@2838
+  - path: "R/report.R"
+    pattern: r-targets-minimal/report-adapter@6647
+rules:
+  - "The entrypoint defines a list of targets and helpers define functions without executing the DAG."
+  - "Track file dependencies with format file and express data dependencies as target symbols."
+  - "Keep transformations independent of targets metadata and user-interface state."
+  - "Datasets and report templates are explicit inputs; never hide downloads or package installation in helpers."
+  - "Do not introduce training or distributed workers from another variant."
+metadata:
+  variant: r-targets-minimal
+  reference: "targets-minimal-main.zip"
+  maturity: foundation

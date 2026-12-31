@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: tauri-v2-desktop/bootstrap@4779
+name: "Tauri v2 typed desktop commands - bootstrap"
+description: "Tauri v2 library composition root managing typed state."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src-tauri/src/lib.rs.md"
+    destination: "{{Name}}/src-tauri/src/lib.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "library-entrypoint"
+- "managed-state"
+- "explicit-command-registration"
+metadata:
+  variant: tauri-v2-desktop
+  reference: "tauri-default-app-desktop-main.zip"
+  maturity: foundation-sample

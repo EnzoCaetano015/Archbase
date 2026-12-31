@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swiftui-service-mvvm/view@8487
+name: "SwiftUI actor-service MVVM - view"
+description: "SwiftUI feature view owning its injected view model lifetime."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "SwiftUICleanArchitecture/Module/ItemList/ItemListView.swift.md"
+    destination: "{{Name}}/SwiftUICleanArchitecture/Module/ItemList/ItemListView.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "state-object-lifetime"
+- "task-bound-to-view"
+metadata:
+  variant: swiftui-service-mvvm
+  reference: "SwiftUICleanArchitecture-main.zip"
+  maturity: foundation-sample

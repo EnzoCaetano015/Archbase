@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: architecture/flutter-actions-mvvm@1
+name: "Flutter GetX MVVM actions"
+description: "Feature modules split actions, GetX view models, bindings, views and data services, with a central action presenter."
+version: 1.0.0
+scopes:
+  - path: "lib/src/modules/*/data/services/**"
+    pattern: flutter-actions-mvvm/service@9507
+  - path: "lib/src/modules/*/controllers/**"
+    pattern: flutter-actions-mvvm/view-model@7213
+  - path: "lib/src/core/presentation/actions/**"
+    pattern: flutter-actions-mvvm/action-presenter@2165
+  - path: "lib/src/modules/*/actions/**"
+    pattern: flutter-actions-mvvm/actions@9380
+  - path: "lib/src/modules/*/*_bindings.dart"
+    pattern: flutter-actions-mvvm/bindings@5048
+rules:
+  - "Keep module actions, controllers, data services, bindings and views separate."
+  - "Views dispatch user intents to Actions; controllers hold reactive data and services implement effects."
+  - "ActionPresenter owns loading/failure UX and must not use stale BuildContext after awaits."
+  - "Bindings own GetX registration and controller lifetimes; domain services do not call Get.find."
+  - "Mason templates and generated feature code are reference tooling, not additional runtime layers."
+metadata:
+  variant: flutter-actions-mvvm
+  reference: "flutter-mvvm-actions-arch-master.zip"
+  maturity: foundation

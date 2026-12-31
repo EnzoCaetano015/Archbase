@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-targets-keras/training-pipeline@2981
+name: "R targets branched Keras training - training-pipeline"
+description: "Targets graph branching over units and activation."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "_targets.R.md"
+    destination: "{{Name}}/_targets.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "explicit-parameter-branches"
+- "tracked-model-artifacts"
+metadata:
+  variant: r-targets-keras
+  reference: "targets-keras-main.zip"
+  maturity: foundation-sample

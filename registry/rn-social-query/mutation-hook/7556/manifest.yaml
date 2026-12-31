@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: rn-social-query/mutation-hook@7556
+name: "React Native social query architecture - mutation-hook"
+description: "Mutation coordinating targeted cache invalidation."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/state/queries/rename-post.ts.md"
+    destination: "{{Name}}/src/state/queries/rename-post.ts"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "targeted-invalidation"
+- "session-isolation"
+metadata:
+  variant: rn-social-query
+  reference: "social-app-main.zip"
+  maturity: foundation-sample

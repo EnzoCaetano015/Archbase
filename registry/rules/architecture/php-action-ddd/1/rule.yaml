@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: architecture/php-action-ddd@1
+name: "PHP action-bus DDD"
+description: "Run-style application actions, domain repositories and an infrastructure action-bus transaction boundary."
+version: 1.0.0
+scopes:
+  - path: "src/Domain/Model/User/User.php"
+    pattern: php-action-ddd/aggregate@6092
+  - path: "src/Domain/Model/*/*Repository.php"
+    pattern: php-action-ddd/repository-port@3020
+  - path: "src/Application/Actions/**"
+    pattern: php-action-ddd/action@8128
+  - path: "src/Infrastructure/Domain/Model/**"
+    pattern: php-action-ddd/pdo-adapter@1398
+  - path: "src/Infrastructure/Bus/**"
+    pattern: php-action-ddd/transaction-middleware@8633
+rules:
+  - "Actions expose run and receive action requests through the action-bus boundary."
+  - "Domain/Model contains aggregates and repository ports without infrastructure imports."
+  - "Infrastructure transaction middleware owns commit and rollback on the same connection as repositories."
+  - "PDO repositories parameterize input; nested transactions require an explicit policy."
+  - "Event persistence and post-commit delivery need a separate design; an in-memory event list does not guarantee delivery."
+metadata:
+  variant: php-action-ddd
+  reference: "ddd-example-master.zip"
+  maturity: foundation

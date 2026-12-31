@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: go-service-pattern/composition@8862
+name: "Go service and repository pattern - composition"
+description: "Explicit service container with caller-owned repository lifetime."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "servicecontainer.go.md"
+    destination: "{{Name}}/servicecontainer.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "explicit-dependency-chain"
+- "caller-owned-storage-lifetime"
+metadata:
+  variant: go-service-pattern
+  reference: "service-pattern-go-master.zip"
+  maturity: foundation-sample

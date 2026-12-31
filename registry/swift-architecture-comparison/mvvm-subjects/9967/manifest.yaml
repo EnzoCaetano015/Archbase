@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: swift-architecture-comparison/mvvm-subjects@9967
+name: "Swift iOS architecture comparison - mvvm-subjects"
+description: "Subject-based inputs with read-only observable outputs."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "MVVM-Subjects-Observables/MVVM-Subjects-Observables/CurrentWeatherScene/WeatherViewModel.swift.md"
+    destination: "{{Name}}/MVVM-Subjects-Observables/MVVM-Subjects-Observables/CurrentWeatherScene/WeatherViewModel.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "subject-input"
+- "observable-output"
+- "latest-request-wins"
+metadata:
+  variant: swift-architecture-comparison
+  reference: "iOS-architecture-examples-master.zip"
+  maturity: foundation-sample

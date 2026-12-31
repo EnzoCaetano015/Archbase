@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-golem-showcase/helper@8999
+name: "R golem legacy-module showcase - helper"
+description: "Non-reactive utility parameterizing randomness."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "R/utils_number.R.md"
+    destination: "{{Name}}/R/utils_number.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "non-reactive-helper"
+- "explicit-effect-dependency"
+metadata:
+  variant: r-golem-showcase
+  reference: "GolemShowcase-main.zip"
+  maturity: foundation-sample

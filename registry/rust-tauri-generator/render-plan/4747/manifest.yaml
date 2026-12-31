@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: rust-tauri-generator/render-plan@4747
+name: "Rust Tauri project generator - render-plan"
+description: "Pure template rendering separated from filesystem mutation."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/template.rs.md"
+    destination: "{{Name}}/src/template.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "pure-rendering"
+- "unresolved-variable-errors"
+metadata:
+  variant: rust-tauri-generator
+  reference: "create-tauri-app-dev.zip"
+  maturity: foundation-sample

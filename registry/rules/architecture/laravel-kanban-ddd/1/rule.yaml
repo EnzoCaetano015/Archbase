@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: architecture/laravel-kanban-ddd@1
+name: "Laravel Kanban bounded-context DDD"
+description: "A Laravel host under apps with bounded contexts under src/Kanban, command handlers, domain events and Eloquent adapters."
+version: 1.0.0
+scopes:
+  - path: "src/Kanban/*/Domain/Board.php"
+    pattern: laravel-kanban-ddd/aggregate@5366
+  - path: "src/Kanban/*/Application/Create/**"
+    pattern: laravel-kanban-ddd/command-handler@1404
+  - path: "src/Kanban/*/Infrastructure/Eloquent/**"
+    pattern: laravel-kanban-ddd/repository@1073
+  - path: "src/Kanban/*/Domain/*Repository.php"
+    pattern: laravel-kanban-ddd/repository@1073
+  - path: "apps/kanban-api/app/Http/Controllers/**"
+    pattern: laravel-kanban-ddd/controller@4418
+  - path: "apps/kanban-api/app/Providers/**"
+    pattern: laravel-kanban-ddd/provider@2078
+rules:
+  - "Keep Laravel hosts under apps and bounded contexts under src/Kanban."
+  - "Domain and repository contracts never import Illuminate or application handlers."
+  - "Application commands coordinate domain construction; controllers validate transport input."
+  - "Providers bind infrastructure implementations and configure buses without container lookups in domain objects."
+  - "Recorded events require an explicit post-commit delivery policy; do not claim outbox behavior from an in-memory event list."
+metadata:
+  variant: laravel-kanban-ddd
+  reference: "laravel-ddd-example-master.zip"
+  maturity: foundation

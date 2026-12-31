@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-golem-showcase/helper-test@1705
+name: "R golem legacy-module showcase - helper-test"
+description: "Deterministic test without starting the app."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "tests/testthat/test-number.R.md"
+    destination: "{{Name}}/tests/testthat/test-number.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "deterministic-test"
+- "no-app-startup"
+metadata:
+  variant: r-golem-showcase
+  reference: "GolemShowcase-main.zip"
+  maturity: foundation-sample

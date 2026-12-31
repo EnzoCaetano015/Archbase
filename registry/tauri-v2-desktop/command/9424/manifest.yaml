@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: tauri-v2-desktop/command@9424
+name: "Tauri v2 typed desktop commands - command"
+description: "Validated Specta-annotated preference command."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src-tauri/src/commands/mod.rs.md"
+    destination: "{{Name}}/src-tauri/src/commands/mod.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "validated-ipc-input"
+- "managed-state-access"
+- "typed-command-export"
+metadata:
+  variant: tauri-v2-desktop
+  reference: "tauri-default-app-desktop-main.zip"
+  maturity: foundation-sample

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: laravel-domain-ddd/use-case@3294
+name: "Laravel app-layer DDD - use-case"
+description: "Application input DTO and handle-style use case."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "app/Application/Item/UseCases/CreateItemHandler.php.md"
+    destination: "{{Name}}/app/Application/Item/UseCases/CreateItemHandler.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "input-dto"
+- "repository-port-injection"
+metadata:
+  variant: laravel-domain-ddd
+  reference: "laravel-domain-driven-design-main.zip"
+  maturity: foundation-sample

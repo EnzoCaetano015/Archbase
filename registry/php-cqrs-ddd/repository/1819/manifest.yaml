@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: php-cqrs-ddd/repository@1819
+name: "PHP bounded-context CQRS DDD - repository"
+description: "Context-owned repository interface and PDO adapter."
+type: pattern-bundle
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/Mooc/Courses/Domain/CourseRepository.php.md"
+    destination: "{{Name}}/src/Mooc/Courses/Domain/CourseRepository.php"
+    format: markdown-code
+    required: true
+  - source: "src/Mooc/Courses/Infrastructure/PdoCourseRepository.php.md"
+    destination: "{{Name}}/src/Mooc/Courses/Infrastructure/PdoCourseRepository.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "context-owned-port"
+- "parameterized-persistence"
+metadata:
+  variant: php-cqrs-ddd
+  reference: "php-ddd-example-main.zip"
+  maturity: foundation-sample

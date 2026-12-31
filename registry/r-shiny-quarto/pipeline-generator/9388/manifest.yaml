@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-shiny-quarto/pipeline-generator@9388
+name: "R packaged Shiny, targets and Quarto - pipeline-generator"
+description: "Validated configuration transformed into an explicit targets script."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "R/pipeline.R.md"
+    destination: "{{Name}}/R/pipeline.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "validated-configuration"
+- "explicit-script-generation"
+metadata:
+  variant: r-shiny-quarto
+  reference: "demo-r-package-shiny-quarto-main.zip"
+  maturity: foundation-sample

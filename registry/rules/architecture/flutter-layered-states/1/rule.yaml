@@ -1,0 +1,36 @@
+schemaVersion: 1
+id: architecture/flutter-layered-states@1
+name: "Flutter clean layers with alternative state adapters"
+description: "Shared domain/data layers with six independent presentation examples: BLoC, Cubit, GetIt, MobX, Provider and Riverpod."
+version: 1.0.0
+scopes:
+  - path: "lib/layers/domain/entity/**"
+    pattern: flutter-layered-states/domain-contracts@2481
+  - path: "lib/layers/domain/repository/**"
+    pattern: flutter-layered-states/domain-contracts@2481
+  - path: "lib/layers/domain/usecase/**"
+    pattern: flutter-layered-states/use-case@3220
+  - path: "lib/layers/data/**"
+    pattern: flutter-layered-states/cache-repository@1965
+  - path: "lib/layers/presentation/using_bloc/**"
+    pattern: flutter-layered-states/bloc@5600
+  - path: "lib/layers/presentation/using_cubit/**"
+    pattern: flutter-layered-states/cubit@8120
+  - path: "lib/layers/presentation/using_provider/**"
+    pattern: flutter-layered-states/provider@4433
+  - path: "lib/layers/presentation/using_riverpod/**"
+    pattern: flutter-layered-states/riverpod-state-notifier@1998
+  - path: "lib/layers/presentation/using_get_it/**"
+    pattern: flutter-layered-states/getit-controller@1905
+  - path: "lib/layers/presentation/using_mobx/**"
+    pattern: flutter-layered-states/mobx-store@5528
+rules:
+  - "Domain entities, repository contracts and use cases must not import presentation mechanisms."
+  - "Data adapters implement domain ports and distinguish cache miss from an empty successful result."
+  - "Choose one using_* state approach per presentation scope; do not merge all six stores into one feature."
+  - "Presentation adapters invoke use cases and own loading/error/lifecycle behavior."
+  - "GetIt registrations, Provider disposal and MobX generated parts are explicit composition responsibilities; generated code is not installed."
+metadata:
+  variant: flutter-layered-states
+  reference: "flutter-clean-architecture-example-main.zip"
+  maturity: foundation

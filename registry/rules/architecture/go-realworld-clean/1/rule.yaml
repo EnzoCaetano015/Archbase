@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: architecture/go-realworld-clean@1
+name: "Go RealWorld interactor and adapters"
+description: "Domain types and uc interactor contracts implemented by separately named implem adapters."
+version: 1.0.0
+scopes:
+  - path: "domain/**"
+    pattern: go-realworld-clean/domain@2484
+  - path: "uc/INTERACTOR.go"
+    pattern: go-realworld-clean/ports@3878
+  - path: "uc/HANDLER.go"
+    pattern: go-realworld-clean/ports@3878
+  - path: "uc/article*.go"
+    pattern: go-realworld-clean/interactor@1328
+  - path: "uc/articles*.go"
+    pattern: go-realworld-clean/interactor@1328
+  - path: "implem/memory.*/**"
+    pattern: go-realworld-clean/memory-adapter@5358
+rules:
+  - "Domain never imports uc or implem; uc declares capabilities without importing concrete adapters."
+  - "Central interactor construction supplies implementations for each uc capability."
+  - "Keep implem adapters named by mechanism and role, including memory, formatting and HTTP adapters."
+  - "Memory adapters are test or explicitly transient stores and must not be presented as durable persistence."
+  - "HTTP adapters must validate inputs and map interactor outcomes without exposing credentials or internal errors."
+metadata:
+  variant: go-realworld-clean
+  reference: "go-realworld-clean-master.zip"
+  maturity: foundation

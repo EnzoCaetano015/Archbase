@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-tdd-clean/domain@3399
+name: "Flutter feature-first TDD clean architecture - domain"
+description: "Feature entity, failure and repository result contract."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/features/items/domain/repositories/item_repository.dart.md"
+    destination: "{{Name}}/lib/features/items/domain/repositories/item_repository.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "either-failure-contract"
+- "framework-free-domain"
+metadata:
+  variant: flutter-tdd-clean
+  reference: "flutter-tdd-clean-architecture-course-master.zip"
+  maturity: foundation-sample

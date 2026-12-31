@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: architecture/laravel-domain-ddd@1
+name: "Laravel app-layer DDD"
+description: "Application DTOs and use cases, domain entities and repositories, and mapped infrastructure inside app."
+version: 1.0.0
+scopes:
+  - path: "app/Domain/*/Entities/**"
+    pattern: laravel-domain-ddd/entity@6743
+  - path: "app/Domain/*/ValueObjects/**"
+    pattern: laravel-domain-ddd/entity@6743
+  - path: "app/Domain/*/Repositories/**"
+    pattern: laravel-domain-ddd/repository-port@8235
+  - path: "app/Application/**"
+    pattern: laravel-domain-ddd/use-case@3294
+  - path: "app/Infrastructure/Persistence/Eloquent/Mappers/**"
+    pattern: laravel-domain-ddd/mapper@7112
+  - path: "app/Http/Controllers/**"
+    pattern: laravel-domain-ddd/controller@7615
+rules:
+  - "Keep HTTP concerns outside app/Domain and app/Application."
+  - "Application handlers depend on domain repository interfaces and DTOs, never Eloquent models."
+  - "Domain entities and value objects enforce invariants without container calls."
+  - "Infrastructure maps ORM records to domain values; providers bind repository ports."
+  - "Authentication, password verification and token issuance are separate capabilities and are not reconstructed by item samples."
+metadata:
+  variant: laravel-domain-ddd
+  reference: "laravel-domain-driven-design-main.zip"
+  maturity: foundation

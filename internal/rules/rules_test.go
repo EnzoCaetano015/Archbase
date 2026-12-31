@@ -50,7 +50,7 @@ func TestEmbeddedCatalogResolvesOfficialRulesAndPatterns(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"architecture/astro-content-site@1", "architecture/discordjs-music-bot@1", "architecture/dotnet-efcore-layered@1", "architecture/dotnet-layered@1", "architecture/dotnet-multiproject@1", "architecture/flutter-provider-layered@1", "architecture/nestjs-prisma-modular@1", "architecture/next-feature-app-router@1", "architecture/next-modular@1", "architecture/python-fastapi-modular@1", "architecture/react-tailwind-modular@1", "architecture/react-vite-modular@1", "architecture/spring-boot-layered@1", "architecture/spring-boot-reactive-mongo@1"}
+	want := []string{"architecture/astro-content-site@1", "architecture/discordjs-music-bot@1", "architecture/dotnet-efcore-layered@1", "architecture/dotnet-layered@1", "architecture/dotnet-multiproject@1", "architecture/expo-examples-collection@1", "architecture/flutter-actions-mvvm@1", "architecture/flutter-layered-states@1", "architecture/flutter-provider-layered@1", "architecture/flutter-riverpod-mvvm@1", "architecture/flutter-tdd-clean@1", "architecture/go-book-clean@1", "architecture/go-clean-template@1", "architecture/go-feature-clean@1", "architecture/go-realworld-clean@1", "architecture/go-service-pattern@1", "architecture/laravel-domain-ddd@1", "architecture/laravel-hexagonal@1", "architecture/laravel-kanban-ddd@1", "architecture/nestjs-prisma-modular@1", "architecture/next-feature-app-router@1", "architecture/next-modular@1", "architecture/php-action-ddd@1", "architecture/php-cqrs-ddd@1", "architecture/python-fastapi-modular@1", "architecture/r-golem-showcase@1", "architecture/r-nhs-shiny@1", "architecture/r-shiny-quarto@1", "architecture/r-targets-keras@1", "architecture/r-targets-minimal@1", "architecture/react-tailwind-modular@1", "architecture/react-vite-modular@1", "architecture/rn-ignite-boilerplate@1", "architecture/rn-mattermost-offline@1", "architecture/rn-obytes-expo@1", "architecture/rn-social-query@1", "architecture/rust-tauri-generator@1", "architecture/spring-boot-layered@1", "architecture/spring-boot-reactive-mongo@1", "architecture/swift-architecture-comparison@1", "architecture/swift-combine-clean@1", "architecture/swift-tca-features@1", "architecture/swift-viper-swinject@1", "architecture/swiftui-service-mvvm@1", "architecture/tauri-v1-model@1", "architecture/tauri-v2-desktop@1", "architecture/tauri-v2-starter@1"}
 	if len(listed.Entries) != len(want) {
 		t.Fatalf("unexpected rules: %#v", listed.Entries)
 	}
@@ -89,7 +89,7 @@ func TestOfficialRulesHaveReadmesWithoutPatternSourceCopies(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if readmes != 14 {
+	if readmes != 47 {
 		t.Fatalf("expected one README for each official rule, got %d", readmes)
 	}
 }

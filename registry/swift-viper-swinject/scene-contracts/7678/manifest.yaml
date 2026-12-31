@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-viper-swinject/scene-contracts@7678
+name: "Swift VIPER Swinject scene assembly - scene-contracts"
+description: "Scene entity and narrow view/interactor/presenter/router contracts."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "BundleNews/Scenes/Items/Contracts.swift.md"
+    destination: "{{Name}}/BundleNews/Scenes/Items/Contracts.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "role-specific-contracts"
+- "weak-view-compatible"
+metadata:
+  variant: swift-viper-swinject
+  reference: "viper-swinject-sample-master.zip"
+  maturity: foundation-sample

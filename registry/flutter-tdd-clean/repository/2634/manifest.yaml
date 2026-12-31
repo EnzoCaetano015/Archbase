@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-tdd-clean/repository@2634
+name: "Flutter feature-first TDD clean architecture - repository"
+description: "Network-aware data adapter coordinating cache and typed failures."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/features/items/data/repositories/item_repository_impl.dart.md"
+    destination: "{{Name}}/lib/features/items/data/repositories/item_repository_impl.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "network-cache-coordination"
+- "exception-to-failure-mapping"
+metadata:
+  variant: flutter-tdd-clean
+  reference: "flutter-tdd-clean-architecture-course-master.zip"
+  maturity: foundation-sample

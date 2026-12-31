@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-tca-features/dependency@1372
+name: "Swift Composable Architecture features - dependency"
+description: "Sendable effect capability supplied through DependencyValues."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "Features/ItemsClient.swift.md"
+    destination: "{{Name}}/Features/ItemsClient.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "explicit-effect-capability"
+- "test-dependency"
+metadata:
+  variant: swift-tca-features
+  reference: "swift-composable-architecture-main.zip"
+  maturity: foundation-sample

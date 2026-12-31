@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: go-realworld-clean/interactor@1328
+name: "Go RealWorld interactor and adapters - interactor"
+description: "Interactor delegating to an injected adapter capability."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "uc/articleGet.go.md"
+    destination: "{{Name}}/uc/articleGet.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "central-interactor"
+- "injected-adapters"
+metadata:
+  variant: go-realworld-clean
+  reference: "go-realworld-clean-master.zip"
+  maturity: foundation-sample

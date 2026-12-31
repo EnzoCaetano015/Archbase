@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: laravel-hexagonal/ports@5182
+name: "Laravel modular hexagonal ports - ports"
+description: "Separate inbound command/use-case contract and outbound persistence port."
+type: pattern-bundle
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "Modules/Catalog/Application/Port/In/RenameItem.php.md"
+    destination: "{{Name}}/Modules/Catalog/Application/Port/In/RenameItem.php"
+    format: markdown-code
+    required: true
+  - source: "Modules/Catalog/Application/Port/Out/ItemStorage.php.md"
+    destination: "{{Name}}/Modules/Catalog/Application/Port/Out/ItemStorage.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "inbound-outbound-separation"
+- "no-adapter-types"
+metadata:
+  variant: laravel-hexagonal
+  reference: "laravel-hexagonal-architecture-main.zip"
+  maturity: foundation-sample

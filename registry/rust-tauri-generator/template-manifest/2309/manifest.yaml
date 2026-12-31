@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: rust-tauri-generator/template-manifest@2309
+name: "Rust Tauri project generator - template-manifest"
+description: "Manifest parser keeping file mappings as data."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/manifest.rs.md"
+    destination: "{{Name}}/src/manifest.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "data-only-manifest"
+- "relative-normal-paths"
+- "duplicate-detection"
+metadata:
+  variant: rust-tauri-generator
+  reference: "create-tauri-app-dev.zip"
+  maturity: foundation-sample

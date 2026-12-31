@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-architecture-comparison/mvvm-rx-input-output@4521
+name: "Swift iOS architecture comparison - mvvm-rx-input-output"
+description: "Rx Input/Output transformation with effects injected as publishers."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "MVVM-RxSwift/MVVM-RxSwift/CurrentWeatherScene/WeatherViewModel.swift.md"
+    destination: "{{Name}}/MVVM-RxSwift/MVVM-RxSwift/CurrentWeatherScene/WeatherViewModel.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "input-output-contract"
+- "observable-effect"
+metadata:
+  variant: swift-architecture-comparison
+  reference: "iOS-architecture-examples-master.zip"
+  maturity: foundation-sample

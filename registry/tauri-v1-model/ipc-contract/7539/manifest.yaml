@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: tauri-v1-model/ipc-contract@7539
+name: "Tauri v1 backend-model IPC - ipc-contract"
+description: "Typed IPC parameters and safe response envelope."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src-tauri/src/ipc/contracts.rs.md"
+    destination: "{{Name}}/src-tauri/src/ipc/contracts.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "typed-params"
+- "explicit-result-envelope"
+metadata:
+  variant: tauri-v1-model
+  reference: "rust-desktop-app-main.zip"
+  maturity: foundation-sample

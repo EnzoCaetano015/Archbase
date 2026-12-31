@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: architecture/expo-examples-collection@1
+name: "Expo routing and platform example collection"
+description: "Independent Expo examples demonstrating file routing, explicit React Navigation, platform components and server API routes."
+version: 1.0.0
+scopes:
+  - path: "stickersmash/src/app/_layout.tsx"
+    pattern: expo-examples-collection/router-layout@8635
+  - path: "stickersmash/src/components/*.android.tsx"
+    pattern: expo-examples-collection/platform-component@8751
+  - path: "stickersmash/src/components/*.ios.tsx"
+    pattern: expo-examples-collection/platform-component@8751
+  - path: "with-react-navigation/src/navigation/**"
+    pattern: expo-examples-collection/react-navigation@9779
+  - path: "with-app-integrity/app/api/health+api.ts"
+    pattern: expo-examples-collection/api-route@2964
+rules:
+  - "Top-level examples are independent projects with separate router/provider composition."
+  - "File routing and explicit navigation are alternatives unless deliberately integrated."
+  - "Platform components retain one public prop contract and native accessibility behavior."
+  - "API modules run on the server and do not import native UI or disclose credentials."
+  - "Selected patterns do not implement the collection payment, integrity, auth or AI features."
+metadata:
+  variant: expo-examples-collection
+  reference: "examples-master.zip"
+  maturity: foundation

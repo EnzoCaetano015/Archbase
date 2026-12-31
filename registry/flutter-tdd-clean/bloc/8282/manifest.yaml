@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-tdd-clean/bloc@8282
+name: "Flutter feature-first TDD clean architecture - bloc"
+description: "Feature presentation BLoC converting use-case results to states."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/features/items/presentation/bloc/items_bloc.dart.md"
+    destination: "{{Name}}/lib/features/items/presentation/bloc/items_bloc.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "use-case-to-state-mapping"
+- "no-data-source-access"
+metadata:
+  variant: flutter-tdd-clean
+  reference: "flutter-tdd-clean-architecture-course-master.zip"
+  maturity: foundation-sample

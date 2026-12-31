@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: architecture/rn-obytes-expo@1
+name: "React Native Obytes feature-oriented Expo"
+description: "Expo Router entry files delegate to feature screens and feature-local react-query-kit contracts."
+version: 1.0.0
+scopes:
+  - path: "src/app/_layout.tsx"
+    pattern: rn-obytes-expo/route-layout@2871
+  - path: "src/features/*/api.ts"
+    pattern: rn-obytes-expo/feature-api@2741
+  - path: "src/features/*/*-screen.tsx"
+    pattern: rn-obytes-expo/feature-screen@7701
+  - path: "src/features/*/components/**"
+    pattern: rn-obytes-expo/native-component@8069
+rules:
+  - "File routes live under src/app and delegate to feature screens/workflows."
+  - "Features own API/query contracts while shared UI primitives remain API-independent."
+  - "Construct query clients and HTTP adapters at composition rather than in screen rendering."
+  - "Auth hydration and route guards require explicit policy; route groups do not enforce backend permissions."
+  - "NativeWind, localization and native-tab configuration are consumer setup, not copied infrastructure."
+metadata:
+  variant: rn-obytes-expo
+  reference: "react-native-template-obytes-master.zip"
+  maturity: foundation

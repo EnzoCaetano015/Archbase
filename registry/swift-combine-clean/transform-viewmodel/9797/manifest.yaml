@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: swift-combine-clean/transform-viewmodel@9797
+name: "Swift Combine clean Input/Output MVVM - transform-viewmodel"
+description: "Input transformation with switch-to-latest and owned subscriptions."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "CleanArchitectureExample/Scene/Products/ProductsViewModel.swift.md"
+    destination: "{{Name}}/CleanArchitectureExample/Scene/Products/ProductsViewModel.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "input-transformation"
+- "owned-cancellation"
+- "latest-request-wins"
+metadata:
+  variant: swift-combine-clean
+  reference: "CleanArchitecture-master.zip"
+  maturity: foundation-sample

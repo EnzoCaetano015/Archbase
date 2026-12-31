@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: architecture/tauri-v2-desktop@1
+name: "Tauri v2 typed desktop commands"
+description: "A Rust library composition root, command modules, shared serializable types and Specta command bindings."
+version: 1.0.0
+scopes:
+  - path: "src-tauri/src/lib.rs"
+    pattern: tauri-v2-desktop/bootstrap@4779
+  - path: "src-tauri/src/commands/**"
+    pattern: tauri-v2-desktop/command@9424
+  - path: "src-tauri/src/types.rs"
+    pattern: tauri-v2-desktop/shared-types@6389
+  - path: "src-tauri/src/bindings.rs"
+    pattern: tauri-v2-desktop/command-bindings@2018
+rules:
+  - "Keep the Tauri 2 library entrypoint separate from command implementations and shared types."
+  - "Register commands centrally through the typed command catalog and keep serializable return contracts stable."
+  - "Validate IPC input and use managed state rather than implicit global mutable objects."
+  - "Keep provider credentials, disk access and platform integrations behind separate explicit commands."
+  - "Capabilities and binding-generation dependencies require consumer configuration; never mix Tauri 1 APIs into this variant."
+metadata:
+  variant: tauri-v2-desktop
+  reference: "tauri-default-app-desktop-main.zip"
+  maturity: foundation

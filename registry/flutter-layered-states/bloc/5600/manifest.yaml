@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-layered-states/bloc@5600
+name: "Flutter clean layers with alternative state adapters - bloc"
+description: "Event-driven BLoC adapter with explicit loading and failure states."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/layers/presentation/using_bloc/items_bloc.dart.md"
+    destination: "{{Name}}/lib/layers/presentation/using_bloc/items_bloc.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "event-to-state-boundary"
+- "use-case-delegation"
+metadata:
+  variant: flutter-layered-states
+  reference: "flutter-clean-architecture-example-main.zip"
+  maturity: foundation-sample

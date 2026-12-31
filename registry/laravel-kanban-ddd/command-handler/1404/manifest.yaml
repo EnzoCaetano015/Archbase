@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: laravel-kanban-ddd/command-handler@1404
+name: "Laravel Kanban bounded-context DDD - command-handler"
+description: "Command DTO and invokable application handler."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/Kanban/Board/Application/Create/CreateBoardCommandHandler.php.md"
+    destination: "{{Name}}/src/Kanban/Board/Application/Create/CreateBoardCommandHandler.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "command-data-separation"
+- "domain-construction"
+metadata:
+  variant: laravel-kanban-ddd
+  reference: "laravel-ddd-example-master.zip"
+  maturity: foundation-sample

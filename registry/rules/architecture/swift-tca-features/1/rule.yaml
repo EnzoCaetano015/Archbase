@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: architecture/swift-tca-features@1
+name: "Swift Composable Architecture features"
+description: "Reducer-owned observable state and actions, dependency-driven cancellable effects, Store views and TestStore behavior checks."
+version: 1.0.0
+scopes:
+  - path: "Features/Counter.swift"
+    pattern: swift-tca-features/reducer@9482
+  - path: "Examples/CaseStudies/SwiftUICaseStudies/01-GettingStarted-Counter.swift"
+    pattern: swift-tca-features/reducer@9482
+  - path: "Features/ItemsClient.swift"
+    pattern: swift-tca-features/dependency@1372
+  - path: "Features/ItemsFeature.swift"
+    pattern: swift-tca-features/cancellable-effect@9221
+  - path: "Examples/CaseStudies/SwiftUICaseStudies/03-Effects-*.swift"
+    pattern: swift-tca-features/cancellable-effect@9221
+  - path: "Features/CounterView.swift"
+    pattern: swift-tca-features/store-view@7776
+  - path: "Tests/*Tests.swift"
+    pattern: swift-tca-features/feature-test@9369
+rules:
+  - "Feature reducers own observable state, action handling and explicit effect descriptions."
+  - "Views send actions to Store and do not mutate feature state or start repository work directly."
+  - "Dependencies describe replaceable capabilities and tests supply deterministic implementations."
+  - "Long-running effects have cancellation identities and cancellation is not presented as a business failure."
+  - "This is a feature usage variant of a framework archive; never copy library internals or assume all case studies are one app."
+metadata:
+  variant: swift-tca-features
+  reference: "swift-composable-architecture-main.zip"
+  maturity: foundation

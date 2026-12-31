@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-viper-swinject/scene-assembly@6043
+name: "Swift VIPER Swinject scene assembly - scene-assembly"
+description: "Swinject scene assembly wiring the VIPER object graph."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "BundleNews/DI/Scenes/ItemsAssembly.swift.md"
+    destination: "{{Name}}/BundleNews/DI/Scenes/ItemsAssembly.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "composition-owned-object-graph"
+- "weak-back-references"
+metadata:
+  variant: swift-viper-swinject
+  reference: "viper-swinject-sample-master.zip"
+  maturity: foundation-sample

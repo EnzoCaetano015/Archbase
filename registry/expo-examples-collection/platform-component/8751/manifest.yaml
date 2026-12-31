@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: expo-examples-collection/platform-component@8751
+name: "Expo routing and platform example collection - platform-component"
+description: "Platform-specific components with one public prop contract."
+type: pattern-bundle
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "stickersmash/src/components/button.android.tsx.md"
+    destination: "{{Name}}/stickersmash/src/components/button.android.tsx"
+    format: markdown-code
+    required: true
+  - source: "stickersmash/src/components/button.ios.tsx.md"
+    destination: "{{Name}}/stickersmash/src/components/button.ios.tsx"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "platform-file-resolution"
+- "shared-prop-contract"
+metadata:
+  variant: expo-examples-collection
+  reference: "examples-master.zip"
+  maturity: foundation-sample

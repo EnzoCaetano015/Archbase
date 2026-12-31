@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: architecture/r-targets-keras@1
+name: "R targets branched Keras training"
+description: "A targets DAG branching over hyperparameters with training-only preprocessing and model file artifacts."
+version: 1.0.0
+scopes:
+  - path: "_targets.R"
+    pattern: r-targets-keras/training-pipeline@2981
+  - path: "R/functions.R"
+    pattern: r-targets-keras/preprocessing@9882
+  - path: "R/train.R"
+    pattern: r-targets-keras/model-training@6137
+  - path: "R/evaluate.R"
+    pattern: r-targets-keras/evaluation@6953
+rules:
+  - "Keep graph definition separate from preparation, training and evaluation functions."
+  - "Fit preprocessing only on training rows and reserve held-out rows for evaluation."
+  - "Represent hyperparameter combinations as branches and avoid hidden shared state."
+  - "Store trained models as tracked file artifacts rather than assuming live TensorFlow objects serialize between workers."
+  - "Worker, Keras and TensorFlow setup are explicit environment decisions; sample epochs do not imply model quality."
+metadata:
+  variant: r-targets-keras
+  reference: "targets-keras-main.zip"
+  maturity: foundation

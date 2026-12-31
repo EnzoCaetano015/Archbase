@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-riverpod-mvvm/async-notifier@6156
+name: "Flutter clean Riverpod MVVM - async-notifier"
+description: "Feature AsyncNotifier with explicit application dependency wiring."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/ui/features/items/providers/items_notifier.dart.md"
+    destination: "{{Name}}/lib/ui/features/items/providers/items_notifier.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "modern-async-notifier"
+- "explicit-provider-override"
+metadata:
+  variant: flutter-riverpod-mvvm
+  reference: "Flutter-Clean-MVVM-Architecture-master.zip"
+  maturity: foundation-sample

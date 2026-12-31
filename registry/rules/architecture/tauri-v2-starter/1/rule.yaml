@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: architecture/tauri-v2-starter@1
+name: "Tauri v2 desktop lifecycle starter"
+description: "Managed dirty state, explicit close confirmation, command modules and window-event lifecycle handling."
+version: 1.0.0
+scopes:
+  - path: "src-tauri/src/lib.rs"
+    pattern: tauri-v2-starter/bootstrap@6332
+  - path: "src-tauri/src/state.rs"
+    pattern: tauri-v2-starter/dirty-state@8160
+  - path: "src-tauri/src/commands.rs"
+    pattern: tauri-v2-starter/lifecycle-command@2048
+  - path: "src-tauri/src/windows.rs"
+    pattern: tauri-v2-starter/window-event@6700
+rules:
+  - "Bootstrap registers managed state, commands and window lifecycle handlers explicitly."
+  - "Window events request confirmation for dirty state; frontend confirmation is a separate explicit action."
+  - "Saving must complete before marking data clean and failed close operations restore the prior flag."
+  - "Do not block the async runtime on synchronous channel receives for native dialogs."
+  - "Plugins, capabilities, updates and startup registration are optional consumer decisions, never automatic side effects of adopting a pattern."
+metadata:
+  variant: tauri-v2-starter
+  reference: "tauri-app-starter-kit-main.zip"
+  maturity: foundation

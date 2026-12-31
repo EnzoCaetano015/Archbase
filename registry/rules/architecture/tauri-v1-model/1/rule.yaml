@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: architecture/tauri-v1-model@1
+name: "Tauri v1 backend-model IPC"
+description: "A Tauri 1 binary with typed IPC parameter/response contracts and backend model-controller state."
+version: 1.0.0
+scopes:
+  - path: "src-tauri/src/main.rs"
+    pattern: tauri-v1-model/bootstrap@8360
+  - path: "src-tauri/src/model/**"
+    pattern: tauri-v1-model/backend-model@8447
+  - path: "src-tauri/src/ipc/params.rs"
+    pattern: tauri-v1-model/ipc-contract@7539
+  - path: "src-tauri/src/ipc/response.rs"
+    pattern: tauri-v1-model/ipc-contract@7539
+  - path: "src-tauri/src/ipc/mod.rs"
+    pattern: tauri-v1-model/ipc-handler@4115
+  - path: "src-tauri/src/ipc/project.rs"
+    pattern: tauri-v1-model/ipc-handler@4115
+  - path: "src-tauri/src/ipc/task.rs"
+    pattern: tauri-v1-model/ipc-handler@4115
+rules:
+  - "Keep the Tauri 1 binary and separate ipc, context and backend model responsibilities."
+  - "IPC handlers translate typed parameters into model operations and safe response envelopes."
+  - "Store access and mutation events belong to the backend model/controller boundary, not frontend command bodies."
+  - "Managed context owns storage lifetime; transient memory must not be advertised as durable persistence."
+  - "Tauri 2 plugins, capabilities and library bootstrap conventions do not apply without an explicit migration."
+metadata:
+  variant: tauri-v1-model
+  reference: "rust-desktop-app-main.zip"
+  maturity: foundation

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: tauri-v1-model/bootstrap@8360
+name: "Tauri v1 backend-model IPC - bootstrap"
+description: "Tauri v1 binary wiring backend state and IPC commands."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src-tauri/src/main.rs.md"
+    destination: "{{Name}}/src-tauri/src/main.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "binary-entrypoint"
+- "v1-command-registration"
+metadata:
+  variant: tauri-v1-model
+  reference: "rust-desktop-app-main.zip"
+  maturity: foundation-sample

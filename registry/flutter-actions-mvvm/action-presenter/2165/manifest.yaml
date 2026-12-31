@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-actions-mvvm/action-presenter@2165
+name: "Flutter GetX MVVM actions - action-presenter"
+description: "UX action boundary centralizing loading and safe failure callbacks."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/src/core/presentation/actions/action_presenter.dart.md"
+    destination: "{{Name}}/lib/src/core/presentation/actions/action_presenter.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "centralized-ux-action"
+- "mounted-context-check"
+metadata:
+  variant: flutter-actions-mvvm
+  reference: "flutter-mvvm-actions-arch-master.zip"
+  maturity: foundation-sample

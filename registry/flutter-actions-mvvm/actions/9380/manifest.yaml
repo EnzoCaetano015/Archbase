@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-actions-mvvm/actions@9380
+name: "Flutter GetX MVVM actions - actions"
+description: "Feature user intents delegating data work to the view model."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/src/modules/items/actions/items_actions.dart.md"
+    destination: "{{Name}}/lib/src/modules/items/actions/items_actions.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "user-intent-boundary"
+- "view-model-delegation"
+metadata:
+  variant: flutter-actions-mvvm
+  reference: "flutter-mvvm-actions-arch-master.zip"
+  maturity: foundation-sample

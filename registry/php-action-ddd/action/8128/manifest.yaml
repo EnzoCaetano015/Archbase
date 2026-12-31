@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: php-action-ddd/action@8128
+name: "PHP action-bus DDD - action"
+description: "Run-style application action with an action request."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/Application/Actions/CreateUserAction.php.md"
+    destination: "{{Name}}/src/Application/Actions/CreateUserAction.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "run-action-contract"
+- "request-separation"
+metadata:
+  variant: php-action-ddd
+  reference: "ddd-example-master.zip"
+  maturity: foundation-sample

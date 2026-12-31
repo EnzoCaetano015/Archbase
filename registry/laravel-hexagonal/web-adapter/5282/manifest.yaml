@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: laravel-hexagonal/web-adapter@5282
+name: "Laravel modular hexagonal ports - web-adapter"
+description: "Inbound web adapter invoking the application use-case port."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "Modules/Catalog/Infrastructure/Adapter/In/Web/RenameItemController.php.md"
+    destination: "{{Name}}/Modules/Catalog/Infrastructure/Adapter/In/Web/RenameItemController.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "inbound-port-delegation"
+- "validated-transport"
+metadata:
+  variant: laravel-hexagonal
+  reference: "laravel-hexagonal-architecture-main.zip"
+  maturity: foundation-sample

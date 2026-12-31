@@ -87,6 +87,10 @@ Installation preserves the Markdown document. [MCP](mcp.md) returns the extracte
 | `.py` | `python` |
 | `.yaml`, `.yml` | `yaml` or `yml` |
 | `.md`, `.sh` | `markdown` or `md`, `bash` or `sh` |
+| `.php` | `php` |
+| `.R`, `.r` | `r` |
+| `.rs` | `rust` |
+| `.swift` | `swift` |
 | `.tsx`, `.jsx`, `.java`, `.dart`, `.astro`, `.json`, `.go`, `.html`, `.css`, `.sql` | Extension without the dot |
 | Other | `text` or `plaintext` |
 

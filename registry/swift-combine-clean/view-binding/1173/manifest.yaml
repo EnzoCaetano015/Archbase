@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-combine-clean/view-binding@1173
+name: "Swift Combine clean Input/Output MVVM - view-binding"
+description: "UIKit controller binding once and cancelling with controller lifetime."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "CleanArchitectureExample/Scene/Products/ProductsViewController.swift.md"
+    destination: "{{Name}}/CleanArchitectureExample/Scene/Products/ProductsViewController.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "single-binding-lifetime"
+- "weak-subscription-capture"
+metadata:
+  variant: swift-combine-clean
+  reference: "CleanArchitecture-master.zip"
+  maturity: foundation-sample

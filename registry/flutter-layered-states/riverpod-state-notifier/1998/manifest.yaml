@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-layered-states/riverpod-state-notifier@1998
+name: "Flutter clean layers with alternative state adapters - riverpod-state-notifier"
+description: "Reference-generation StateNotifier adapter for Riverpod."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/layers/presentation/using_riverpod/items_notifier.dart.md"
+    destination: "{{Name}}/lib/layers/presentation/using_riverpod/items_notifier.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "reference-state-notifier-api"
+- "async-state-boundary"
+metadata:
+  variant: flutter-layered-states
+  reference: "flutter-clean-architecture-example-main.zip"
+  maturity: foundation-sample

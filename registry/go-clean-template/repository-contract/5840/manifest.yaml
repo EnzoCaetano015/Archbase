@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: go-clean-template/repository-contract@5840
+name: "Go multi-transport clean template - repository-contract"
+description: "Separate storage and external API capability ports."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "internal/repo/contracts.go.md"
+    destination: "{{Name}}/internal/repo/contracts.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "mechanism-free-contracts"
+- "external-api-port"
+metadata:
+  variant: go-clean-template
+  reference: "go-clean-template-master.zip"
+  maturity: foundation-sample

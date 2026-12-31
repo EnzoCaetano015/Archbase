@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: expo-examples-collection/api-route@2964
+name: "Expo routing and platform example collection - api-route"
+description: "Minimal server-only API route without native imports."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "with-app-integrity/app/api/health+api.ts.md"
+    destination: "{{Name}}/with-app-integrity/app/api/health+api.ts"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "server-boundary"
+- "no-native-imports"
+metadata:
+  variant: expo-examples-collection
+  reference: "examples-master.zip"
+  maturity: foundation-sample

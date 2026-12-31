@@ -1,0 +1,39 @@
+schemaVersion: 1
+id: architecture/swift-architecture-comparison@1
+name: "Swift iOS architecture comparison"
+description: "Eight independent weather-scene demonstrations: MVC, MVP, closure MVVM, subject MVVM, RxSwift MVVM, Reactor, RxFeedback and VIPER."
+version: 1.0.0
+scopes:
+  - path: "MVC/MVC/Model/**"
+    pattern: swift-architecture-comparison/model@6699
+  - path: "MVP/MVP/Model/**"
+    pattern: swift-architecture-comparison/model@6699
+  - path: "MVVM-Closures/MVVM-Closures/Model/**"
+    pattern: swift-architecture-comparison/model@6699
+  - path: "MVC/MVC/CurrentWeatherScene/**"
+    pattern: swift-architecture-comparison/mvc@1589
+  - path: "MVP/MVP/CurrentWeatherScene/**"
+    pattern: swift-architecture-comparison/mvp@2084
+  - path: "MVVM-Closures/MVVM-Closures/CurrentWeatherScene/**"
+    pattern: swift-architecture-comparison/mvvm-closures@2421
+  - path: "MVVM-Subjects-Observables/MVVM-Subjects-Observables/CurrentWeatherScene/**"
+    pattern: swift-architecture-comparison/mvvm-subjects@9967
+  - path: "MVVM-RxSwift/MVVM-RxSwift/CurrentWeatherScene/**"
+    pattern: swift-architecture-comparison/mvvm-rx-input-output@4521
+  - path: "Reactor/Reactor/CurrentWeatherScene/**"
+    pattern: swift-architecture-comparison/reactor@9125
+  - path: "RxFeedback-MVC/RxFeedback-MVC/CurrentWeatherScene/**"
+    pattern: swift-architecture-comparison/feedback-state@4196
+  - path: "VIPER/VIPER/Modules/**"
+    pattern: swift-architecture-comparison/viper@2258
+rules:
+  - "Each top-level demonstration is an alternative application; never combine their equally named view models into one target."
+  - "MVC coordinates in the controller, MVP uses a passive view, and closure MVVM exposes callback outputs."
+  - "Subject and Input/Output Rx variants retain distinct binding contracts and must dispose subscriptions with the owning view."
+  - "Reactor separates actions, mutations and reduction; RxFeedback separates state reduction from feedback effects."
+  - "VIPER splits interactor, presenter and router; shared service examples must not erase these different ownership boundaries."
+  - "Keep provider keys, platform assets and framework bootstrap outside the installed references."
+metadata:
+  variant: swift-architecture-comparison
+  reference: "iOS-architecture-examples-master.zip"
+  maturity: foundation

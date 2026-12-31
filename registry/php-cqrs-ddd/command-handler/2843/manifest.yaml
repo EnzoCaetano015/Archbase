@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: php-cqrs-ddd/command-handler@2843
+name: "PHP bounded-context CQRS DDD - command-handler"
+description: "Write-side command and invokable handler."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/Mooc/Courses/Application/Create/CreateCourseCommandHandler.php.md"
+    destination: "{{Name}}/src/Mooc/Courses/Application/Create/CreateCourseCommandHandler.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "command-write-boundary"
+- "invokable-handler"
+metadata:
+  variant: php-cqrs-ddd
+  reference: "php-ddd-example-main.zip"
+  maturity: foundation-sample

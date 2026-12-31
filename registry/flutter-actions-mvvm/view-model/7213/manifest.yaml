@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-actions-mvvm/view-model@7213
+name: "Flutter GetX MVVM actions - view-model"
+description: "GetX reactive controller with a shared service dependency."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/src/modules/items/controllers/items_view_model.dart.md"
+    destination: "{{Name}}/lib/src/modules/items/controllers/items_view_model.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "reactive-controller"
+- "service-injection"
+metadata:
+  variant: flutter-actions-mvvm
+  reference: "flutter-mvvm-actions-arch-master.zip"
+  maturity: foundation-sample

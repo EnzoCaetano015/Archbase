@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: laravel-kanban-ddd/repository@1073
+name: "Laravel Kanban bounded-context DDD - repository"
+description: "Domain repository and database adapter."
+type: pattern-bundle
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/Kanban/Board/Domain/BoardRepository.php.md"
+    destination: "{{Name}}/src/Kanban/Board/Domain/BoardRepository.php"
+    format: markdown-code
+    required: true
+  - source: "src/Kanban/Board/Infrastructure/Eloquent/BoardRepository.php.md"
+    destination: "{{Name}}/src/Kanban/Board/Infrastructure/Eloquent/BoardRepository.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "domain-owned-port"
+- "framework-at-edge"
+metadata:
+  variant: laravel-kanban-ddd
+  reference: "laravel-ddd-example-master.zip"
+  maturity: foundation-sample

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-layered-states/mobx-store@5528
+name: "Flutter clean layers with alternative state adapters - mobx-store"
+description: "MobX annotation-based store with a consumer-generated part."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/layers/presentation/using_mobx/items_store.dart.md"
+    destination: "{{Name}}/lib/layers/presentation/using_mobx/items_store.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "observable-store"
+- "explicit-code-generation-boundary"
+metadata:
+  variant: flutter-layered-states
+  reference: "flutter-clean-architecture-example-main.zip"
+  maturity: foundation-sample

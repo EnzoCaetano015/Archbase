@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: go-feature-clean/use-case@2866
+name: "Go feature-local clean architecture - use-case"
+description: "Feature use case consuming only its required persistence capability."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "internal/app/items/usecase/register.go.md"
+    destination: "{{Name}}/internal/app/items/usecase/register.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "narrow-capability-injection"
+- "entity-validation"
+metadata:
+  variant: go-feature-clean
+  reference: "golang-clean-architecture-main.zip"
+  maturity: foundation-sample

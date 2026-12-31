@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: architecture/swift-viper-swinject@1
+name: "Swift VIPER Swinject scene assembly"
+description: "Scene contracts, interactor, presenter, router and Swinject assembly with a weak view boundary."
+version: 1.0.0
+scopes:
+  - path: "BundleNews/Scenes/Items/Contracts.swift"
+    pattern: swift-viper-swinject/scene-contracts@7678
+  - path: "BundleNews/Model/**"
+    pattern: swift-viper-swinject/scene-contracts@7678
+  - path: "BundleNews/Scenes/**/*Interactor.swift"
+    pattern: swift-viper-swinject/interactor@4548
+  - path: "BundleNews/Scenes/**/*Presenter.swift"
+    pattern: swift-viper-swinject/presenter@9778
+  - path: "BundleNews/Scenes/**/*Router.swift"
+    pattern: swift-viper-swinject/router@5960
+  - path: "BundleNews/DI/Scenes/**"
+    pattern: swift-viper-swinject/scene-assembly@6043
+rules:
+  - "Keep View, Interactor, Presenter, Entity and Router responsibilities explicit."
+  - "Interactors own use-case execution, presenters format data, and views render behind protocols."
+  - "Presenters and routers hold weak view/host references and asynchronous work respects scene lifetime."
+  - "Swinject assemblies own wiring and fail visibly for missing services; scenes do not resolve arbitrary dependencies."
+  - "Run UIKit composition on the main actor in the consuming app and verify actor isolation against the selected Swinject generation."
+metadata:
+  variant: swift-viper-swinject
+  reference: "viper-swinject-sample-master.zip"
+  maturity: foundation

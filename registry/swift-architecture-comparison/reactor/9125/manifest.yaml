@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-architecture-comparison/reactor@9125
+name: "Swift iOS architecture comparison - reactor"
+description: "Reactor actions produce mutations reduced into state."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "Reactor/Reactor/CurrentWeatherScene/WeatherReactor.swift.md"
+    destination: "{{Name}}/Reactor/Reactor/CurrentWeatherScene/WeatherReactor.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "action-mutation-state"
+- "pure-state-reduction"
+metadata:
+  variant: swift-architecture-comparison
+  reference: "iOS-architecture-examples-master.zip"
+  maturity: foundation-sample

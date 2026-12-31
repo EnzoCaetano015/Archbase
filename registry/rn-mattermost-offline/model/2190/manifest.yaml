@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: rn-mattermost-offline/model@2190
+name: "React Native server-scoped offline data - model"
+description: "WatermelonDB model boundary with explicit fields."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "app/database/models/server/item.ts.md"
+    destination: "{{Name}}/app/database/models/server/item.ts"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "database-model"
+- "explicit-schema-fields"
+metadata:
+  variant: rn-mattermost-offline
+  reference: "mattermost-mobile-main.zip"
+  maturity: foundation-sample

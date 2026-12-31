@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-tca-features/reducer@9482
+name: "Swift Composable Architecture features - reducer"
+description: "Feature state and synchronous actions owned by a reducer."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "Features/Counter.swift.md"
+    destination: "{{Name}}/Features/Counter.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "reducer-owned-state"
+- "explicit-actions"
+metadata:
+  variant: swift-tca-features
+  reference: "swift-composable-architecture-main.zip"
+  maturity: foundation-sample

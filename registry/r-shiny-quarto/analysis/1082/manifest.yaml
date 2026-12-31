@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-shiny-quarto/analysis@1082
+name: "R packaged Shiny, targets and Quarto - analysis"
+description: "Pure analysis with an explicit numeric input contract."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "R/analyse.R.md"
+    destination: "{{Name}}/R/analyse.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "analysis-outside-reactivity"
+- "explicit-input-contract"
+metadata:
+  variant: r-shiny-quarto
+  reference: "demo-r-package-shiny-quarto-main.zip"
+  maturity: foundation-sample

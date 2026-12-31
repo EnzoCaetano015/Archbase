@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: laravel-hexagonal/persistence-adapter@1259
+name: "Laravel modular hexagonal ports - persistence-adapter"
+description: "Outbound adapter reconstructing domain state."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "Modules/Catalog/Infrastructure/Adapter/Out/Persistence/ItemAdapter.php.md"
+    destination: "{{Name}}/Modules/Catalog/Infrastructure/Adapter/Out/Persistence/ItemAdapter.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "outbound-port-implementation"
+- "domain-reconstruction"
+metadata:
+  variant: laravel-hexagonal
+  reference: "laravel-hexagonal-architecture-main.zip"
+  maturity: foundation-sample

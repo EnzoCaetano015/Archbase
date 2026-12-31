@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: architecture/r-golem-showcase@1
+name: "R golem legacy-module showcase"
+description: "A minimal golem package pairing namespaced UI with legacy callModule server functions."
+version: 1.0.0
+scopes:
+  - path: "R/run_app.R"
+    pattern: r-golem-showcase/app-entrypoint@1725
+  - path: "R/app_ui.R"
+    pattern: r-golem-showcase/app-entrypoint@1725
+  - path: "R/app_server.R"
+    pattern: r-golem-showcase/app-entrypoint@1725
+  - path: "R/mod_*.R"
+    pattern: r-golem-showcase/legacy-module@9784
+  - path: "R/utils_*.R"
+    pattern: r-golem-showcase/helper@8999
+  - path: "tests/testthat/test-*.R"
+    pattern: r-golem-showcase/helper-test@1705
+rules:
+  - "Keep run_app as the golem package entrypoint with explicit options."
+  - "Pair namespaced UI with legacy input/output/session server functions wired by callModule."
+  - "Helpers hold reusable computation and accept effect dependencies for tests."
+  - "Do not evaluate random draws or start apps while loading package files."
+  - "Retain the legacy convention separately from moduleServer variants."
+metadata:
+  variant: r-golem-showcase
+  reference: "GolemShowcase-main.zip"
+  maturity: foundation

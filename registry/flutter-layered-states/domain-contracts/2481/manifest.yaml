@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: flutter-layered-states/domain-contracts@2481
+name: "Flutter clean layers with alternative state adapters - domain-contracts"
+description: "Framework-free item entity and repository port."
+type: pattern-bundle
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/layers/domain/entity/item.dart.md"
+    destination: "{{Name}}/lib/layers/domain/entity/item.dart"
+    format: markdown-code
+    required: true
+  - source: "lib/layers/domain/repository/item_repository.dart.md"
+    destination: "{{Name}}/lib/layers/domain/repository/item_repository.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "framework-free-domain"
+- "repository-port"
+metadata:
+  variant: flutter-layered-states
+  reference: "flutter-clean-architecture-example-main.zip"
+  maturity: foundation-sample

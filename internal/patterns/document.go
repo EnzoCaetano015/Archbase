@@ -26,6 +26,14 @@ func LanguageFor(name string) string {
 		return "java"
 	case ".dart":
 		return "dart"
+	case ".swift":
+		return "swift"
+	case ".php":
+		return "php"
+	case ".r":
+		return "r"
+	case ".rs":
+		return "rust"
 	case ".py":
 		return "python"
 	case ".astro":

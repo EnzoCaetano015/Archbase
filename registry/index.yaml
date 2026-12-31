@@ -132,6 +132,118 @@ patterns:
   version: 1.0.1
   path: dotnet/service/1172
   description: Application service with constructor-injected repository.
+- id: expo-examples-collection/api-route@2964
+  version: "1.0.0"
+  path: "expo-examples-collection/api-route/2964"
+  description: "Minimal server-only API route without native imports."
+- id: expo-examples-collection/platform-component@8751
+  version: "1.0.0"
+  path: "expo-examples-collection/platform-component/8751"
+  description: "Platform-specific components with one public prop contract."
+- id: expo-examples-collection/react-navigation@9779
+  version: "1.0.0"
+  path: "expo-examples-collection/react-navigation/9779"
+  description: "Separate typed-stack example with explicit navigation."
+- id: expo-examples-collection/router-layout@8635
+  version: "1.0.0"
+  path: "expo-examples-collection/router-layout/8635"
+  description: "Root layout for the file-routed Expo example."
+- id: flutter-actions-mvvm/action-presenter@2165
+  version: "1.0.0"
+  path: "flutter-actions-mvvm/action-presenter/2165"
+  description: "UX action boundary centralizing loading and safe failure callbacks."
+- id: flutter-actions-mvvm/actions@9380
+  version: "1.0.0"
+  path: "flutter-actions-mvvm/actions/9380"
+  description: "Feature user intents delegating data work to the view model."
+- id: flutter-actions-mvvm/bindings@5048
+  version: "1.0.0"
+  path: "flutter-actions-mvvm/bindings/5048"
+  description: "Module bindings wiring service, view model and actions."
+- id: flutter-actions-mvvm/service@9507
+  version: "1.0.0"
+  path: "flutter-actions-mvvm/service/9507"
+  description: "Module service capability without widget dependencies."
+- id: flutter-actions-mvvm/view-model@7213
+  version: "1.0.0"
+  path: "flutter-actions-mvvm/view-model/7213"
+  description: "GetX reactive controller with a shared service dependency."
+- id: flutter-layered-states/bloc@5600
+  version: "1.0.0"
+  path: "flutter-layered-states/bloc/5600"
+  description: "Event-driven BLoC adapter with explicit loading and failure states."
+- id: flutter-layered-states/cache-repository@1965
+  version: "1.0.0"
+  path: "flutter-layered-states/cache-repository/1965"
+  description: "Data adapter coordinating explicit network and nullable cache capabilities."
+- id: flutter-layered-states/cubit@8120
+  version: "1.0.0"
+  path: "flutter-layered-states/cubit/8120"
+  description: "Method-driven Cubit kept separate from the BLoC example."
+- id: flutter-layered-states/domain-contracts@2481
+  version: "1.0.0"
+  path: "flutter-layered-states/domain-contracts/2481"
+  description: "Framework-free item entity and repository port."
+- id: flutter-layered-states/getit-controller@1905
+  version: "1.0.0"
+  path: "flutter-layered-states/getit-controller/1905"
+  description: "GetIt composition with an independently owned controller."
+- id: flutter-layered-states/mobx-store@5528
+  version: "1.0.0"
+  path: "flutter-layered-states/mobx-store/5528"
+  description: "MobX annotation-based store with a consumer-generated part."
+- id: flutter-layered-states/provider@4433
+  version: "1.0.0"
+  path: "flutter-layered-states/provider/4433"
+  description: "ChangeNotifier presentation state with disposal protection."
+- id: flutter-layered-states/riverpod-state-notifier@1998
+  version: "1.0.0"
+  path: "flutter-layered-states/riverpod-state-notifier/1998"
+  description: "Reference-generation StateNotifier adapter for Riverpod."
+- id: flutter-layered-states/use-case@3220
+  version: "1.0.0"
+  path: "flutter-layered-states/use-case/3220"
+  description: "Callable domain use case consuming the repository port."
+- id: flutter-riverpod-mvvm/async-notifier@6156
+  version: "1.0.0"
+  path: "flutter-riverpod-mvvm/async-notifier/6156"
+  description: "Feature AsyncNotifier with explicit application dependency wiring."
+- id: flutter-riverpod-mvvm/data-repository@9309
+  version: "1.0.0"
+  path: "flutter-riverpod-mvvm/data-repository/9309"
+  description: "Data repository mapping a source contract into domain items."
+- id: flutter-riverpod-mvvm/domain@5809
+  version: "1.0.0"
+  path: "flutter-riverpod-mvvm/domain/5809"
+  description: "Domain item and repository contract."
+- id: flutter-riverpod-mvvm/use-case@5977
+  version: "1.0.0"
+  path: "flutter-riverpod-mvvm/use-case/5977"
+  description: "Callable use case separating presentation from persistence."
+- id: flutter-riverpod-mvvm/view@1528
+  version: "1.0.0"
+  path: "flutter-riverpod-mvvm/view/1528"
+  description: "Consumer view rendering AsyncValue states without inline network calls."
+- id: flutter-tdd-clean/bloc@8282
+  version: "1.0.0"
+  path: "flutter-tdd-clean/bloc/8282"
+  description: "Feature presentation BLoC converting use-case results to states."
+- id: flutter-tdd-clean/domain@3399
+  version: "1.0.0"
+  path: "flutter-tdd-clean/domain/3399"
+  description: "Feature entity, failure and repository result contract."
+- id: flutter-tdd-clean/repository@2634
+  version: "1.0.0"
+  path: "flutter-tdd-clean/repository/2634"
+  description: "Network-aware data adapter coordinating cache and typed failures."
+- id: flutter-tdd-clean/use-case-test@5305
+  version: "1.0.0"
+  path: "flutter-tdd-clean/use-case-test/5305"
+  description: "Boundary test proving invalid input never reaches the repository."
+- id: flutter-tdd-clean/use-case@7131
+  version: "1.0.0"
+  path: "flutter-tdd-clean/use-case/7131"
+  description: "Callable use case validating parameters before persistence."
 - id: flutter/api-client@7361
   version: 1.0.0
   path: flutter/api-client/7361
@@ -184,6 +296,154 @@ patterns:
   version: 1.0.0
   path: flutter/widget/6759
   description: Reusable Flutter presentation widget with immutable constructor inputs and explicit callbacks.
+- id: go-book-clean/entity@1705
+  version: "1.0.0"
+  path: "go-book-clean/entity/1705"
+  description: "Framework-independent book entity."
+- id: go-book-clean/http-handler@3608
+  version: "1.0.0"
+  path: "go-book-clean/http-handler/3608"
+  description: "Outer HTTP handler limited to parsing, use-case dispatch and serialization."
+- id: go-book-clean/repository-port@7744
+  version: "1.0.0"
+  path: "go-book-clean/repository-port/7744"
+  description: "Application-owned persistence contract and not-found sentinel."
+- id: go-book-clean/use-case@1760
+  version: "1.0.0"
+  path: "go-book-clean/use-case/1760"
+  description: "Use-case interface and constructor-injected implementation."
+- id: go-clean-template/composition@3723
+  version: "1.0.0"
+  path: "go-clean-template/composition/3723"
+  description: "Internal application composition without transport setup in use cases."
+- id: go-clean-template/entity@6058
+  version: "1.0.0"
+  path: "go-clean-template/entity/6058"
+  description: "Internal translation entity."
+- id: go-clean-template/repository-contract@5840
+  version: "1.0.0"
+  path: "go-clean-template/repository-contract/5840"
+  description: "Separate storage and external API capability ports."
+- id: go-clean-template/transport@8838
+  version: "1.0.0"
+  path: "go-clean-template/transport/8838"
+  description: "Transport controller invoking an internal use case."
+- id: go-clean-template/use-case@7151
+  version: "1.0.0"
+  path: "go-clean-template/use-case/7151"
+  description: "Use case coordinating a web API and durable repository through ports."
+- id: go-feature-clean/capability-port@7008
+  version: "1.0.0"
+  path: "go-feature-clean/capability-port/7008"
+  description: "Role-sized feature ports, without database driver types."
+- id: go-feature-clean/entity@9938
+  version: "1.0.0"
+  path: "go-feature-clean/entity/9938"
+  description: "Feature-local validated entity constructor."
+- id: go-feature-clean/http-delivery@3516
+  version: "1.0.0"
+  path: "go-feature-clean/http-delivery/3516"
+  description: "Versioned feature delivery depending on an application capability."
+- id: go-feature-clean/use-case@2866
+  version: "1.0.0"
+  path: "go-feature-clean/use-case/2866"
+  description: "Feature use case consuming only its required persistence capability."
+- id: go-realworld-clean/domain@2484
+  version: "1.0.0"
+  path: "go-realworld-clean/domain/2484"
+  description: "Domain article without adapter imports."
+- id: go-realworld-clean/interactor@1328
+  version: "1.0.0"
+  path: "go-realworld-clean/interactor/1328"
+  description: "Interactor delegating to an injected adapter capability."
+- id: go-realworld-clean/memory-adapter@5358
+  version: "1.0.0"
+  path: "go-realworld-clean/memory-adapter/5358"
+  description: "Synchronized in-memory implementation of the interactor port."
+- id: go-realworld-clean/ports@3878
+  version: "1.0.0"
+  path: "go-realworld-clean/ports/3878"
+  description: "Interactor-owned article reader and handler contracts."
+- id: go-service-pattern/composition@8862
+  version: "1.0.0"
+  path: "go-service-pattern/composition/8862"
+  description: "Explicit service container with caller-owned repository lifetime."
+- id: go-service-pattern/controller@7573
+  version: "1.0.0"
+  path: "go-service-pattern/controller/7573"
+  description: "Controller receiving an injected service interface."
+- id: go-service-pattern/interfaces@8710
+  version: "1.0.0"
+  path: "go-service-pattern/interfaces/8710"
+  description: "Central repository and service interfaces."
+- id: go-service-pattern/model@5915
+  version: "1.0.0"
+  path: "go-service-pattern/model/5915"
+  description: "Shared player model independent of transport."
+- id: go-service-pattern/service@8740
+  version: "1.0.0"
+  path: "go-service-pattern/service/8740"
+  description: "Constructor-injected service coordinating repository results."
+- id: laravel-domain-ddd/controller@7615
+  version: "1.0.0"
+  path: "laravel-domain-ddd/controller/7615"
+  description: "Transport controller mapping validated input to the application DTO."
+- id: laravel-domain-ddd/entity@6743
+  version: "1.0.0"
+  path: "laravel-domain-ddd/entity/6743"
+  description: "Framework-free validated entity."
+- id: laravel-domain-ddd/mapper@7112
+  version: "1.0.0"
+  path: "laravel-domain-ddd/mapper/7112"
+  description: "Explicit persistence-to-domain mapper."
+- id: laravel-domain-ddd/repository-port@8235
+  version: "1.0.0"
+  path: "laravel-domain-ddd/repository-port/8235"
+  description: "Domain-owned repository interface."
+- id: laravel-domain-ddd/use-case@3294
+  version: "1.0.0"
+  path: "laravel-domain-ddd/use-case/3294"
+  description: "Application input DTO and handle-style use case."
+- id: laravel-hexagonal/application-service@6361
+  version: "1.0.0"
+  path: "laravel-hexagonal/application-service/6361"
+  description: "Application service implementing the inbound port."
+- id: laravel-hexagonal/entity@1364
+  version: "1.0.0"
+  path: "laravel-hexagonal/entity/1364"
+  description: "Module domain entity enforcing a rename invariant."
+- id: laravel-hexagonal/persistence-adapter@1259
+  version: "1.0.0"
+  path: "laravel-hexagonal/persistence-adapter/1259"
+  description: "Outbound adapter reconstructing domain state."
+- id: laravel-hexagonal/ports@5182
+  version: "1.0.0"
+  path: "laravel-hexagonal/ports/5182"
+  description: "Separate inbound command/use-case contract and outbound persistence port."
+- id: laravel-hexagonal/web-adapter@5282
+  version: "1.0.0"
+  path: "laravel-hexagonal/web-adapter/5282"
+  description: "Inbound web adapter invoking the application use-case port."
+- id: laravel-kanban-ddd/aggregate@5366
+  version: "1.0.0"
+  path: "laravel-kanban-ddd/aggregate/5366"
+  description: "Board aggregate with recorded creation events."
+- id: laravel-kanban-ddd/command-handler@1404
+  version: "1.0.0"
+  path: "laravel-kanban-ddd/command-handler/1404"
+  description: "Command DTO and invokable application handler."
+- id: laravel-kanban-ddd/controller@4418
+  version: "1.0.0"
+  path: "laravel-kanban-ddd/controller/4418"
+  description: "Invokable Laravel-host controller dispatching an application command."
+- id: laravel-kanban-ddd/provider@2078
+  version: "1.0.0"
+  path: "laravel-kanban-ddd/provider/2078"
+  description: "Laravel host provider binding bounded-context ports."
+- id: laravel-kanban-ddd/repository@1073
+  version: "1.0.0"
+  path: "laravel-kanban-ddd/repository/1073"
+  description: "Domain repository and database adapter."
 - id: nestjs/bootstrap@1437
   version: 1.0.1
   path: nestjs/bootstrap/1437
@@ -272,6 +532,46 @@ patterns:
   version: 1.0.1
   path: next/util/3378
   description: Pure typed utility function.
+- id: php-action-ddd/action@8128
+  version: "1.0.0"
+  path: "php-action-ddd/action/8128"
+  description: "Run-style application action with an action request."
+- id: php-action-ddd/aggregate@6092
+  version: "1.0.0"
+  path: "php-action-ddd/aggregate/6092"
+  description: "User aggregate with validated email and pending creation data."
+- id: php-action-ddd/pdo-adapter@1398
+  version: "1.0.0"
+  path: "php-action-ddd/pdo-adapter/1398"
+  description: "Parameterized PDO persistence adapter."
+- id: php-action-ddd/repository-port@3020
+  version: "1.0.0"
+  path: "php-action-ddd/repository-port/3020"
+  description: "Domain repository contract."
+- id: php-action-ddd/transaction-middleware@8633
+  version: "1.0.0"
+  path: "php-action-ddd/transaction-middleware/8633"
+  description: "Action boundary owning transaction completion and rollback."
+- id: php-cqrs-ddd/aggregate@4874
+  version: "1.0.0"
+  path: "php-cqrs-ddd/aggregate/4874"
+  description: "Course aggregate recording a typed domain event."
+- id: php-cqrs-ddd/command-handler@2843
+  version: "1.0.0"
+  path: "php-cqrs-ddd/command-handler/2843"
+  description: "Write-side command and invokable handler."
+- id: php-cqrs-ddd/query-handler@3397
+  version: "1.0.0"
+  path: "php-cqrs-ddd/query-handler/3397"
+  description: "Read-side query returning an application projection."
+- id: php-cqrs-ddd/repository@1819
+  version: "1.0.0"
+  path: "php-cqrs-ddd/repository/1819"
+  description: "Context-owned repository interface and PDO adapter."
+- id: php-cqrs-ddd/subscriber@3283
+  version: "1.0.0"
+  path: "php-cqrs-ddd/subscriber/3283"
+  description: "Typed event subscriber consuming a projection capability."
 - id: python/repository@8462
   version: 1.0.1
   path: python/repository/8462
@@ -288,6 +588,86 @@ patterns:
   version: 1.0.1
   path: python/service/7315
   description: Application service with repository injection and a FastAPI dependency factory.
+- id: r-golem-showcase/app-entrypoint@1725
+  version: "1.0.0"
+  path: "r-golem-showcase/app-entrypoint/1725"
+  description: "golem entrypoint invoking a legacy module."
+- id: r-golem-showcase/helper-test@1705
+  version: "1.0.0"
+  path: "r-golem-showcase/helper-test/1705"
+  description: "Deterministic test without starting the app."
+- id: r-golem-showcase/helper@8999
+  version: "1.0.0"
+  path: "r-golem-showcase/helper/8999"
+  description: "Non-reactive utility parameterizing randomness."
+- id: r-golem-showcase/legacy-module@9784
+  version: "1.0.0"
+  path: "r-golem-showcase/legacy-module/9784"
+  description: "Paired UI and legacy server signature with an injected helper."
+- id: r-nhs-shiny/accessible-component@3334
+  version: "1.0.0"
+  path: "r-nhs-shiny/accessible-component/3334"
+  description: "Reusable semantic card with an addressable heading."
+- id: r-nhs-shiny/app-entrypoint@9060
+  version: "1.0.0"
+  path: "r-nhs-shiny/app-entrypoint/9060"
+  description: "golem composition with modern modules and injected reactive data."
+- id: r-nhs-shiny/chart-module@3747
+  version: "1.0.0"
+  path: "r-nhs-shiny/chart-module/3747"
+  description: "Chart module with nested namespaced download wiring."
+- id: r-nhs-shiny/download-module@2949
+  version: "1.0.0"
+  path: "r-nhs-shiny/download-module/2949"
+  description: "Download module consuming a reactive data contract."
+- id: r-shiny-quarto/analysis@1082
+  version: "1.0.0"
+  path: "r-shiny-quarto/analysis/1082"
+  description: "Pure analysis with an explicit numeric input contract."
+- id: r-shiny-quarto/app-composition@2653
+  version: "1.0.0"
+  path: "r-shiny-quarto/app-composition/2653"
+  description: "Packaged Shiny UI, server and explicit run entrypoint."
+- id: r-shiny-quarto/module@3843
+  version: "1.0.0"
+  path: "r-shiny-quarto/module/3843"
+  description: "Namespaced analysis module consuming injected reactive data."
+- id: r-shiny-quarto/pipeline-generator@9388
+  version: "1.0.0"
+  path: "r-shiny-quarto/pipeline-generator/9388"
+  description: "Validated configuration transformed into an explicit targets script."
+- id: r-shiny-quarto/report-adapter@8358
+  version: "1.0.0"
+  path: "r-shiny-quarto/report-adapter/8358"
+  description: "Explicit Quarto invocation with a consumer-owned template."
+- id: r-targets-keras/evaluation@6953
+  version: "1.0.0"
+  path: "r-targets-keras/evaluation/6953"
+  description: "Pure metric with aligned finite input validation."
+- id: r-targets-keras/model-training@6137
+  version: "1.0.0"
+  path: "r-targets-keras/model-training/6137"
+  description: "Training function returning a tracked model file."
+- id: r-targets-keras/preprocessing@9882
+  version: "1.0.0"
+  path: "r-targets-keras/preprocessing/9882"
+  description: "Training-only preprocessing with separate held-out data."
+- id: r-targets-keras/training-pipeline@2981
+  version: "1.0.0"
+  path: "r-targets-keras/training-pipeline/2981"
+  description: "Targets graph branching over units and activation."
+- id: r-targets-minimal/analysis-helper@2838
+  version: "1.0.0"
+  path: "r-targets-minimal/analysis-helper/2838"
+  description: "Pure numeric analysis invoked by the DAG."
+- id: r-targets-minimal/pipeline@6714
+  version: "1.0.0"
+  path: "r-targets-minimal/pipeline/6714"
+  description: "Explicit graph with tracked file input."
+- id: r-targets-minimal/report-adapter@6647
+  version: "1.0.0"
+  path: "r-targets-minimal/report-adapter/6647"
+  description: "Explicit R Markdown rendering with an injected result."
 - id: react-tailwind/api-controller@7251
   version: 1.0.1
   path: react-tailwind/api-controller/7251
@@ -344,6 +724,94 @@ patterns:
   version: 1.0.1
   path: react/util/3469
   description: Pure typed frontend utility without React or browser state.
+- id: rn-ignite-boilerplate/api-service@8340
+  version: "1.0.0"
+  path: "rn-ignite-boilerplate/api-service/8340"
+  description: "Apisauce adapter exposing a discriminated result."
+- id: rn-ignite-boilerplate/context-state@3049
+  version: "1.0.0"
+  path: "rn-ignite-boilerplate/context-state/3049"
+  description: "Typed context with a persisted non-secret preference."
+- id: rn-ignite-boilerplate/native-screen@4841
+  version: "1.0.0"
+  path: "rn-ignite-boilerplate/native-screen/4841"
+  description: "Native screen delegating state changes to context."
+- id: rn-ignite-boilerplate/navigation@7475
+  version: "1.0.0"
+  path: "rn-ignite-boilerplate/navigation/7475"
+  description: "Typed native-stack navigation outside screens."
+- id: rn-mattermost-offline/local-operator@3404
+  version: "1.0.0"
+  path: "rn-mattermost-offline/local-operator/3404"
+  description: "Local action owning a database write boundary."
+- id: rn-mattermost-offline/model@2190
+  version: "1.0.0"
+  path: "rn-mattermost-offline/model/2190"
+  description: "WatermelonDB model boundary with explicit fields."
+- id: rn-mattermost-offline/observable-query@2113
+  version: "1.0.0"
+  path: "rn-mattermost-offline/observable-query/2113"
+  description: "Observable query against the injected server database."
+- id: rn-mattermost-offline/query-subscription@2455
+  version: "1.0.0"
+  path: "rn-mattermost-offline/query-subscription/2455"
+  description: "Hook owning observable subscription lifetime."
+- id: rn-mattermost-offline/remote-action@9967
+  version: "1.0.0"
+  path: "rn-mattermost-offline/remote-action/9967"
+  description: "Scoped fetching separated from guarded local commits."
+- id: rn-obytes-expo/feature-api@2741
+  version: "1.0.0"
+  path: "rn-obytes-expo/feature-api/2741"
+  description: "Feature-owned query-kit contract with an injected fetcher."
+- id: rn-obytes-expo/feature-screen@7701
+  version: "1.0.0"
+  path: "rn-obytes-expo/feature-screen/7701"
+  description: "Feature screen with explicit data and navigation callbacks."
+- id: rn-obytes-expo/native-component@8069
+  version: "1.0.0"
+  path: "rn-obytes-expo/native-component/8069"
+  description: "Accessible native feature component with a typed callback."
+- id: rn-obytes-expo/route-layout@2871
+  version: "1.0.0"
+  path: "rn-obytes-expo/route-layout/2871"
+  description: "Expo layout owning a stable query-client lifetime."
+- id: rn-social-query/feed-query@1714
+  version: "1.0.0"
+  path: "rn-social-query/feed-query/1714"
+  description: "Cursor pagination through an infinite query."
+- id: rn-social-query/feed-screen@8013
+  version: "1.0.0"
+  path: "rn-social-query/feed-screen/8013"
+  description: "Virtualized native screen consuming query state."
+- id: rn-social-query/mutation-hook@7556
+  version: "1.0.0"
+  path: "rn-social-query/mutation-hook/7556"
+  description: "Mutation coordinating targeted cache invalidation."
+- id: rn-social-query/query-hook@8267
+  version: "1.0.0"
+  path: "rn-social-query/query-hook/8267"
+  description: "Scoped server query propagating cancellation."
+- id: rn-social-query/session-client@8239
+  version: "1.0.0"
+  path: "rn-social-query/session-client/8239"
+  description: "Account-scoped client capability context."
+- id: rust-tauri-generator/file-writer@9318
+  version: "1.0.0"
+  path: "rust-tauri-generator/file-writer/9318"
+  description: "New-file writer with explicit root and cleanup of its own incomplete write."
+- id: rust-tauri-generator/render-plan@4747
+  version: "1.0.0"
+  path: "rust-tauri-generator/render-plan/4747"
+  description: "Pure template rendering separated from filesystem mutation."
+- id: rust-tauri-generator/template-manifest@2309
+  version: "1.0.0"
+  path: "rust-tauri-generator/template-manifest/2309"
+  description: "Manifest parser keeping file mappings as data."
+- id: rust-tauri-generator/version-selection@4820
+  version: "1.0.0"
+  path: "rust-tauri-generator/version-selection/4820"
+  description: "Explicit parser for supported generated Tauri versions."
 - id: spring-boot-reactive-mongo/bootstrap@1562
   version: 1.0.0
   path: spring-boot-reactive-mongo/bootstrap/1562
@@ -412,3 +880,167 @@ patterns:
   version: 1.0.1
   path: spring-boot/service/3714
   description: Transactional Spring service coordinating validation, mapping, and repository access.
+- id: swift-architecture-comparison/feedback-state@4196
+  version: "1.0.0"
+  path: "swift-architecture-comparison/feedback-state/4196"
+  description: "Explicit state/event reduction core for the RxFeedback demonstration."
+- id: swift-architecture-comparison/model@6699
+  version: "1.0.0"
+  path: "swift-architecture-comparison/model/6699"
+  description: "Common reduced weather/service contract for the imperative examples."
+- id: swift-architecture-comparison/mvc@1589
+  version: "1.0.0"
+  path: "swift-architecture-comparison/mvc/1589"
+  description: "MVC controller owns the request and rendering coordination."
+- id: swift-architecture-comparison/mvp@2084
+  version: "1.0.0"
+  path: "swift-architecture-comparison/mvp/2084"
+  description: "MVP presenter talks to a passive view contract."
+- id: swift-architecture-comparison/mvvm-closures@2421
+  version: "1.0.0"
+  path: "swift-architecture-comparison/mvvm-closures/2421"
+  description: "Closure outputs decouple imperative view state from UIKit."
+- id: swift-architecture-comparison/mvvm-rx-input-output@4521
+  version: "1.0.0"
+  path: "swift-architecture-comparison/mvvm-rx-input-output/4521"
+  description: "Rx Input/Output transformation with effects injected as publishers."
+- id: swift-architecture-comparison/mvvm-subjects@9967
+  version: "1.0.0"
+  path: "swift-architecture-comparison/mvvm-subjects/9967"
+  description: "Subject-based inputs with read-only observable outputs."
+- id: swift-architecture-comparison/reactor@9125
+  version: "1.0.0"
+  path: "swift-architecture-comparison/reactor/9125"
+  description: "Reactor actions produce mutations reduced into state."
+- id: swift-architecture-comparison/viper@2258
+  version: "1.0.0"
+  path: "swift-architecture-comparison/viper/2258"
+  description: "VIPER role boundary kept separate from MVC/MVVM examples."
+- id: swift-combine-clean/entity@4995
+  version: "1.0.0"
+  path: "swift-combine-clean/entity/4995"
+  description: "Plain domain product model."
+- id: swift-combine-clean/gateway@8817
+  version: "1.0.0"
+  path: "swift-combine-clean/gateway/8817"
+  description: "Network gateway keeping publisher mechanics at the data edge."
+- id: swift-combine-clean/transform-viewmodel@9797
+  version: "1.0.0"
+  path: "swift-combine-clean/transform-viewmodel/9797"
+  description: "Input transformation with switch-to-latest and owned subscriptions."
+- id: swift-combine-clean/use-case@6919
+  version: "1.0.0"
+  path: "swift-combine-clean/use-case/6919"
+  description: "Domain use-case capability returning an erased publisher."
+- id: swift-combine-clean/view-binding@1173
+  version: "1.0.0"
+  path: "swift-combine-clean/view-binding/1173"
+  description: "UIKit controller binding once and cancelling with controller lifetime."
+- id: swift-tca-features/cancellable-effect@9221
+  version: "1.0.0"
+  path: "swift-tca-features/cancellable-effect/9221"
+  description: "Reducer effect with explicit request cancellation and response actions."
+- id: swift-tca-features/dependency@1372
+  version: "1.0.0"
+  path: "swift-tca-features/dependency/1372"
+  description: "Sendable effect capability supplied through DependencyValues."
+- id: swift-tca-features/feature-test@9369
+  version: "1.0.0"
+  path: "swift-tca-features/feature-test/9369"
+  description: "TestStore assertion against observable state transitions."
+- id: swift-tca-features/reducer@9482
+  version: "1.0.0"
+  path: "swift-tca-features/reducer/9482"
+  description: "Feature state and synchronous actions owned by a reducer."
+- id: swift-tca-features/store-view@7776
+  version: "1.0.0"
+  path: "swift-tca-features/store-view/7776"
+  description: "SwiftUI view sending actions through a typed Store."
+- id: swift-viper-swinject/interactor@4548
+  version: "1.0.0"
+  path: "swift-viper-swinject/interactor/4548"
+  description: "Interactor performing the use case and delivering results to a presenter."
+- id: swift-viper-swinject/presenter@9778
+  version: "1.0.0"
+  path: "swift-viper-swinject/presenter/9778"
+  description: "Presenter formatting domain values behind a weak view protocol."
+- id: swift-viper-swinject/router@5960
+  version: "1.0.0"
+  path: "swift-viper-swinject/router/5960"
+  description: "Router owning navigation without service or storage access."
+- id: swift-viper-swinject/scene-assembly@6043
+  version: "1.0.0"
+  path: "swift-viper-swinject/scene-assembly/6043"
+  description: "Swinject scene assembly wiring the VIPER object graph."
+- id: swift-viper-swinject/scene-contracts@7678
+  version: "1.0.0"
+  path: "swift-viper-swinject/scene-contracts/7678"
+  description: "Scene entity and narrow view/interactor/presenter/router contracts."
+- id: swiftui-service-mvvm/actor-service@1999
+  version: "1.0.0"
+  path: "swiftui-service-mvvm/actor-service/1999"
+  description: "Service protocol and actor implementation wrapping typed network access."
+- id: swiftui-service-mvvm/model@7479
+  version: "1.0.0"
+  path: "swiftui-service-mvvm/model/7479"
+  description: "Decodable transferable model independent of views."
+- id: swiftui-service-mvvm/network@1994
+  version: "1.0.0"
+  path: "swiftui-service-mvvm/network/1994"
+  description: "Typed REST loader validating HTTP status before decoding."
+- id: swiftui-service-mvvm/view-model@6974
+  version: "1.0.0"
+  path: "swiftui-service-mvvm/view-model/6974"
+  description: "MainActor feature model with observable loading and safe failure state."
+- id: swiftui-service-mvvm/view@8487
+  version: "1.0.0"
+  path: "swiftui-service-mvvm/view/8487"
+  description: "SwiftUI feature view owning its injected view model lifetime."
+- id: tauri-v1-model/backend-model@8447
+  version: "1.0.0"
+  path: "tauri-v1-model/backend-model/8447"
+  description: "Backend model manager hiding synchronized transient storage."
+- id: tauri-v1-model/bootstrap@8360
+  version: "1.0.0"
+  path: "tauri-v1-model/bootstrap/8360"
+  description: "Tauri v1 binary wiring backend state and IPC commands."
+- id: tauri-v1-model/ipc-contract@7539
+  version: "1.0.0"
+  path: "tauri-v1-model/ipc-contract/7539"
+  description: "Typed IPC parameters and safe response envelope."
+- id: tauri-v1-model/ipc-handler@4115
+  version: "1.0.0"
+  path: "tauri-v1-model/ipc-handler/4115"
+  description: "IPC adapter delegating to the backend model manager."
+- id: tauri-v2-desktop/bootstrap@4779
+  version: "1.0.0"
+  path: "tauri-v2-desktop/bootstrap/4779"
+  description: "Tauri v2 library composition root managing typed state."
+- id: tauri-v2-desktop/command-bindings@2018
+  version: "1.0.0"
+  path: "tauri-v2-desktop/command-bindings/2018"
+  description: "Central typed command collection without automatic code generation."
+- id: tauri-v2-desktop/command@9424
+  version: "1.0.0"
+  path: "tauri-v2-desktop/command/9424"
+  description: "Validated Specta-annotated preference command."
+- id: tauri-v2-desktop/shared-types@6389
+  version: "1.0.0"
+  path: "tauri-v2-desktop/shared-types/6389"
+  description: "Serializable IPC types shared with binding generation."
+- id: tauri-v2-starter/bootstrap@6332
+  version: "1.0.0"
+  path: "tauri-v2-starter/bootstrap/6332"
+  description: "Tauri v2 composition registering lifecycle commands and window events."
+- id: tauri-v2-starter/dirty-state@8160
+  version: "1.0.0"
+  path: "tauri-v2-starter/dirty-state/8160"
+  description: "Small managed atomic dirty-state contract."
+- id: tauri-v2-starter/lifecycle-command@2048
+  version: "1.0.0"
+  path: "tauri-v2-starter/lifecycle-command/2048"
+  description: "Explicit dirty-state and close-confirmation commands."
+- id: tauri-v2-starter/window-event@6700
+  version: "1.0.0"
+  path: "tauri-v2-starter/window-event/6700"
+  description: "Window lifecycle event requesting frontend confirmation for dirty data."

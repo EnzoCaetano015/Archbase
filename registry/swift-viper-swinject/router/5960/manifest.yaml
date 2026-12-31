@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-viper-swinject/router@5960
+name: "Swift VIPER Swinject scene assembly - router"
+description: "Router owning navigation without service or storage access."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "BundleNews/Scenes/Items/ItemsRouter.swift.md"
+    destination: "{{Name}}/BundleNews/Scenes/Items/ItemsRouter.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "navigation-only-role"
+- "weak-host"
+metadata:
+  variant: swift-viper-swinject
+  reference: "viper-swinject-sample-master.zip"
+  maturity: foundation-sample

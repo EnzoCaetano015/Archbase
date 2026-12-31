@@ -34,6 +34,30 @@ func TestDartDocumentLanguage(t *testing.T) {
 		t.Fatal("accepted a Dart document with the wrong language")
 	}
 }
+func TestPHPAndRAndRustDocuments(t *testing.T) {
+	for _, test := range []struct{ name, language, code string }{
+		{"Item.php", "php", "<?php\nfinal class Item {}\n"},
+		{"analysis.R", "r", "analyse <- function(x) mean(x)\n"},
+		{"analysis.r", "r", "analyse <- function(x) mean(x)\n"},
+		{"command.rs", "rust", "pub fn execute() {}\n"},
+		{"Item.swift", "swift", "struct Item { let id: String }\n"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			document := EncodeDocument(test.name, []byte(test.code))
+			if !strings.HasPrefix(string(document), "```"+test.language+"\n") {
+				t.Fatalf("wrong typed fence: %s", document)
+			}
+			code, language, err := DecodeDocument(test.name+".md", document)
+			if err != nil || language != test.language || string(code) != test.code {
+				t.Fatalf("document extraction: %q %s %v", code, language, err)
+			}
+			if _, _, err := DecodeDocument(test.name+".md", []byte("```text\n"+test.code+"```\n")); err == nil {
+				t.Fatal("accepted mismatched language")
+			}
+		})
+	}
+}
+
 func TestRejectMalformedMarkdown(t *testing.T) {
 	for _, doc := range []string{"plain", "```typescript\ncode", "```python\ncode\n```", "before\n```typescript\ncode\n```", "```typescript\ncode\n```\nafter", "```typescript\none\n```\n```typescript\ntwo\n```", "```typescript\n\xff\n```", "```\ncode\n```"} {
 		if _, _, err := DecodeDocument("file.ts.md", []byte(doc)); err == nil {

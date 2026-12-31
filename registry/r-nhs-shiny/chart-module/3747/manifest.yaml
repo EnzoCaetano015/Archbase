@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-nhs-shiny/chart-module@3747
+name: "R golem accessible dashboard modules - chart-module"
+description: "Chart module with nested namespaced download wiring."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "R/mod_chart.R.md"
+    destination: "{{Name}}/R/mod_chart.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "module-server"
+- "nested-module-namespacing"
+metadata:
+  variant: r-nhs-shiny
+  reference: "nhsbsaShinyR-main.zip"
+  maturity: foundation-sample

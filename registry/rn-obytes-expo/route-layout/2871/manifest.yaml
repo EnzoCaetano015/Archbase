@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: rn-obytes-expo/route-layout@2871
+name: "React Native Obytes feature-oriented Expo - route-layout"
+description: "Expo layout owning a stable query-client lifetime."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/app/_layout.tsx.md"
+    destination: "{{Name}}/src/app/_layout.tsx"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "file-router-layout"
+- "stable-query-client"
+metadata:
+  variant: rn-obytes-expo
+  reference: "react-native-template-obytes-master.zip"
+  maturity: foundation-sample

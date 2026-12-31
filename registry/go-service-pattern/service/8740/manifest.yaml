@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: go-service-pattern/service@8740
+name: "Go service and repository pattern - service"
+description: "Constructor-injected service coordinating repository results."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "services/player.go.md"
+    destination: "{{Name}}/services/player.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "service-repository-boundary"
+- "error-propagation"
+metadata:
+  variant: go-service-pattern
+  reference: "service-pattern-go-master.zip"
+  maturity: foundation-sample

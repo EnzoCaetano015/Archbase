@@ -20,10 +20,62 @@ rules:
     version: 1.0.0
     path: architecture/dotnet-multiproject/1
     description: Multi-project ASP.NET Core architecture separating API, application, infrastructure, contracts, and scheduled jobs.
+  - id: architecture/expo-examples-collection@1
+    version: "1.0.0"
+    path: "architecture/expo-examples-collection/1"
+    description: "Independent Expo examples demonstrating file routing, explicit React Navigation, platform components and server API routes."
+  - id: architecture/flutter-actions-mvvm@1
+    version: "1.0.0"
+    path: "architecture/flutter-actions-mvvm/1"
+    description: "Feature modules split actions, GetX view models, bindings, views and data services, with a central action presenter."
+  - id: architecture/flutter-layered-states@1
+    version: "1.0.0"
+    path: "architecture/flutter-layered-states/1"
+    description: "Shared domain/data layers with six independent presentation examples: BLoC, Cubit, GetIt, MobX, Provider and Riverpod."
   - id: architecture/flutter-provider-layered@1
     version: 1.0.0
     path: architecture/flutter-provider-layered/1
     description: Dart-only Flutter reference separating feature pages, shared widgets, API services, schemas, session state, route guards, and theme preferences.
+  - id: architecture/flutter-riverpod-mvvm@1
+    version: "1.0.0"
+    path: "architecture/flutter-riverpod-mvvm/1"
+    description: "Domain contracts and use cases feed data repositories and feature-scoped Riverpod AsyncNotifier view models."
+  - id: architecture/flutter-tdd-clean@1
+    version: "1.0.0"
+    path: "architecture/flutter-tdd-clean/1"
+    description: "Feature-local domain/data/presentation with Either failures, network-aware caching, callable use cases and boundary tests."
+  - id: architecture/go-book-clean@1
+    version: "1.0.0"
+    path: "architecture/go-book-clean/1"
+    description: "Entity and application-owned repository ports with use-case packages, outer handlers and versioned persistence adapters."
+  - id: architecture/go-clean-template@1
+    version: "1.0.0"
+    path: "architecture/go-clean-template/1"
+    description: "Internal entities, repository contracts, feature use cases, transport controllers and application composition."
+  - id: architecture/go-feature-clean@1
+    version: "1.0.0"
+    path: "architecture/go-feature-clean/1"
+    description: "Feature-local entities, role-sized ports, application DTOs and versioned HTTP delivery under internal/app."
+  - id: architecture/go-realworld-clean@1
+    version: "1.0.0"
+    path: "architecture/go-realworld-clean/1"
+    description: "Domain types and uc interactor contracts implemented by separately named implem adapters."
+  - id: architecture/go-service-pattern@1
+    version: "1.0.0"
+    path: "architecture/go-service-pattern/1"
+    description: "Central interfaces, models, services, controllers and explicit service-container wiring."
+  - id: architecture/laravel-domain-ddd@1
+    version: "1.0.0"
+    path: "architecture/laravel-domain-ddd/1"
+    description: "Application DTOs and use cases, domain entities and repositories, and mapped infrastructure inside app."
+  - id: architecture/laravel-hexagonal@1
+    version: "1.0.0"
+    path: "architecture/laravel-hexagonal/1"
+    description: "Module-local domain entities, inbound/outbound application ports and infrastructure adapters."
+  - id: architecture/laravel-kanban-ddd@1
+    version: "1.0.0"
+    path: "architecture/laravel-kanban-ddd/1"
+    description: "A Laravel host under apps with bounded contexts under src/Kanban, command handlers, domain events and Eloquent adapters."
   - id: architecture/nestjs-prisma-modular@1
     version: 1.0.0
     path: architecture/nestjs-prisma-modular/1
@@ -36,10 +88,38 @@ rules:
     version: 1.0.0
     path: architecture/next-modular/1
     description: Modular Next architecture separating pages, components, hooks, and utilities.
+  - id: architecture/php-action-ddd@1
+    version: "1.0.0"
+    path: "architecture/php-action-ddd/1"
+    description: "Run-style application actions, domain repositories and an infrastructure action-bus transaction boundary."
+  - id: architecture/php-cqrs-ddd@1
+    version: "1.0.0"
+    path: "architecture/php-cqrs-ddd/1"
+    description: "Context-local aggregates, command/query handlers, event subscribers and separate application hosts."
   - id: architecture/python-fastapi-modular@1
     version: 1.0.0
     path: architecture/python-fastapi-modular/1
     description: Modular FastAPI architecture separating transport, contracts, application logic, and persistence.
+  - id: architecture/r-golem-showcase@1
+    version: "1.0.0"
+    path: "architecture/r-golem-showcase/1"
+    description: "A minimal golem package pairing namespaced UI with legacy callModule server functions."
+  - id: architecture/r-nhs-shiny@1
+    version: "1.0.0"
+    path: "architecture/r-nhs-shiny/1"
+    description: "A packaged dashboard with moduleServer modules, accessible UI helpers and nested download modules."
+  - id: architecture/r-shiny-quarto@1
+    version: "1.0.0"
+    path: "architecture/r-shiny-quarto/1"
+    description: "Packaged Shiny modules coordinated with analysis contracts, config-driven targets generation and report rendering."
+  - id: architecture/r-targets-keras@1
+    version: "1.0.0"
+    path: "architecture/r-targets-keras/1"
+    description: "A targets DAG branching over hyperparameters with training-only preprocessing and model file artifacts."
+  - id: architecture/r-targets-minimal@1
+    version: "1.0.0"
+    path: "architecture/r-targets-minimal/1"
+    description: "An explicit targets DAG separating tracked input files, analysis helpers and report rendering."
   - id: architecture/react-tailwind-modular@1
     version: 1.0.0
     path: architecture/react-tailwind-modular/1
@@ -48,6 +128,26 @@ rules:
     version: 1.0.0
     path: architecture/react-vite-modular/1
     description: Modular React and Vite architecture separating pages, UI, API access, contracts, hooks, utilities, and routes.
+  - id: architecture/rn-ignite-boilerplate@1
+    version: "1.0.0"
+    path: "architecture/rn-ignite-boilerplate/1"
+    description: "The embedded boilerplate separates context state, native screens, typed React Navigation and Apisauce services."
+  - id: architecture/rn-mattermost-offline@1
+    version: "1.0.0"
+    path: "architecture/rn-mattermost-offline/1"
+    description: "Server-scoped remote actions, local database operators, observable queries and native subscription lifetimes."
+  - id: architecture/rn-obytes-expo@1
+    version: "1.0.0"
+    path: "architecture/rn-obytes-expo/1"
+    description: "Expo Router entry files delegate to feature screens and feature-local react-query-kit contracts."
+  - id: architecture/rn-social-query@1
+    version: "1.0.0"
+    path: "architecture/rn-social-query/1"
+    description: "Session-scoped client contexts, server-state queries and mutations, cursor feeds and thin native views."
+  - id: architecture/rust-tauri-generator@1
+    version: "1.0.0"
+    path: "architecture/rust-tauri-generator/1"
+    description: "A Rust scaffolding CLI with version selection, parsed template manifests, rendering plans and explicit file writes."
   - id: architecture/spring-boot-layered@1
     version: 1.0.0
     path: architecture/spring-boot-layered/1
@@ -56,3 +156,35 @@ rules:
     version: 1.0.0
     path: architecture/spring-boot-reactive-mongo/1
     description: Layered Horizon-style API with reactive MongoDB persistence, service interfaces, and separate request and response contracts.
+  - id: architecture/swift-architecture-comparison@1
+    version: "1.0.0"
+    path: "architecture/swift-architecture-comparison/1"
+    description: "Eight independent weather-scene demonstrations: MVC, MVP, closure MVVM, subject MVVM, RxSwift MVVM, Reactor, RxFeedback and VIPER."
+  - id: architecture/swift-combine-clean@1
+    version: "1.0.0"
+    path: "architecture/swift-combine-clean/1"
+    description: "Domain use-case protocols, data gateways and transform-style view models with cancellation ownership."
+  - id: architecture/swift-tca-features@1
+    version: "1.0.0"
+    path: "architecture/swift-tca-features/1"
+    description: "Reducer-owned observable state and actions, dependency-driven cancellable effects, Store views and TestStore behavior checks."
+  - id: architecture/swift-viper-swinject@1
+    version: "1.0.0"
+    path: "architecture/swift-viper-swinject/1"
+    description: "Scene contracts, interactor, presenter, router and Swinject assembly with a weak view boundary."
+  - id: architecture/swiftui-service-mvvm@1
+    version: "1.0.0"
+    path: "architecture/swiftui-service-mvvm/1"
+    description: "Decodable models, typed REST loading, actor services and MainActor ObservableObject feature view models."
+  - id: architecture/tauri-v1-model@1
+    version: "1.0.0"
+    path: "architecture/tauri-v1-model/1"
+    description: "A Tauri 1 binary with typed IPC parameter/response contracts and backend model-controller state."
+  - id: architecture/tauri-v2-desktop@1
+    version: "1.0.0"
+    path: "architecture/tauri-v2-desktop/1"
+    description: "A Rust library composition root, command modules, shared serializable types and Specta command bindings."
+  - id: architecture/tauri-v2-starter@1
+    version: "1.0.0"
+    path: "architecture/tauri-v2-starter/1"
+    description: "Managed dirty state, explicit close confirmation, command modules and window-event lifecycle handling."

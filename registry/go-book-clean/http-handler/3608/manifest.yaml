@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: go-book-clean/http-handler@3608
+name: "Go book API clean layers - http-handler"
+description: "Outer HTTP handler limited to parsing, use-case dispatch and serialization."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "handler/book.go.md"
+    destination: "{{Name}}/handler/book.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "no-persistence-access"
+- "safe-error-mapping"
+metadata:
+  variant: go-book-clean
+  reference: "go-clean-architecture-main.zip"
+  maturity: foundation-sample

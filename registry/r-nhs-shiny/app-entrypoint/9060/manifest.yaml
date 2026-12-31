@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-nhs-shiny/app-entrypoint@9060
+name: "R golem accessible dashboard modules - app-entrypoint"
+description: "golem composition with modern modules and injected reactive data."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "R/run_app.R.md"
+    destination: "{{Name}}/R/run_app.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "modern-module-wiring"
+- "session-local-data"
+metadata:
+  variant: r-nhs-shiny
+  reference: "nhsbsaShinyR-main.zip"
+  maturity: foundation-sample

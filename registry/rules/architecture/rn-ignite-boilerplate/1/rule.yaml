@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: architecture/rn-ignite-boilerplate@1
+name: "React Native Ignite context boilerplate"
+description: "The embedded boilerplate separates context state, native screens, typed React Navigation and Apisauce services."
+version: 1.0.0
+scopes:
+  - path: "app/context/**"
+    pattern: rn-ignite-boilerplate/context-state@3049
+  - path: "boilerplate/app/context/**"
+    pattern: rn-ignite-boilerplate/context-state@3049
+  - path: "app/screens/**"
+    pattern: rn-ignite-boilerplate/native-screen@4841
+  - path: "boilerplate/app/screens/**"
+    pattern: rn-ignite-boilerplate/native-screen@4841
+  - path: "app/navigators/**"
+    pattern: rn-ignite-boilerplate/navigation@7475
+  - path: "boilerplate/app/navigators/**"
+    pattern: rn-ignite-boilerplate/navigation@7475
+  - path: "app/services/api/**"
+    pattern: rn-ignite-boilerplate/api-service@8340
+  - path: "boilerplate/app/services/api/**"
+    pattern: rn-ignite-boilerplate/api-service@8340
+rules:
+  - "Adopt the embedded boilerplate rather than the scaffolding CLI."
+  - "Context owns shared state; credentials require a separately chosen secure storage policy."
+  - "Screens render native UI and delegate state changes instead of configuring clients."
+  - "Navigators own route types and app composition wraps the required providers."
+  - "API services validate responses and expose typed problems; do not assume a different historical Ignite state library."
+metadata:
+  variant: rn-ignite-boilerplate
+  reference: "ignite-master.zip"
+  maturity: foundation

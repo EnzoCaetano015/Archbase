@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-combine-clean/use-case@6919
+name: "Swift Combine clean Input/Output MVVM - use-case"
+description: "Domain use-case capability returning an erased publisher."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "CleanArchitectureExample/Domain/UseCases/GetProducts.swift.md"
+    destination: "{{Name}}/CleanArchitectureExample/Domain/UseCases/GetProducts.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "publisher-use-case"
+- "gateway-port"
+metadata:
+  variant: swift-combine-clean
+  reference: "CleanArchitecture-master.zip"
+  maturity: foundation-sample

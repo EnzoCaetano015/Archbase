@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-architecture-comparison/mvp@2084
+name: "Swift iOS architecture comparison - mvp"
+description: "MVP presenter talks to a passive view contract."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "MVP/MVP/CurrentWeatherScene/WeatherPresenter.swift.md"
+    destination: "{{Name}}/MVP/MVP/CurrentWeatherScene/WeatherPresenter.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "passive-view"
+- "presenter-formatting"
+metadata:
+  variant: swift-architecture-comparison
+  reference: "iOS-architecture-examples-master.zip"
+  maturity: foundation-sample

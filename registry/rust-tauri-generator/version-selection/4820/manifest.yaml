@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: rust-tauri-generator/version-selection@4820
+name: "Rust Tauri project generator - version-selection"
+description: "Explicit parser for supported generated Tauri versions."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/args.rs.md"
+    destination: "{{Name}}/src/args.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "explicit-version-selection"
+- "invalid-input-error"
+metadata:
+  variant: rust-tauri-generator
+  reference: "create-tauri-app-dev.zip"
+  maturity: foundation-sample

@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: flutter-actions-mvvm/service@9507
+name: "Flutter GetX MVVM actions - service"
+description: "Module service capability without widget dependencies."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/src/modules/items/data/services/item_service.dart.md"
+    destination: "{{Name}}/lib/src/modules/items/data/services/item_service.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "module-service-capability"
+metadata:
+  variant: flutter-actions-mvvm
+  reference: "flutter-mvvm-actions-arch-master.zip"
+  maturity: foundation-sample

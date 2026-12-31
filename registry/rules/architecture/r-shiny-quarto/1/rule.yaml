@@ -1,0 +1,34 @@
+schemaVersion: 1
+id: architecture/r-shiny-quarto@1
+name: "R packaged Shiny, targets and Quarto"
+description: "Packaged Shiny modules coordinated with analysis contracts, config-driven targets generation and report rendering."
+version: 1.0.0
+scopes:
+  - path: "R/run_app.R"
+    pattern: r-shiny-quarto/app-composition@2653
+  - path: "R/app_ui.R"
+    pattern: r-shiny-quarto/app-composition@2653
+  - path: "R/app_server.R"
+    pattern: r-shiny-quarto/app-composition@2653
+  - path: "R/mod_*.R"
+    pattern: r-shiny-quarto/module@3843
+  - path: "R/analyse.R"
+    pattern: r-shiny-quarto/analysis@1082
+  - path: "R/aab-classes.R"
+    pattern: r-shiny-quarto/analysis@1082
+  - path: "R/pipeline.R"
+    pattern: r-shiny-quarto/pipeline-generator@9388
+  - path: "R/quarto.R"
+    pattern: r-shiny-quarto/report-adapter@8358
+  - path: "R/report.R"
+    pattern: r-shiny-quarto/report-adapter@8358
+rules:
+  - "Package entrypoints compose UI, server and analysis modules; sourcing helpers never starts apps or pipelines."
+  - "Namespaced modules receive reactive data and keep state session-local."
+  - "Analysis functions and typed objects remain independent of Shiny bindings."
+  - "Pipeline generation validates configuration before writing and execution is explicit."
+  - "Quarto rendering, extensions, templates and datasets are explicit consumer inputs and operations."
+metadata:
+  variant: r-shiny-quarto
+  reference: "demo-r-package-shiny-quarto-main.zip"
+  maturity: foundation

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: architecture/rn-social-query@1
+name: "React Native social query architecture"
+description: "Session-scoped client contexts, server-state queries and mutations, cursor feeds and thin native views."
+version: 1.0.0
+scopes:
+  - path: "src/state/session/**"
+    pattern: rn-social-query/session-client@8239
+  - path: "src/state/queries/post.ts"
+    pattern: rn-social-query/query-hook@8267
+  - path: "src/state/queries/rename-post.ts"
+    pattern: rn-social-query/mutation-hook@7556
+  - path: "src/state/queries/feed.ts"
+    pattern: rn-social-query/feed-query@1714
+  - path: "src/screens/Feed.tsx"
+    pattern: rn-social-query/feed-screen@8013
+rules:
+  - "Session providers own account/client identity and query hooks receive scoped capabilities."
+  - "Include account scope in keys and clear corresponding caches on identity changes."
+  - "Mutations own invalidation or explicit optimistic rollback rather than direct rendered-data mutation."
+  - "Views consume query state and guard pagination against duplicate concurrent requests."
+  - "Backend protocol validation, moderation and account authorization remain explicit consumer integrations."
+metadata:
+  variant: rn-social-query
+  reference: "social-app-main.zip"
+  maturity: foundation

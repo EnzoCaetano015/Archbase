@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: go-realworld-clean/ports@3878
+name: "Go RealWorld interactor and adapters - ports"
+description: "Interactor-owned article reader and handler contracts."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "uc/contracts.go.md"
+    destination: "{{Name}}/uc/contracts.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "interactor-owned-ports"
+metadata:
+  variant: go-realworld-clean
+  reference: "go-realworld-clean-master.zip"
+  maturity: foundation-sample

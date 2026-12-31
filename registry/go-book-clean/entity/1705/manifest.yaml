@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: go-book-clean/entity@1705
+name: "Go book API clean layers - entity"
+description: "Framework-independent book entity."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "entity/book.go.md"
+    destination: "{{Name}}/entity/book.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "framework-free-entity"
+metadata:
+  variant: go-book-clean
+  reference: "go-clean-architecture-main.zip"
+  maturity: foundation-sample

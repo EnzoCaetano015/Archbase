@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-targets-keras/model-training@6137
+name: "R targets branched Keras training - model-training"
+description: "Training function returning a tracked model file."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "R/train.R.md"
+    destination: "{{Name}}/R/train.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "file-artifact-return"
+- "injected-hyperparameters"
+metadata:
+  variant: r-targets-keras
+  reference: "targets-keras-main.zip"
+  maturity: foundation-sample

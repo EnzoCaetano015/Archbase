@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: go-clean-template/composition@3723
+name: "Go multi-transport clean template - composition"
+description: "Internal application composition without transport setup in use cases."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "internal/app/app.go.md"
+    destination: "{{Name}}/internal/app/app.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "composition-owned-adapters"
+- "no-use-case-startup"
+metadata:
+  variant: go-clean-template
+  reference: "go-clean-template-master.zip"
+  maturity: foundation-sample

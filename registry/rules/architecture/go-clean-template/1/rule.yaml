@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: architecture/go-clean-template@1
+name: "Go multi-transport clean template"
+description: "Internal entities, repository contracts, feature use cases, transport controllers and application composition."
+version: 1.0.0
+scopes:
+  - path: "internal/entity/**"
+    pattern: go-clean-template/entity@6058
+  - path: "internal/repo/contracts.go"
+    pattern: go-clean-template/repository-contract@5840
+  - path: "internal/usecase/translation/**"
+    pattern: go-clean-template/use-case@7151
+  - path: "internal/controller/restapi/**"
+    pattern: go-clean-template/transport@8838
+  - path: "internal/app/**"
+    pattern: go-clean-template/composition@3723
+  - path: "cmd/app/**"
+    pattern: go-clean-template/composition@3723
+rules:
+  - "Keep framework-independent domain under internal/entity and explicit repository or external API contracts under internal/repo."
+  - "Use cases coordinate ports and never configure servers, brokers, credentials or connection pools."
+  - "Concrete persistence and external adapters belong under internal/repo/persistent and internal/repo/webapi."
+  - "REST, gRPC, AMQP and NATS controllers must translate their transport into the same application contracts without importing each other."
+  - "Internal app composition owns connection and server shutdown, cancellation and configuration; generated protocol files are not patterns."
+metadata:
+  variant: go-clean-template
+  reference: "go-clean-template-master.zip"
+  maturity: foundation

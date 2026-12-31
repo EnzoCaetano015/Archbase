@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-combine-clean/gateway@8817
+name: "Swift Combine clean Input/Output MVVM - gateway"
+description: "Network gateway keeping publisher mechanics at the data edge."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "CleanArchitectureExample/Data/Gateways/ProductGateway.swift.md"
+    destination: "{{Name}}/CleanArchitectureExample/Data/Gateways/ProductGateway.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "gateway-implementation"
+- "validated-network-publisher"
+metadata:
+  variant: swift-combine-clean
+  reference: "CleanArchitecture-master.zip"
+  maturity: foundation-sample

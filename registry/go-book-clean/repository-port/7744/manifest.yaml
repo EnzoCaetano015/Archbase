@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: go-book-clean/repository-port@7744
+name: "Go book API clean layers - repository-port"
+description: "Application-owned persistence contract and not-found sentinel."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "app/repository/book.go.md"
+    destination: "{{Name}}/app/repository/book.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "inward-port-ownership"
+- "context-propagation"
+metadata:
+  variant: go-book-clean
+  reference: "go-clean-architecture-main.zip"
+  maturity: foundation-sample

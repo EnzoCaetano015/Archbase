@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: architecture/rust-tauri-generator@1
+name: "Rust Tauri project generator"
+description: "A Rust scaffolding CLI with version selection, parsed template manifests, rendering plans and explicit file writes."
+version: 1.0.0
+scopes:
+  - path: "src/args.rs"
+    pattern: rust-tauri-generator/version-selection@4820
+  - path: "src/manifest.rs"
+    pattern: rust-tauri-generator/template-manifest@2309
+  - path: "src/template.rs"
+    pattern: rust-tauri-generator/render-plan@4747
+  - path: "src/writer.rs"
+    pattern: rust-tauri-generator/file-writer@9318
+  - path: "src/utils/lte.rs"
+    pattern: rust-tauri-generator/file-writer@9318
+rules:
+  - "Treat this variant as a scaffolding CLI, not a Tauri app bootstrap."
+  - "Select Tauri version and template flavor before planning; do not mix version-specific generated files."
+  - "Parse and validate destination mappings before rendering, then review the full plan before writing."
+  - "Writes require an explicit destination, reject traversal and collisions, and must preserve existing files."
+  - "The sample writer covers one file only; a production multi-file generator needs workspace locking and rollback of all owned writes, plus protection against concurrent destination-tree replacement."
+  - "Package-manager execution, dependency downloads and overwrite behavior require explicit consumer operations and are not part of reference adoption."
+metadata:
+  variant: rust-tauri-generator
+  reference: "create-tauri-app-dev.zip"
+  maturity: foundation

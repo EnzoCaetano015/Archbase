@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: architecture/rn-mattermost-offline@1
+name: "React Native server-scoped offline data"
+description: "Server-scoped remote actions, local database operators, observable queries and native subscription lifetimes."
+version: 1.0.0
+scopes:
+  - path: "app/database/models/server/**"
+    pattern: rn-mattermost-offline/model@2190
+  - path: "app/actions/local/**"
+    pattern: rn-mattermost-offline/local-operator@3404
+  - path: "app/actions/remote/**"
+    pattern: rn-mattermost-offline/remote-action@9967
+  - path: "app/queries/servers/**"
+    pattern: rn-mattermost-offline/observable-query@2113
+  - path: "app/hooks/use-items.ts"
+    pattern: rn-mattermost-offline/query-subscription@2455
+rules:
+  - "Server identity owns client, database and operator lifetimes; never share records across server scopes."
+  - "Remote actions fetch before local writes and never perform network requests inside database transactions."
+  - "Operators enforce generation/permission checks atomically during commit."
+  - "Queries expose local observable state and subscriptions end when views or database identities change."
+  - "Schemas, migrations, sync conflicts, redaction and credentials remain explicit consumer integrations."
+metadata:
+  variant: rn-mattermost-offline
+  reference: "mattermost-mobile-main.zip"
+  maturity: foundation

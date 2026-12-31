@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-targets-minimal/report-adapter@6647
+name: "R minimal targets analysis - report-adapter"
+description: "Explicit R Markdown rendering with an injected result."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "R/report.R.md"
+    destination: "{{Name}}/R/report.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "explicit-rendering"
+- "injected-result"
+metadata:
+  variant: r-targets-minimal
+  reference: "targets-minimal-main.zip"
+  maturity: foundation-sample

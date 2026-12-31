@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: go-book-clean/use-case@1760
+name: "Go book API clean layers - use-case"
+description: "Use-case interface and constructor-injected implementation."
+type: pattern-bundle
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "app/usecase/book_page/interface.go.md"
+    destination: "{{Name}}/app/usecase/book_page/interface.go"
+    format: markdown-code
+    required: true
+  - source: "app/usecase/book_page/implement.go.md"
+    destination: "{{Name}}/app/usecase/book_page/implement.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "use-case-interface"
+- "repository-delegation"
+metadata:
+  variant: go-book-clean
+  reference: "go-clean-architecture-main.zip"
+  maturity: foundation-sample

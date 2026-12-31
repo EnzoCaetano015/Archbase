@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: go-service-pattern/controller@7573
+name: "Go service and repository pattern - controller"
+description: "Controller receiving an injected service interface."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "controllers/player.go.md"
+    destination: "{{Name}}/controllers/player.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "service-delegation"
+- "transport-view-model"
+metadata:
+  variant: go-service-pattern
+  reference: "service-pattern-go-master.zip"
+  maturity: foundation-sample

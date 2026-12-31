@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: rust-tauri-generator/file-writer@9318
+name: "Rust Tauri project generator - file-writer"
+description: "New-file writer with explicit root and cleanup of its own incomplete write."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/writer.rs.md"
+    destination: "{{Name}}/src/writer.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "explicit-destination-root"
+- "no-overwrite"
+- "owned-write-cleanup"
+metadata:
+  variant: rust-tauri-generator
+  reference: "create-tauri-app-dev.zip"
+  maturity: foundation-sample

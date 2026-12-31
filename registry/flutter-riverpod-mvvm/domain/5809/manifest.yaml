@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: flutter-riverpod-mvvm/domain@5809
+name: "Flutter clean Riverpod MVVM - domain"
+description: "Domain item and repository contract."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/domain/repositories/item_repository.dart.md"
+    destination: "{{Name}}/lib/domain/repositories/item_repository.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "framework-free-domain"
+metadata:
+  variant: flutter-riverpod-mvvm
+  reference: "Flutter-Clean-MVVM-Architecture-master.zip"
+  maturity: foundation-sample

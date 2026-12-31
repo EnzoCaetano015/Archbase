@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-architecture-comparison/viper@2258
+name: "Swift iOS architecture comparison - viper"
+description: "VIPER role boundary kept separate from MVC/MVVM examples."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "VIPER/VIPER/Modules/WeatherPresenter.swift.md"
+    destination: "{{Name}}/VIPER/VIPER/Modules/WeatherPresenter.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "separate-viper-roles"
+- "weak-view"
+metadata:
+  variant: swift-architecture-comparison
+  reference: "iOS-architecture-examples-master.zip"
+  maturity: foundation-sample

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: rn-social-query/feed-screen@8013
+name: "React Native social query architecture - feed-screen"
+description: "Virtualized native screen consuming query state."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/screens/Feed.tsx.md"
+    destination: "{{Name}}/src/screens/Feed.tsx"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "virtualized-list"
+- "guarded-pagination"
+metadata:
+  variant: rn-social-query
+  reference: "social-app-main.zip"
+  maturity: foundation-sample

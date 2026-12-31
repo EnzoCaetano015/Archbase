@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-viper-swinject/presenter@9778
+name: "Swift VIPER Swinject scene assembly - presenter"
+description: "Presenter formatting domain values behind a weak view protocol."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "BundleNews/Scenes/Items/ItemsPresenter.swift.md"
+    destination: "{{Name}}/BundleNews/Scenes/Items/ItemsPresenter.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "weak-view-protocol"
+- "presentation-formatting"
+metadata:
+  variant: swift-viper-swinject
+  reference: "viper-swinject-sample-master.zip"
+  maturity: foundation-sample

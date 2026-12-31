@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: tauri-v2-desktop/command-bindings@2018
+name: "Tauri v2 typed desktop commands - command-bindings"
+description: "Central typed command collection without automatic code generation."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src-tauri/src/bindings.rs.md"
+    destination: "{{Name}}/src-tauri/src/bindings.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "single-command-catalog"
+- "no-unrequested-export-writes"
+metadata:
+  variant: tauri-v2-desktop
+  reference: "tauri-default-app-desktop-main.zip"
+  maturity: foundation-sample

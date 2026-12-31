@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: laravel-domain-ddd/repository-port@8235
+name: "Laravel app-layer DDD - repository-port"
+description: "Domain-owned repository interface."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "app/Domain/Item/Repositories/ItemRepositoryInterface.php.md"
+    destination: "{{Name}}/app/Domain/Item/Repositories/ItemRepositoryInterface.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "domain-owned-persistence-port"
+metadata:
+  variant: laravel-domain-ddd
+  reference: "laravel-domain-driven-design-main.zip"
+  maturity: foundation-sample

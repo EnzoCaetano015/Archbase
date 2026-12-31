@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-golem-showcase/app-entrypoint@1725
+name: "R golem legacy-module showcase - app-entrypoint"
+description: "golem entrypoint invoking a legacy module."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "R/run_app.R.md"
+    destination: "{{Name}}/R/run_app.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "golem-entrypoint"
+- "legacy-module-wiring"
+metadata:
+  variant: r-golem-showcase
+  reference: "GolemShowcase-main.zip"
+  maturity: foundation-sample

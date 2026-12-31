@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"net/url"
 	"os"
@@ -27,7 +28,6 @@ import (
 )
 
 func TestPrimaryFlowAcrossOfficialStacks(t *testing.T) {
-	remote := createGitRegistry(t)
 	for _, scenario := range []struct {
 		name          string
 		fixture       string
@@ -107,9 +107,10 @@ func TestPrimaryFlowAcrossOfficialStacks(t *testing.T) {
 		},
 	} {
 		t.Run(scenario.name, func(t *testing.T) {
+			remote := createGitRegistry(t, scenario.rootPattern, scenario.ruleID)
+			cache := filepath.Join(t.TempDir(), "cache")
 			project := filepath.Join(t.TempDir(), "project")
 			copyTree(t, filepath.Join("testdata", scenario.fixture), project)
-			cache := filepath.Join(t.TempDir(), "cache")
 			global := []string{"--project-root", project, "--registry-url", fileURL(remote), "--registry-ref", "main", "--registry-cache-dir", cache}
 			runCLI(t, append(global, "add", scenario.rootPattern, project)...)
 			nested := filepath.Join(project, filepath.FromSlash(scenario.nested))
@@ -267,12 +268,55 @@ func runCLI(t *testing.T, args ...string) string {
 	return stdout.String()
 }
 
-func createGitRegistry(t *testing.T) string {
+func createGitRegistry(t *testing.T, rootPattern, ruleID string) string {
 	t.Helper()
 	_, currentFile, _, _ := runtime.Caller(0)
 	repositoryRoot := filepath.Clean(filepath.Join(filepath.Dir(currentFile), "..", ".."))
 	remote := filepath.Join(t.TempDir(), "registry")
-	copyTree(t, filepath.Join(repositoryRoot, "registry"), remote)
+	// Test the real rule and every referenced bundle without cloning unrelated
+	// catalog families for each CLI operation. Embedded catalog tests cover all IDs.
+	ctx := context.Background()
+	patternSource, err := registry.NewEmbeddedSource()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ruleSource, err := archrules.NewEmbeddedSource()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rule, err := ruleSource.Lookup(ctx, archrules.RuleID(ruleID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wanted := map[string]bool{rootPattern: true}
+	for _, scope := range rule.Rule.Definition.Scopes {
+		wanted[scope.Pattern] = true
+	}
+	listed, err := patternSource.List(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var patternIndex strings.Builder
+	patternIndex.WriteString("schemaVersion: 1\npatterns:\n")
+	for _, entry := range listed.Entries {
+		if !wanted[entry.ID.String()] {
+			continue
+		}
+		copyTree(t, filepath.Join(repositoryRoot, "registry", filepath.FromSlash(entry.Path)), filepath.Join(remote, filepath.FromSlash(entry.Path)))
+		fmt.Fprintf(&patternIndex, "- id: %q\n  version: %q\n  path: %q\n  description: %q\n", entry.ID.String(), entry.Version, entry.Path, entry.Description)
+		delete(wanted, entry.ID.String())
+	}
+	if len(wanted) != 0 {
+		t.Fatalf("fixture references missing patterns: %v", wanted)
+	}
+	entry := rule.Rule.Entry
+	copyTree(t, filepath.Join(repositoryRoot, "registry", "rules", filepath.FromSlash(entry.Path)), filepath.Join(remote, "rules", filepath.FromSlash(entry.Path)))
+	ruleIndex := fmt.Sprintf("schemaVersion: 1\nrules:\n- id: %q\n  version: %q\n  path: %q\n  description: %q\n", entry.ID.String(), entry.Version, entry.Path, entry.Description)
+	for name, content := range map[string]string{"index.yaml": patternIndex.String(), "rules/index.yaml": ruleIndex} {
+		if err := os.WriteFile(filepath.Join(remote, filepath.FromSlash(name)), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	repository, err := git.PlainInit(remote, false)
 	if err != nil {
 		t.Fatal(err)

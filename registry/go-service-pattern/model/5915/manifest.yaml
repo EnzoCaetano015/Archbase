@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: go-service-pattern/model@5915
+name: "Go service and repository pattern - model"
+description: "Shared player model independent of transport."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "models/player.go.md"
+    destination: "{{Name}}/models/player.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "plain-data-model"
+metadata:
+  variant: go-service-pattern
+  reference: "service-pattern-go-master.zip"
+  maturity: foundation-sample

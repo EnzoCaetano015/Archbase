@@ -1,0 +1,30 @@
+schemaVersion: 1
+id: architecture/go-service-pattern@1
+name: "Go service and repository pattern"
+description: "Central interfaces, models, services, controllers and explicit service-container wiring."
+version: 1.0.0
+scopes:
+  - path: "models/**"
+    pattern: go-service-pattern/model@5915
+  - path: "viewmodels/**"
+    pattern: go-service-pattern/model@5915
+  - path: "interfaces/*.go"
+    pattern: go-service-pattern/interfaces@8710
+  - path: "services/**"
+    pattern: go-service-pattern/service@8740
+  - path: "controllers/**"
+    pattern: go-service-pattern/controller@7573
+  - path: "servicecontainer.go"
+    pattern: go-service-pattern/composition@8862
+  - path: "router.go"
+    pattern: go-service-pattern/composition@8862
+rules:
+  - "Controllers depend on IPlayerService, services on IPlayerRepository, and repositories on storage abstractions."
+  - "Central interfaces may refer to models but never concrete service or repository implementations."
+  - "Service-container wiring owns decoration and lifetime; do not open a database per request or ignore initialization errors."
+  - "Keep response view models separate from persistence details and propagate repository errors."
+  - "Do not infer clean-architecture entity/usecase folders absent from this source."
+metadata:
+  variant: go-service-pattern
+  reference: "service-pattern-go-master.zip"
+  maturity: foundation

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-tdd-clean/use-case@7131
+name: "Flutter feature-first TDD clean architecture - use-case"
+description: "Callable use case validating parameters before persistence."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/features/items/domain/usecases/get_item.dart.md"
+    destination: "{{Name}}/lib/features/items/domain/usecases/get_item.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "callable-use-case"
+- "explicit-failure-result"
+metadata:
+  variant: flutter-tdd-clean
+  reference: "flutter-tdd-clean-architecture-course-master.zip"
+  maturity: foundation-sample

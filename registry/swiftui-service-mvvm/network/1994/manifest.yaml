@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swiftui-service-mvvm/network@1994
+name: "SwiftUI actor-service MVVM - network"
+description: "Typed REST loader validating HTTP status before decoding."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "SwiftUICleanArchitecture/Network/RestAPI.swift.md"
+    destination: "{{Name}}/SwiftUICleanArchitecture/Network/RestAPI.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "http-validation"
+- "typed-decoding"
+metadata:
+  variant: swiftui-service-mvvm
+  reference: "SwiftUICleanArchitecture-main.zip"
+  maturity: foundation-sample

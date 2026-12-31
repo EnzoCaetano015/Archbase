@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-architecture-comparison/model@6699
+name: "Swift iOS architecture comparison - model"
+description: "Common reduced weather/service contract for the imperative examples."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "MVC/MVC/Model/Weather.swift.md"
+    destination: "{{Name}}/MVC/MVC/Model/Weather.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "plain-model"
+- "explicit-service-capability"
+metadata:
+  variant: swift-architecture-comparison
+  reference: "iOS-architecture-examples-master.zip"
+  maturity: foundation-sample

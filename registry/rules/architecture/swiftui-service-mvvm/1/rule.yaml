@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: architecture/swiftui-service-mvvm@1
+name: "SwiftUI actor-service MVVM"
+description: "Decodable models, typed REST loading, actor services and MainActor ObservableObject feature view models."
+version: 1.0.0
+scopes:
+  - path: "SwiftUICleanArchitecture/Model/**"
+    pattern: swiftui-service-mvvm/model@7479
+  - path: "SwiftUICleanArchitecture/Network/**"
+    pattern: swiftui-service-mvvm/network@1994
+  - path: "SwiftUICleanArchitecture/Service/**"
+    pattern: swiftui-service-mvvm/actor-service@1999
+  - path: "SwiftUICleanArchitecture/Module/*/*ViewModel.swift"
+    pattern: swiftui-service-mvvm/view-model@6974
+  - path: "SwiftUICleanArchitecture/Module/*/*View.swift"
+    pattern: swiftui-service-mvvm/view@8487
+rules:
+  - "Keep model, network, actor-service and feature-view-model responsibilities separate."
+  - "Typed network adapters validate responses and decode contracts without view dependencies."
+  - "MainActor view models own published UI state and receive service capabilities explicitly."
+  - "Views bind observable state and use view-bound tasks rather than unowned background work."
+  - "App composition supplies endpoints, URLSession lifetime and service instances; reference resolver or platform assets are not installed."
+metadata:
+  variant: swiftui-service-mvvm
+  reference: "SwiftUICleanArchitecture-main.zip"
+  maturity: foundation

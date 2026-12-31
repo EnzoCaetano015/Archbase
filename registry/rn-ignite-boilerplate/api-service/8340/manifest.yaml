@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: rn-ignite-boilerplate/api-service@8340
+name: "React Native Ignite context boilerplate - api-service"
+description: "Apisauce adapter exposing a discriminated result."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "app/services/api/items.ts.md"
+    destination: "{{Name}}/app/services/api/items.ts"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "configured-client"
+- "typed-result"
+- "response-validation"
+metadata:
+  variant: rn-ignite-boilerplate
+  reference: "ignite-master.zip"
+  maturity: foundation-sample

@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: architecture/flutter-tdd-clean@1
+name: "Flutter feature-first TDD clean architecture"
+description: "Feature-local domain/data/presentation with Either failures, network-aware caching, callable use cases and boundary tests."
+version: 1.0.0
+scopes:
+  - path: "lib/features/*/domain/entities/**"
+    pattern: flutter-tdd-clean/domain@3399
+  - path: "lib/features/*/domain/repositories/**"
+    pattern: flutter-tdd-clean/domain@3399
+  - path: "lib/features/*/domain/usecases/**"
+    pattern: flutter-tdd-clean/use-case@7131
+  - path: "lib/features/*/data/repositories/**"
+    pattern: flutter-tdd-clean/repository@2634
+  - path: "lib/features/*/presentation/bloc/**"
+    pattern: flutter-tdd-clean/bloc@8282
+  - path: "test/features/*/domain/usecases/**"
+    pattern: flutter-tdd-clean/use-case-test@5305
+rules:
+  - "Each feature owns domain, data and presentation boundaries with shared errors/use-case helpers under core."
+  - "Use cases return Either failures and never depend on widgets or concrete data sources."
+  - "Repositories translate source exceptions and coordinate connectivity/cache capabilities explicitly."
+  - "BLoC presentation maps application results and never performs HTTP or cache access directly."
+  - "Tests assert dependency boundaries with fakes and fixtures; dependency injection is explicit and generated mocks are not installed."
+metadata:
+  variant: flutter-tdd-clean
+  reference: "flutter-tdd-clean-architecture-course-master.zip"
+  maturity: foundation

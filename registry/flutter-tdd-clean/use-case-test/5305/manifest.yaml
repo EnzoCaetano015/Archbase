@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-tdd-clean/use-case-test@5305
+name: "Flutter feature-first TDD clean architecture - use-case-test"
+description: "Boundary test proving invalid input never reaches the repository."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "test/features/items/domain/usecases/get_item_test.dart.md"
+    destination: "{{Name}}/test/features/items/domain/usecases/get_item_test.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "behavioral-boundary-test"
+- "no-live-services"
+metadata:
+  variant: flutter-tdd-clean
+  reference: "flutter-tdd-clean-architecture-course-master.zip"
+  maturity: foundation-sample

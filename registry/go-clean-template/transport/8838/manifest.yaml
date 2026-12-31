@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: go-clean-template/transport@8838
+name: "Go multi-transport clean template - transport"
+description: "Transport controller invoking an internal use case."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "internal/controller/restapi/translation.go.md"
+    destination: "{{Name}}/internal/controller/restapi/translation.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "transport-boundary"
+- "use-case-delegation"
+metadata:
+  variant: go-clean-template
+  reference: "go-clean-template-master.zip"
+  maturity: foundation-sample

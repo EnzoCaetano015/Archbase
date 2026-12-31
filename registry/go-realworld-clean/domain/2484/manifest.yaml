@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: go-realworld-clean/domain@2484
+name: "Go RealWorld interactor and adapters - domain"
+description: "Domain article without adapter imports."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "domain/article.go.md"
+    destination: "{{Name}}/domain/article.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "adapter-free-domain"
+metadata:
+  variant: go-realworld-clean
+  reference: "go-realworld-clean-master.zip"
+  maturity: foundation-sample

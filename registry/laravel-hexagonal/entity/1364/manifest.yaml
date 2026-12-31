@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: laravel-hexagonal/entity@1364
+name: "Laravel modular hexagonal ports - entity"
+description: "Module domain entity enforcing a rename invariant."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "Modules/Catalog/Domain/Entities/Item.php.md"
+    destination: "{{Name}}/Modules/Catalog/Domain/Entities/Item.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "domain-owned-invariants"
+metadata:
+  variant: laravel-hexagonal
+  reference: "laravel-hexagonal-architecture-main.zip"
+  maturity: foundation-sample

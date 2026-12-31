@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-tca-features/feature-test@9369
+name: "Swift Composable Architecture features - feature-test"
+description: "TestStore assertion against observable state transitions."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "Tests/CounterTests.swift.md"
+    destination: "{{Name}}/Tests/CounterTests.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "deterministic-state-transition"
+- "test-store"
+metadata:
+  variant: swift-tca-features
+  reference: "swift-composable-architecture-main.zip"
+  maturity: foundation-sample

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: tauri-v2-starter/bootstrap@6332
+name: "Tauri v2 desktop lifecycle starter - bootstrap"
+description: "Tauri v2 composition registering lifecycle commands and window events."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src-tauri/src/lib.rs.md"
+    destination: "{{Name}}/src-tauri/src/lib.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "managed-lifecycle-state"
+- "explicit-event-wiring"
+metadata:
+  variant: tauri-v2-starter
+  reference: "tauri-app-starter-kit-main.zip"
+  maturity: foundation-sample

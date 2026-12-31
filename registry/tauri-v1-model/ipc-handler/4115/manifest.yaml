@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: tauri-v1-model/ipc-handler@4115
+name: "Tauri v1 backend-model IPC - ipc-handler"
+description: "IPC adapter delegating to the backend model manager."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src-tauri/src/ipc/mod.rs.md"
+    destination: "{{Name}}/src-tauri/src/ipc/mod.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "ipc-to-model-delegation"
+- "validated-identifiers"
+metadata:
+  variant: tauri-v1-model
+  reference: "rust-desktop-app-main.zip"
+  maturity: foundation-sample

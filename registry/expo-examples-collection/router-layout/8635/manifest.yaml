@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: expo-examples-collection/router-layout@8635
+name: "Expo routing and platform example collection - router-layout"
+description: "Root layout for the file-routed Expo example."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "stickersmash/src/app/_layout.tsx.md"
+    destination: "{{Name}}/stickersmash/src/app/_layout.tsx"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "file-routing-example"
+- "native-gesture-root"
+metadata:
+  variant: expo-examples-collection
+  reference: "examples-master.zip"
+  maturity: foundation-sample

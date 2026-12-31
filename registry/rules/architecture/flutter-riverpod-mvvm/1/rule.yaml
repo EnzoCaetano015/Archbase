@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: architecture/flutter-riverpod-mvvm@1
+name: "Flutter clean Riverpod MVVM"
+description: "Domain contracts and use cases feed data repositories and feature-scoped Riverpod AsyncNotifier view models."
+version: 1.0.0
+scopes:
+  - path: "lib/domain/models/**"
+    pattern: flutter-riverpod-mvvm/domain@5809
+  - path: "lib/domain/repositories/**"
+    pattern: flutter-riverpod-mvvm/domain@5809
+  - path: "lib/domain/use_cases/**"
+    pattern: flutter-riverpod-mvvm/use-case@5977
+  - path: "lib/data/repositories/**"
+    pattern: flutter-riverpod-mvvm/data-repository@9309
+  - path: "lib/ui/features/*/providers/**"
+    pattern: flutter-riverpod-mvvm/async-notifier@6156
+  - path: "lib/ui/features/*/views/**"
+    pattern: flutter-riverpod-mvvm/view@1528
+rules:
+  - "Domain models, ports and use cases do not depend on Riverpod, Drift or HTTP clients."
+  - "Data repositories implement domain ports and map source records explicitly."
+  - "Feature providers own Notifier state and views render AsyncValue without starting effects in build."
+  - "Application composition supplies repository overrides and resource lifetimes."
+  - "Do not mix modern Notifier contracts with legacy StateNotifier examples or copy generated Injectable/Freezed files."
+metadata:
+  variant: flutter-riverpod-mvvm
+  reference: "Flutter-Clean-MVVM-Architecture-master.zip"
+  maturity: foundation

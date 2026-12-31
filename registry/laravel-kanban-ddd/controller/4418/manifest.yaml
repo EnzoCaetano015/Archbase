@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: laravel-kanban-ddd/controller@4418
+name: "Laravel Kanban bounded-context DDD - controller"
+description: "Invokable Laravel-host controller dispatching an application command."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "apps/kanban-api/app/Http/Controllers/CreateBoardController.php.md"
+    destination: "{{Name}}/apps/kanban-api/app/Http/Controllers/CreateBoardController.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "request-validation"
+- "command-delegation"
+metadata:
+  variant: laravel-kanban-ddd
+  reference: "laravel-ddd-example-master.zip"
+  maturity: foundation-sample

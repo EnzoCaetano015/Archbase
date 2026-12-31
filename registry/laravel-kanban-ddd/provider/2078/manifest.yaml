@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: laravel-kanban-ddd/provider@2078
+name: "Laravel Kanban bounded-context DDD - provider"
+description: "Laravel host provider binding bounded-context ports."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "apps/kanban-api/app/Providers/BoardServiceProvider.php.md"
+    destination: "{{Name}}/apps/kanban-api/app/Providers/BoardServiceProvider.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "host-owned-bindings"
+metadata:
+  variant: laravel-kanban-ddd
+  reference: "laravel-ddd-example-master.zip"
+  maturity: foundation-sample

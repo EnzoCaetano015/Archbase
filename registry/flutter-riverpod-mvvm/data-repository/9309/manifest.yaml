@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: flutter-riverpod-mvvm/data-repository@9309
+name: "Flutter clean Riverpod MVVM - data-repository"
+description: "Data repository mapping a source contract into domain items."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/data/repositories/item_repository_impl.dart.md"
+    destination: "{{Name}}/lib/data/repositories/item_repository_impl.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "source-to-domain-mapping"
+metadata:
+  variant: flutter-riverpod-mvvm
+  reference: "Flutter-Clean-MVVM-Architecture-master.zip"
+  maturity: foundation-sample

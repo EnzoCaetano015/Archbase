@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: flutter-riverpod-mvvm/use-case@5977
+name: "Flutter clean Riverpod MVVM - use-case"
+description: "Callable use case separating presentation from persistence."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/domain/use_cases/list_items.dart.md"
+    destination: "{{Name}}/lib/domain/use_cases/list_items.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "repository-port-dependency"
+metadata:
+  variant: flutter-riverpod-mvvm
+  reference: "Flutter-Clean-MVVM-Architecture-master.zip"
+  maturity: foundation-sample

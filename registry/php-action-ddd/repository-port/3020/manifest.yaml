@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: php-action-ddd/repository-port@3020
+name: "PHP action-bus DDD - repository-port"
+description: "Domain repository contract."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/Domain/Model/User/UserRepository.php.md"
+    destination: "{{Name}}/src/Domain/Model/User/UserRepository.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "domain-owned-contract"
+metadata:
+  variant: php-action-ddd
+  reference: "ddd-example-master.zip"
+  maturity: foundation-sample

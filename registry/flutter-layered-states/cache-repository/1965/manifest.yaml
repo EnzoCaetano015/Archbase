@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-layered-states/cache-repository@1965
+name: "Flutter clean layers with alternative state adapters - cache-repository"
+description: "Data adapter coordinating explicit network and nullable cache capabilities."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/layers/data/item_repository_impl.dart.md"
+    destination: "{{Name}}/lib/layers/data/item_repository_impl.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "domain-port-implementation"
+- "explicit-cache-miss"
+metadata:
+  variant: flutter-layered-states
+  reference: "flutter-clean-architecture-example-main.zip"
+  maturity: foundation-sample

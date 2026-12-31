@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-riverpod-mvvm/view@1528
+name: "Flutter clean Riverpod MVVM - view"
+description: "Consumer view rendering AsyncValue states without inline network calls."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/ui/features/items/views/items_screen.dart.md"
+    destination: "{{Name}}/lib/ui/features/items/views/items_screen.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "declarative-async-state"
+- "no-fetch-in-build"
+metadata:
+  variant: flutter-riverpod-mvvm
+  reference: "Flutter-Clean-MVVM-Architecture-master.zip"
+  maturity: foundation-sample

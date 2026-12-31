@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: rn-obytes-expo/native-component@8069
+name: "React Native Obytes feature-oriented Expo - native-component"
+description: "Accessible native feature component with a typed callback."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/features/feed/components/post-card.tsx.md"
+    destination: "{{Name}}/src/features/feed/components/post-card.tsx"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "native-accessibility"
+- "explicit-callback"
+metadata:
+  variant: rn-obytes-expo
+  reference: "react-native-template-obytes-master.zip"
+  maturity: foundation-sample

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-tca-features/store-view@7776
+name: "Swift Composable Architecture features - store-view"
+description: "SwiftUI view sending actions through a typed Store."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "Features/CounterView.swift.md"
+    destination: "{{Name}}/Features/CounterView.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "store-driven-view"
+- "action-only-mutations"
+metadata:
+  variant: swift-tca-features
+  reference: "swift-composable-architecture-main.zip"
+  maturity: foundation-sample

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: flutter-layered-states/getit-controller@1905
+name: "Flutter clean layers with alternative state adapters - getit-controller"
+description: "GetIt composition with an independently owned controller."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "lib/layers/presentation/using_get_it/items_controller.dart.md"
+    destination: "{{Name}}/lib/layers/presentation/using_get_it/items_controller.dart"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "explicit-registration"
+- "caller-owned-controller"
+metadata:
+  variant: flutter-layered-states
+  reference: "flutter-clean-architecture-example-main.zip"
+  maturity: foundation-sample

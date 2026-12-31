@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: laravel-hexagonal/application-service@6361
+name: "Laravel modular hexagonal ports - application-service"
+description: "Application service implementing the inbound port."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "Modules/Catalog/Application/Services/RenameItemService.php.md"
+    destination: "{{Name}}/Modules/Catalog/Application/Services/RenameItemService.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "inbound-port-implementation"
+- "outbound-port-injection"
+metadata:
+  variant: laravel-hexagonal
+  reference: "laravel-hexagonal-architecture-main.zip"
+  maturity: foundation-sample

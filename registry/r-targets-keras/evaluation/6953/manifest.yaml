@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-targets-keras/evaluation@6953
+name: "R targets branched Keras training - evaluation"
+description: "Pure metric with aligned finite input validation."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "R/evaluate.R.md"
+    destination: "{{Name}}/R/evaluate.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "evaluation-contract"
+- "finite-aligned-inputs"
+metadata:
+  variant: r-targets-keras
+  reference: "targets-keras-main.zip"
+  maturity: foundation-sample

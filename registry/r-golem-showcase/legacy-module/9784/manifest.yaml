@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: r-golem-showcase/legacy-module@9784
+name: "R golem legacy-module showcase - legacy-module"
+description: "Paired UI and legacy server signature with an injected helper."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "R/mod_number.R.md"
+    destination: "{{Name}}/R/mod_number.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "namespaced-ui"
+- "legacy-server-signature"
+- "injected-helper"
+metadata:
+  variant: r-golem-showcase
+  reference: "GolemShowcase-main.zip"
+  maturity: foundation-sample

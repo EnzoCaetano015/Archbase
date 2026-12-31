@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: rn-social-query/session-client@8239
+name: "React Native social query architecture - session-client"
+description: "Account-scoped client capability context."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/state/session/client.tsx.md"
+    destination: "{{Name}}/src/state/session/client.tsx"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "scoped-client"
+- "capability-injection"
+metadata:
+  variant: rn-social-query
+  reference: "social-app-main.zip"
+  maturity: foundation-sample

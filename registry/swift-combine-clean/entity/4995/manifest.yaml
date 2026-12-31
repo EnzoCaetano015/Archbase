@@ -1,0 +1,25 @@
+schemaVersion: 1
+id: swift-combine-clean/entity@4995
+name: "Swift Combine clean Input/Output MVVM - entity"
+description: "Plain domain product model."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "CleanArchitectureExample/Domain/Entities/Product.swift.md"
+    destination: "{{Name}}/CleanArchitectureExample/Domain/Entities/Product.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "domain-data-contract"
+metadata:
+  variant: swift-combine-clean
+  reference: "CleanArchitecture-master.zip"
+  maturity: foundation-sample

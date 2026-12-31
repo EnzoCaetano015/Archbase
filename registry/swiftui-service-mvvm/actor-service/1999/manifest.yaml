@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swiftui-service-mvvm/actor-service@1999
+name: "SwiftUI actor-service MVVM - actor-service"
+description: "Service protocol and actor implementation wrapping typed network access."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "SwiftUICleanArchitecture/Service/ItemService.swift.md"
+    destination: "{{Name}}/SwiftUICleanArchitecture/Service/ItemService.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "actor-service-boundary"
+- "configured-endpoint"
+metadata:
+  variant: swiftui-service-mvvm
+  reference: "SwiftUICleanArchitecture-main.zip"
+  maturity: foundation-sample

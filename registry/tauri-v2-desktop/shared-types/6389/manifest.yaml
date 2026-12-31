@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: tauri-v2-desktop/shared-types@6389
+name: "Tauri v2 typed desktop commands - shared-types"
+description: "Serializable IPC types shared with binding generation."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src-tauri/src/types.rs.md"
+    destination: "{{Name}}/src-tauri/src/types.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "serializable-boundary"
+- "typed-binding-contract"
+metadata:
+  variant: tauri-v2-desktop
+  reference: "tauri-default-app-desktop-main.zip"
+  maturity: foundation-sample

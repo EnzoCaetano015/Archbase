@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: go-feature-clean/capability-port@7008
+name: "Go feature-local clean architecture - capability-port"
+description: "Role-sized feature ports, without database driver types."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "internal/app/items/ports.go.md"
+    destination: "{{Name}}/internal/app/items/ports.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "interface-segregation"
+- "inward-dependencies"
+metadata:
+  variant: go-feature-clean
+  reference: "golang-clean-architecture-main.zip"
+  maturity: foundation-sample

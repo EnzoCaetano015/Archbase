@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: rn-obytes-expo/feature-screen@7701
+name: "React Native Obytes feature-oriented Expo - feature-screen"
+description: "Feature screen with explicit data and navigation callbacks."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/features/feed/feed-screen.tsx.md"
+    destination: "{{Name}}/src/features/feed/feed-screen.tsx"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "feature-route-separation"
+- "typed-screen-inputs"
+metadata:
+  variant: rn-obytes-expo
+  reference: "react-native-template-obytes-master.zip"
+  maturity: foundation-sample

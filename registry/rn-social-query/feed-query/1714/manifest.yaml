@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: rn-social-query/feed-query@1714
+name: "React Native social query architecture - feed-query"
+description: "Cursor pagination through an infinite query."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/state/queries/feed.ts.md"
+    destination: "{{Name}}/src/state/queries/feed.ts"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "cursor-pagination"
+- "server-state-hook"
+metadata:
+  variant: rn-social-query
+  reference: "social-app-main.zip"
+  maturity: foundation-sample

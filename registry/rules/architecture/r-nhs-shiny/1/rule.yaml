@@ -1,0 +1,32 @@
+schemaVersion: 1
+id: architecture/r-nhs-shiny@1
+name: "R golem accessible dashboard modules"
+description: "A packaged dashboard with moduleServer modules, accessible UI helpers and nested download modules."
+version: 1.0.0
+scopes:
+  - path: "R/run_app.R"
+    pattern: r-nhs-shiny/app-entrypoint@9060
+  - path: "R/app_ui.R"
+    pattern: r-nhs-shiny/app-entrypoint@9060
+  - path: "R/app_server.R"
+    pattern: r-nhs-shiny/app-entrypoint@9060
+  - path: "R/mod_chart*.R"
+    pattern: r-nhs-shiny/chart-module@3747
+  - path: "R/nhs_*.R"
+    pattern: r-nhs-shiny/accessible-component@3334
+  - path: "R/accessible_*.R"
+    pattern: r-nhs-shiny/accessible-component@3334
+  - path: "R/mod_nhs_download.R"
+    pattern: r-nhs-shiny/download-module@2949
+  - path: "R/mod_download.R"
+    pattern: r-nhs-shiny/download-module@2949
+rules:
+  - "Keep packaged composition separate from moduleServer modules and UI helpers."
+  - "Nested UIs use the parent namespace and nested servers use the corresponding local ID."
+  - "Inject reactive data rather than implicitly reading global package datasets."
+  - "Preserve semantic headings and labels and verify accessibility beyond visual branding."
+  - "Download handlers write only to the framework-supplied file and export the displayed reactive data contract."
+metadata:
+  variant: r-nhs-shiny
+  reference: "nhsbsaShinyR-main.zip"
+  maturity: foundation

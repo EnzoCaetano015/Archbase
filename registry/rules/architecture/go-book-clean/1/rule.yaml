@@ -1,0 +1,24 @@
+schemaVersion: 1
+id: architecture/go-book-clean@1
+name: "Go book API clean layers"
+description: "Entity and application-owned repository ports with use-case packages, outer handlers and versioned persistence adapters."
+version: 1.0.0
+scopes:
+  - path: "entity/**"
+    pattern: go-book-clean/entity@1705
+  - path: "app/repository/**"
+    pattern: go-book-clean/repository-port@7744
+  - path: "app/usecase/**"
+    pattern: go-book-clean/use-case@1760
+  - path: "handler/**"
+    pattern: go-book-clean/http-handler@3608
+rules:
+  - "Entity and application contracts must not import handlers or concrete persistence adapters."
+  - "Use-case packages own business coordination and receive repository interfaces through constructors."
+  - "Keep repository implementations under repository/<readable-version> and map storage errors into application sentinels."
+  - "Handlers own transport parsing and response status; propagate context and never expose internal errors."
+  - "Main wires concrete dependencies; moving all code into one feature package would change this variant."
+metadata:
+  variant: go-book-clean
+  reference: "go-clean-architecture-main.zip"
+  maturity: foundation

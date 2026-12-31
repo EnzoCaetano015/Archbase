@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: rn-obytes-expo/feature-api@2741
+name: "React Native Obytes feature-oriented Expo - feature-api"
+description: "Feature-owned query-kit contract with an injected fetcher."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/features/feed/api.ts.md"
+    destination: "{{Name}}/src/features/feed/api.ts"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "feature-owned-query"
+- "injected-http-capability"
+metadata:
+  variant: rn-obytes-expo
+  reference: "react-native-template-obytes-master.zip"
+  maturity: foundation-sample

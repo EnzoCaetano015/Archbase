@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-shiny-quarto/report-adapter@8358
+name: "R packaged Shiny, targets and Quarto - report-adapter"
+description: "Explicit Quarto invocation with a consumer-owned template."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "R/report.R.md"
+    destination: "{{Name}}/R/report.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "explicit-report-execution"
+- "consumer-owned-template"
+metadata:
+  variant: r-shiny-quarto
+  reference: "demo-r-package-shiny-quarto-main.zip"
+  maturity: foundation-sample

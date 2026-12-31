@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: swiftui-service-mvvm/view-model@6974
+name: "SwiftUI actor-service MVVM - view-model"
+description: "MainActor feature model with observable loading and safe failure state."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "SwiftUICleanArchitecture/Module/ItemList/ItemListViewModel.swift.md"
+    destination: "{{Name}}/SwiftUICleanArchitecture/Module/ItemList/ItemListViewModel.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "main-actor-state"
+- "service-injection"
+- "cancellation-aware-loading"
+metadata:
+  variant: swiftui-service-mvvm
+  reference: "SwiftUICleanArchitecture-main.zip"
+  maturity: foundation-sample

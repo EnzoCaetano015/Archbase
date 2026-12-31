@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: swift-architecture-comparison/mvvm-closures@2421
+name: "Swift iOS architecture comparison - mvvm-closures"
+description: "Closure outputs decouple imperative view state from UIKit."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "MVVM-Closures/MVVM-Closures/CurrentWeatherScene/WeatherViewModel.swift.md"
+    destination: "{{Name}}/MVVM-Closures/MVVM-Closures/CurrentWeatherScene/WeatherViewModel.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "closure-output-binding"
+- "no-view-reference"
+metadata:
+  variant: swift-architecture-comparison
+  reference: "iOS-architecture-examples-master.zip"
+  maturity: foundation-sample

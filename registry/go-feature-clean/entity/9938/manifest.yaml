@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: go-feature-clean/entity@9938
+name: "Go feature-local clean architecture - entity"
+description: "Feature-local validated entity constructor."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "internal/app/items/entities/item.go.md"
+    destination: "{{Name}}/internal/app/items/entities/item.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "validated-construction"
+- "no-infrastructure-imports"
+metadata:
+  variant: go-feature-clean
+  reference: "golang-clean-architecture-main.zip"
+  maturity: foundation-sample

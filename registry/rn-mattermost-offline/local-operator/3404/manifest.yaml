@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: rn-mattermost-offline/local-operator@3404
+name: "React Native server-scoped offline data - local-operator"
+description: "Local action owning a database write boundary."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "app/actions/local/item.ts.md"
+    destination: "{{Name}}/app/actions/local/item.ts"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "writer-boundary"
+- "no-network-in-transaction"
+metadata:
+  variant: rn-mattermost-offline
+  reference: "mattermost-mobile-main.zip"
+  maturity: foundation-sample

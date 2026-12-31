@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: laravel-domain-ddd/entity@6743
+name: "Laravel app-layer DDD - entity"
+description: "Framework-free validated entity."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "app/Domain/Item/Entities/Item.php.md"
+    destination: "{{Name}}/app/Domain/Item/Entities/Item.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "framework-free-domain"
+- "validated-construction"
+metadata:
+  variant: laravel-domain-ddd
+  reference: "laravel-domain-driven-design-main.zip"
+  maturity: foundation-sample

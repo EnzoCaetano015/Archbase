@@ -51,7 +51,7 @@ for (const [alias, target] of Object.entries(docAliases)) {
       `Broken alias anchor ${alias}: ${target}`,
     )
 }
-assert.equal(catalogRules.length, 14)
+assert.equal(catalogRules.length, 47)
 for (const family of catalogFamilies)
   for (const id of family.rules)
     assert(catalogRules.some((rule) => rule.id === id))

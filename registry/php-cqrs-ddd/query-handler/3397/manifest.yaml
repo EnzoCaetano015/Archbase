@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: php-cqrs-ddd/query-handler@3397
+name: "PHP bounded-context CQRS DDD - query-handler"
+description: "Read-side query returning an application projection."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/Mooc/Courses/Application/Find/FindCourseQueryHandler.php.md"
+    destination: "{{Name}}/src/Mooc/Courses/Application/Find/FindCourseQueryHandler.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "query-projection"
+- "no-read-mutation"
+metadata:
+  variant: php-cqrs-ddd
+  reference: "php-ddd-example-main.zip"
+  maturity: foundation-sample

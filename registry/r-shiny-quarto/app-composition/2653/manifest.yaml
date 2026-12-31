@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-shiny-quarto/app-composition@2653
+name: "R packaged Shiny, targets and Quarto - app-composition"
+description: "Packaged Shiny UI, server and explicit run entrypoint."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "R/run_app.R.md"
+    destination: "{{Name}}/R/run_app.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "package-entrypoint"
+- "session-local-state"
+metadata:
+  variant: r-shiny-quarto
+  reference: "demo-r-package-shiny-quarto-main.zip"
+  maturity: foundation-sample

@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: php-action-ddd/transaction-middleware@8633
+name: "PHP action-bus DDD - transaction-middleware"
+description: "Action boundary owning transaction completion and rollback."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/Infrastructure/Bus/TransactionMiddleware.php.md"
+    destination: "{{Name}}/src/Infrastructure/Bus/TransactionMiddleware.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "transaction-boundary"
+- "rollback-on-throwable"
+metadata:
+  variant: php-action-ddd
+  reference: "ddd-example-master.zip"
+  maturity: foundation-sample

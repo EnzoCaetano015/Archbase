@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: r-targets-minimal/pipeline@6714
+name: "R minimal targets analysis - pipeline"
+description: "Explicit graph with tracked file input."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "_targets.R.md"
+    destination: "{{Name}}/_targets.R"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "explicit-dag"
+- "tracked-file-input"
+metadata:
+  variant: r-targets-minimal
+  reference: "targets-minimal-main.zip"
+  maturity: foundation-sample

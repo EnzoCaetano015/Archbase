@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: go-realworld-clean/memory-adapter@5358
+name: "Go RealWorld interactor and adapters - memory-adapter"
+description: "Synchronized in-memory implementation of the interactor port."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "implem/memory.articleRW/readWriter.go.md"
+    destination: "{{Name}}/implem/memory.articleRW/readWriter.go"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "port-implementation"
+- "synchronized-state"
+- "missing-record-error"
+metadata:
+  variant: go-realworld-clean
+  reference: "go-realworld-clean-master.zip"
+  maturity: foundation-sample

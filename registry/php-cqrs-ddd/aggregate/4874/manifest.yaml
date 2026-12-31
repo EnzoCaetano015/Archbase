@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: php-cqrs-ddd/aggregate@4874
+name: "PHP bounded-context CQRS DDD - aggregate"
+description: "Course aggregate recording a typed domain event."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/Mooc/Courses/Domain/Course.php.md"
+    destination: "{{Name}}/src/Mooc/Courses/Domain/Course.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "typed-domain-event"
+- "aggregate-event-recording"
+metadata:
+  variant: php-cqrs-ddd
+  reference: "php-ddd-example-main.zip"
+  maturity: foundation-sample

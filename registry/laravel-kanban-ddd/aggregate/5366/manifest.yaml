@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: laravel-kanban-ddd/aggregate@5366
+name: "Laravel Kanban bounded-context DDD - aggregate"
+description: "Board aggregate with recorded creation events."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src/Kanban/Board/Domain/Board.php.md"
+    destination: "{{Name}}/src/Kanban/Board/Domain/Board.php"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "domain-validation"
+- "event-recording"
+- "event-free-reconstitution"
+metadata:
+  variant: laravel-kanban-ddd
+  reference: "laravel-ddd-example-master.zip"
+  maturity: foundation-sample

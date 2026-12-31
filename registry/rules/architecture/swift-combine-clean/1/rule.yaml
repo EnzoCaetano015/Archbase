@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: architecture/swift-combine-clean@1
+name: "Swift Combine clean Input/Output MVVM"
+description: "Domain use-case protocols, data gateways and transform-style view models with cancellation ownership."
+version: 1.0.0
+scopes:
+  - path: "CleanArchitectureExample/Domain/Entities/**"
+    pattern: swift-combine-clean/entity@4995
+  - path: "CleanArchitectureExample/Domain/UseCases/**"
+    pattern: swift-combine-clean/use-case@6919
+  - path: "CleanArchitectureExample/Data/Gateways/**"
+    pattern: swift-combine-clean/gateway@8817
+  - path: "CleanArchitectureExample/Scene/*/*ViewModel.swift"
+    pattern: swift-combine-clean/transform-viewmodel@9797
+  - path: "CleanArchitectureExample/Scene/*/*ViewController.swift"
+    pattern: swift-combine-clean/view-binding@1173
+rules:
+  - "Domain use cases depend on gateway protocols, while Data implements concrete publishers."
+  - "View models transform explicit inputs into UI state and own cancellation through a caller-supplied bag."
+  - "Switch-to-latest prevents obsolete requests replacing newer results."
+  - "Subscribe UI work on the main queue and avoid strong controller cycles or repeated binding in appearance callbacks."
+  - "The generic CleanArchitecture package is supporting infrastructure; do not copy its internals as feature code."
+metadata:
+  variant: swift-combine-clean
+  reference: "CleanArchitecture-master.zip"
+  maturity: foundation

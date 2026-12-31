@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: tauri-v1-model/backend-model@8447
+name: "Tauri v1 backend-model IPC - backend-model"
+description: "Backend model manager hiding synchronized transient storage."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src-tauri/src/model/mod.rs.md"
+    destination: "{{Name}}/src-tauri/src/model/mod.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "model-controller-boundary"
+- "synchronized-storage"
+metadata:
+  variant: tauri-v1-model
+  reference: "rust-desktop-app-main.zip"
+  maturity: foundation-sample

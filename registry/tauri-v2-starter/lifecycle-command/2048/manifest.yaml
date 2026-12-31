@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: tauri-v2-starter/lifecycle-command@2048
+name: "Tauri v2 desktop lifecycle starter - lifecycle-command"
+description: "Explicit dirty-state and close-confirmation commands."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "src-tauri/src/commands.rs.md"
+    destination: "{{Name}}/src-tauri/src/commands.rs"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "explicit-close-confirmation"
+- "state-restoration-on-failure"
+metadata:
+  variant: tauri-v2-starter
+  reference: "tauri-app-starter-kit-main.zip"
+  maturity: foundation-sample

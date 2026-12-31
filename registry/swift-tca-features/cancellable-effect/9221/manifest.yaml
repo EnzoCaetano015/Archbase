@@ -1,0 +1,27 @@
+schemaVersion: 1
+id: swift-tca-features/cancellable-effect@9221
+name: "Swift Composable Architecture features - cancellable-effect"
+description: "Reducer effect with explicit request cancellation and response actions."
+type: pattern
+version: 1.0.0
+structure:
+  root: "{{Name}}"
+  files:
+  - source: "Features/ItemsFeature.swift.md"
+    destination: "{{Name}}/Features/ItemsFeature.swift"
+    format: markdown-code
+    required: true
+allowedChanges:
+- identifiers
+- imports
+- domain-fields
+- configuration
+- presentation
+preserve:
+- "response-as-action"
+- "cancellation-identity"
+- "no-side-effects-in-state"
+metadata:
+  variant: swift-tca-features
+  reference: "swift-composable-architecture-main.zip"
+  maturity: foundation-sample

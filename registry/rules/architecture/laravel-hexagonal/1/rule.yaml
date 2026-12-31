@@ -1,0 +1,26 @@
+schemaVersion: 1
+id: architecture/laravel-hexagonal@1
+name: "Laravel modular hexagonal ports"
+description: "Module-local domain entities, inbound/outbound application ports and infrastructure adapters."
+version: 1.0.0
+scopes:
+  - path: "Modules/*/Domain/**"
+    pattern: laravel-hexagonal/entity@1364
+  - path: "Modules/*/Application/Port/**"
+    pattern: laravel-hexagonal/ports@5182
+  - path: "Modules/*/Application/Services/**"
+    pattern: laravel-hexagonal/application-service@6361
+  - path: "Modules/*/Infrastructure/Adapter/Out/**"
+    pattern: laravel-hexagonal/persistence-adapter@1259
+  - path: "Modules/*/Infrastructure/Adapter/In/**"
+    pattern: laravel-hexagonal/web-adapter@5282
+rules:
+  - "Each module owns Domain, Application ports and services, and Infrastructure adapters."
+  - "Application services implement inbound ports and consume outbound ports without adapter dependencies."
+  - "Inbound adapters translate HTTP; outbound adapters map persistence and external services."
+  - "Infrastructure providers bind ports to implementations within module boundaries."
+  - "Multi-aggregate transfers require explicit transaction and locking policy; do not infer atomicity from these structural samples."
+metadata:
+  variant: laravel-hexagonal
+  reference: "laravel-hexagonal-architecture-main.zip"
+  maturity: foundation

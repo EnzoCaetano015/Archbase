@@ -1,0 +1,28 @@
+schemaVersion: 1
+id: architecture/php-cqrs-ddd@1
+name: "PHP bounded-context CQRS DDD"
+description: "Context-local aggregates, command/query handlers, event subscribers and separate application hosts."
+version: 1.0.0
+scopes:
+  - path: "src/*/*/Domain/Course.php"
+    pattern: php-cqrs-ddd/aggregate@4874
+  - path: "src/*/*/Application/Create/**"
+    pattern: php-cqrs-ddd/command-handler@2843
+  - path: "src/*/*/Application/Find/**"
+    pattern: php-cqrs-ddd/query-handler@3397
+  - path: "src/*/*/Infrastructure/**"
+    pattern: php-cqrs-ddd/repository@1819
+  - path: "src/*/*/Domain/*Repository.php"
+    pattern: php-cqrs-ddd/repository@1819
+  - path: "src/*/*/Application/On*Created.php"
+    pattern: php-cqrs-ddd/subscriber@3283
+rules:
+  - "Each bounded context retains separate Domain, Application and Infrastructure directories under src."
+  - "Commands perform writes and queries return application projections rather than ORM records."
+  - "Aggregates record events; application hosts wire buses, serialization and framework transport."
+  - "Cross-context subscribers consume explicit event contracts and require idempotent adapters."
+  - "Shared abstractions do not permit importing another context infrastructure; reliable delivery needs an explicit outbox or broker policy."
+metadata:
+  variant: php-cqrs-ddd
+  reference: "php-ddd-example-main.zip"
+  maturity: foundation
