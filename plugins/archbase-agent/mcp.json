@@ -2,7 +2,7 @@
   "mcpServers": {
     "archbase-agent": {
       "command": "node",
-      "args": ["${CURSOR_PLUGIN_ROOT}/scripts/launch.mjs", "${workspaceFolder}"]
+      "args": ["${CURSOR_PLUGIN_ROOT}/scripts/launch.mjs"]
     }
   }
 }

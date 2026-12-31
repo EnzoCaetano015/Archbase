@@ -55,7 +55,7 @@ go test ./internal/providers/cursor ./internal/mcp ./internal/diagnostics
 
 Before publishing a plugin update, compare the committed `runtime.json` with the release ZIP, update the manifest version and test approval and refusal in Cursor.
 
-The marketplace pin for v0.12.3 requires a project at startup. After publishing a runtime with deferred workspace selection, replace the marketplace `runtime.json` with the verified copy from the release ZIP. This removes `requiresProjectRoot` and enables startup without a project.
+After publishing a new runtime, verify the release ZIP checksum and copy its `runtime.json` into `plugins/archbase-agent/` to update the GitHub marketplace. Compare all six hashes with the release checksum manifest. Test both installation methods with no project selected, then select a folder and call `list_project_scopes`.
 
 ## Publish a stable release
 

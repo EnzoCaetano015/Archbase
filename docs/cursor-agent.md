@@ -37,13 +37,13 @@ The ZIP should place the manifest at `archbase-agent/.cursor-plugin/plugin.json`
 
 ### Connect the plugin
 
-The Archbase Agent 0.2 release ZIP connects and lists its tools even when the Agent Window shows **Start from scratch**. Use **Open Workspace** to select one local project. The first tool call picks up that folder automatically. Switching projects takes effect on the next call and invalidates pending reviews.
+Both the GitHub marketplace and the v0.14.0 release ZIP use the Archbase v0.14.0 runtime. Archbase Agent connects and lists its tools even when the Agent Window shows **Start from scratch**. Use **Open Workspace** to select one local project. The first tool call picks up that folder automatically. Switching projects takes effect on the next call and invalidates pending reviews.
 
 1. Check **Customize → MCPs** for one active `archbase-agent` source. Disable duplicate test servers.
 2. Allow the first runtime download. The launcher verifies the pinned digest and executable version from `runtime.json` and caches the binary under `~/.archbase-cursor/<tag>-<os>-<arch>/`. Later use works offline.
 3. Start a chat and compare `list_project_scopes` with the project's `.archbase/scopes.yaml`. Ask the agent to propose a setup for your project.
 
-If an older plugin reports `Open a single local workspace in Cursor`, update the plugin and its bundled runtime together. Use the release ZIP for the matching version.
+If an older plugin reports `Open a single local workspace in Cursor`, refresh the GitHub marketplace and reinstall the plugin or install the matching release ZIP. Check the `tag` in the installed `runtime.json` to confirm the runtime version.
 
 Linux is official. macOS and Windows use [unsigned previews](installation.md).
 

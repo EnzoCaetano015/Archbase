@@ -79,7 +79,9 @@ test("packaged agent, confirmation, restart, verification and pre-push", {
     }
   }
   async function start() {
-    server = spawn(process.execPath, [join(plugin, "scripts", "launch.mjs"), "${workspaceFolder}"], {
+    const config = JSON.parse(await readFile(join(plugin, "mcp.json")))
+    const { command, args } = config.mcpServers["archbase-agent"]
+    server = spawn(command, args.map(arg => arg.replace("${CURSOR_PLUGIN_ROOT}", plugin)), {
       cwd: parent, env, stdio: ["pipe", "pipe", "inherit"], windowsHide: true,
     })
     lines = createInterface({ input: server.stdout })[Symbol.asyncIterator]()
