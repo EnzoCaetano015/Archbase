@@ -4,7 +4,7 @@ Configure project architecture from chat, inspect the active patterns and rules,
 
 ## Start with one local project
 
-1. Install **Archbase Agent** from the Cursor plugin catalog and choose a project scope. For local testing, use the [release ZIP](https://github.com/EnzoCaetano015/Archbase/releases/latest) and follow the [installation guide](https://github.com/EnzoCaetano015/Archbase/blob/main/docs/cursor-agent.md).
+1. Search for **Archbase Agent** in Cursor's plugin marketplace. If it is absent, use **Ctrl + Shift + P → Open Customize → Plugins → Browse Marketplace → Add Marketplace → Import from GitHub**, enter `https://github.com/EnzoCaetano015/Archbase`, select **Scope: User**, then **Import → Personal → Archbase Agent → Install**. The public marketplace listing is not currently approved. If repository import fails, use the [release ZIP and matching checksum](https://github.com/EnzoCaetano015/Archbase/releases/latest). Follow the [installation guide](https://github.com/EnzoCaetano015/Archbase/blob/main/docs/cursor-agent.md) for extraction and connection steps.
 2. Ensure Node.js 22 or later and `tar` are available. Linux is the official platform. Windows and macOS are unsigned previews. The optional pre-push guard requires Git.
 3. Open **Customize → MCPs** and check that `archbase-agent` is connected. Start a new chat and ask “Show the patterns and rules available for this project.”
 

@@ -6,17 +6,48 @@ The plugin connects one local project to `arc mcp cursor`. Use the [standard MCP
 
 **Requirements** · Node.js 22+ on `PATH`, system `tar`, local stdio MCP and Cursor confirmation forms. Git is required for the optional guard.
 
-| Method | Steps |
-| --- | --- |
-| Marketplace | If listed, open **Customize → Browse Marketplace → Archbase Agent → Add to Project**. |
-| Local repository | Open **Customize → Plugins → Add → From Local Repository**. Select the root containing [marketplace.json](../.cursor-plugin/marketplace.json). |
-| Release ZIP | Download `archbase-agent_<tag>_cursor.zip` and `.zip.sha256` from [Releases](https://github.com/EnzoCaetano015/Archbase/releases/latest). Verify SHA-256 and extract into `~/.cursor/plugins/local/`. On Windows, use `%USERPROFILE%\.cursor\plugins\local`. |
+### 1. Search the plugin marketplace
+
+Open **Ctrl + Shift + P → Open Customize → Plugins → Browse Marketplace** and search for **Archbase Agent**. If an installable result is available, select it and install.
+
+Archbase Agent does not currently have an approved public marketplace listing. If it does not appear in search, use the GitHub marketplace import below. Repository import does not imply public marketplace approval.
+
+### 2. Fallback: import the GitHub marketplace
+
+Follow these steps in Cursor:
+
+```text
+Ctrl + Shift + P
+Open Customize
+Plugins
+Browse Marketplace
+Add Marketplace
+Import from GitHub
+Repository URL: https://github.com/EnzoCaetano015/Archbase
+Scope: User
+Import
+Personal → Archbase Agent → Install
+```
+
+### 3. Last fallback: install the release ZIP
+
+If GitHub marketplace import or installation fails, download `archbase-agent_<tag>_cursor.zip` and its `.zip.sha256` from the same [release](https://github.com/EnzoCaetano015/Archbase/releases/latest). Verify SHA-256 and extract into `~/.cursor/plugins/local/`. On Windows, use `%USERPROFILE%\.cursor\plugins\local`.
 
 The ZIP should place the manifest at `archbase-agent/.cursor-plugin/plugin.json` below the local plugin directory. Reload Cursor and open a single local project. For remote or multi-root workspaces, select a separate local folder.
+
+### Connect the plugin
+
+In the Agent Window, use **Open Workspace** to select one local project. If the chat shows **Start from scratch**, select the project before checking the MCP connection.
 
 1. Check **Customize → MCPs** for one active `archbase-agent` source. Disable duplicate test servers.
 2. Allow the first runtime download. The launcher verifies the pinned digest and executable version from `runtime.json` and caches the binary under `~/.archbase-cursor/<tag>-<os>-<arch>/`. Later use works offline.
 3. Start a chat and compare `list_project_scopes` with the project's `.archbase/scopes.yaml`. Ask the agent to propose a setup for your project.
+
+If the output says `Open a single local workspace in Cursor`, the launcher could not resolve the project directory. Select the folder and reload `archbase-agent` in that window. If the Windows Agent Window still passes a literal `${workspaceFolder}`, fully exit Cursor and run this command in PowerShell 7.4 or later from the project directory. The variable applies only to the child process. Restart Cursor for a different project.
+
+```powershell
+Start-Process -FilePath "$env:LOCALAPPDATA\Programs\cursor\Cursor.exe" -ArgumentList '--glass' -Environment @{ workspaceFolder = (Get-Location).Path }
+```
 
 Linux is official. macOS and Windows use [unsigned previews](installation.md).
 

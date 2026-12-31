@@ -1,12 +1,15 @@
 import assert from "node:assert/strict"
 import { readFile, stat } from "node:fs/promises"
 import { createHash } from "node:crypto"
+import { parse } from "yaml"
 import {
   pages,
   navGroups,
   pageMap,
   docAliases,
   catalogFamilies,
+  catalogGroups,
+  catalogStats,
   catalogRules,
   skills,
   sourceUrl,
@@ -51,10 +54,53 @@ for (const [alias, target] of Object.entries(docAliases)) {
       `Broken alias anchor ${alias}: ${target}`,
     )
 }
-assert.equal(catalogRules.length, 47)
+const patternIndex = parse((await load("registry/index.yaml")).toString()).patterns
+const ruleIndex = parse((await load("registry/rules/index.yaml")).toString()).rules
+assert.equal(catalogRules.length, ruleIndex.length)
+assert.equal(catalogStats.patterns, patternIndex.length)
+assert.equal(catalogStats.rules, ruleIndex.length)
+assert.equal(catalogStats.variants, catalogFamilies.length)
+const catalogNav = navGroups.flatMap(group => group.pages.map(page => page.slug))
+const grouped = catalogGroups.flatMap(group => group.slugs)
+assert.equal(new Set(grouped).size, catalogFamilies.length, "Catalog grouping loses or duplicates variants")
+assert.equal(grouped.length, catalogFamilies.length)
+const representedRules = new Set(catalogFamilies.flatMap(family => family.rules))
+assert.deepEqual([...representedRules].sort(), ruleIndex.map(rule => rule.id).sort())
+const representedPatterns = new Set(catalogRules.flatMap(rule => rule.examples.map(example => example.patternId)))
+assert.deepEqual([...representedPatterns].sort(), patternIndex.map(pattern => pattern.id).sort())
 for (const family of catalogFamilies)
-  for (const id of family.rules)
+  for (const id of family.rules) {
     assert(catalogRules.some((rule) => rule.id === id))
+    assert(catalogNav.includes(`catalog-${family.slug}`), `Missing variant navigation: ${family.slug}`)
+    const html = await readFile(new URL(`dist/docs/catalog-${family.slug}/index.html`, site), "utf8")
+    const rule = catalogRules.find(rule => rule.id === id)
+    for (const example of rule.examples) {
+      assert(html.includes(example.patternId), `Static route omits ${example.patternId}`)
+      assert(html.includes(example.source), `Static route omits ${example.source}`)
+    }
+  }
+for (const page of pages) {
+  for (const section of page.sections) {
+    for (const link of section.links ?? []) {
+      if (!link.href.startsWith("/docs/")) continue
+      const [slug, anchor] = link.href.slice(6).split("#")
+      const destination = pageMap.get(slug)
+      assert(destination, `Broken guide link: ${link.href}`)
+      if (anchor) assert(destination.sections.some(section => section.id === anchor), `Broken guide anchor: ${link.href}`)
+    }
+  }
+}
+const cursor = pageMap.get("cursor-agent")
+assert(cursor && catalogNav.includes(cursor.slug), "Missing Cursor Agent guide")
+const cursorStages = cursor.sections.map(section => section.id)
+assert(cursorStages.indexOf("search") < cursorStages.indexOf("github"))
+assert(cursorStages.indexOf("github") < cursorStages.indexOf("zip"))
+const cursorImport = cursor.sections.find(section => section.id === "github").code
+for (const step of ["Add Marketplace", "Import from GitHub", "Repository URL: https://github.com/EnzoCaetano015/Archbase", "Scope: User", "Personal → Archbase Agent → Install"])
+  assert(cursorImport.includes(step), `Missing Cursor import step: ${step}`)
+const cliText = JSON.stringify(pageMap.get("cli"))
+for (const option of ["--verbose", "--debug", "--include", "--ignore", "--no-history", "--history", "--target", "--json", "arc mcp cursor"])
+  assert(cliText.includes(option), `Missing CLI documentation: ${option}`)
 let count = 0
 for (const rule of catalogRules) {
   await stat(new URL(rule.source, root))

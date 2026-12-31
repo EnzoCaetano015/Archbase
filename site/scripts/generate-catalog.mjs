@@ -16,11 +16,13 @@ for (const entry of rules.rules) {
   const rule = parse(await read(rulePath))
   if (rule.id !== entry.id) throw new Error(`RuleID mismatch: ${rulePath}`)
   const examples = []
+  const references = new Set()
   for (const id of [...new Set(rule.scopes.map((scope) => scope.pattern))]) {
     const item = patterns.get(id)
     if (!item) throw new Error(`Unknown PatternID ${id} in ${rulePath}`)
     const manifestPath = `registry/${item.path}/manifest.yaml`
     const manifest = parse(await read(manifestPath))
+    if (manifest.metadata?.reference) references.add(manifest.metadata.reference)
     for (const file of manifest.structure.files) {
       const source = `registry/${item.path}/${file.source}`
       let text
@@ -47,7 +49,11 @@ for (const entry of rules.rules) {
       })
     }
   }
+  const notes = await read(`registry/rules/${entry.path}/README.md`)
+  const adaptations = notes.match(/## Distinctions and adaptations\r?\n\r?\n([\s\S]*?)(?=\r?\n## |$)/)?.[1].trim() ?? ""
   documents.push({
+    reference: [...references].join(", "),
+    adaptations,
     id: rule.id,
     name: rule.name,
     description: rule.description,

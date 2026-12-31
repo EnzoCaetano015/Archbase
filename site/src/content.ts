@@ -49,21 +49,13 @@ const navSpec: Array<[
             ["CLI & registries", "cli"],
             ["Agent instructions", "agents"],
             ["Read-only MCP", "mcp-setup"],
+            ["Cursor Agent", "cursor-agent"],
         ],
     ],
     [
         "Catalog",
         [
             ["Overview", "catalog"],
-            ["Next.js", "catalog-nextjs"],
-            ["React", "catalog-react"],
-            ["NestJS", "catalog-nestjs"],
-            ["Flutter", "catalog-flutter"],
-            ["Spring Boot", "catalog-spring-boot"],
-            [".NET", "catalog-dotnet"],
-            ["FastAPI", "catalog-fastapi"],
-            ["Astro", "catalog-astro"],
-            ["Discord.js", "catalog-discordjs"],
         ],
     ],
     ["Skills", [["Skills & availability", "skills"]]],
@@ -75,10 +67,6 @@ const navSpec: Array<[
         ],
     ],
 ];
-export const navGroups: NavGroup[] = navSpec.map(([title, pages]) => ({
-    title,
-    pages: pages.map(([pageTitle, slug]) => ({ title: pageTitle, slug })),
-}));
 const basePages: DocPage[] = [
     {
         slug: "introduction",
@@ -95,7 +83,7 @@ const basePages: DocPage[] = [
             {
                 id: "four-parts",
                 title: "Four complementary parts",
-                body: "The CLI installs, queries, and manages patterns and rules. The public catalog provides references for supported stacks. The read-only MCP exposes resolved architecture context. Skills add guided workflows for orientation, auditing, planning, and review.",
+                body: "The CLI manages patterns and rules, diagnoses configuration, verifies explicit checks and plans migrations. The public catalog provides independent architecture references. The standard MCP exposes read-only context; the dedicated Cursor Agent stages changes for trusted confirmation. Skills add guided orientation, audit, planning and review workflows.",
             },
             {
                 id: "what-it-is-not",
@@ -664,6 +652,32 @@ export const catalogFamilies = [
         rules: ["architecture/discordjs-music-bot@1"],
     },
 ];
+export const catalogGroups = [
+    { title: "Web & APIs", slugs: ["nextjs", "react", "nestjs", "spring-boot", "dotnet", "fastapi", "astro", "discordjs"] },
+    { title: "Flutter", slugs: ["flutter", "flutter-layered-states", "flutter-actions-mvvm", "flutter-riverpod-mvvm", "flutter-tdd-clean"] },
+    { title: "Go", slugs: ["go-book-clean", "go-feature-clean", "go-service-pattern", "go-realworld-clean", "go-clean-template"] },
+    { title: "PHP & Laravel", slugs: ["laravel-kanban-ddd", "laravel-hexagonal", "laravel-domain-ddd", "php-action-ddd", "php-cqrs-ddd"] },
+    { title: "R & analytics", slugs: ["r-shiny-quarto", "r-golem-showcase", "r-nhs-shiny", "r-targets-minimal", "r-targets-keras"] },
+    { title: "Rust & Tauri", slugs: ["tauri-v1-model", "tauri-v2-desktop", "tauri-v2-starter", "rust-tauri-generator"] },
+    { title: "React Native & Expo", slugs: ["rn-ignite-boilerplate", "rn-social-query", "rn-obytes-expo", "rn-mattermost-offline", "expo-examples-collection"] },
+    { title: "Swift & iOS", slugs: ["swift-tca-features", "swiftui-service-mvvm", "swift-combine-clean", "swift-viper-swinject", "swift-architecture-comparison"] },
+];
+export const catalogStats = {
+    variants: catalogFamilies.length,
+    rules: catalogDocuments.length,
+    patterns: new Set(catalogDocuments.flatMap(rule => rule.examples.map(example => example.patternId))).size,
+    examples: catalogDocuments.reduce((count, rule) => count + rule.examples.length, 0),
+};
+export const navGroups: NavGroup[] = navSpec.flatMap(([title, items]) => [
+    { title, pages: items.map(([pageTitle, slug]) => ({ title: pageTitle, slug })) },
+    ...(title === "Catalog" ? catalogGroups.map(group => ({
+        title: `Catalog · ${group.title}`,
+        pages: group.slugs.map(slug => {
+            const family = catalogFamilies.find(family => family.slug === slug)!;
+            return { title: family.name, slug: `catalog-${slug}` };
+        }),
+    })) : []),
+]);
 const catalogPages: DocPage[] = catalogFamilies.map((family) => ({
     slug: `catalog-${family.slug}`,
     title: family.name,
@@ -672,6 +686,13 @@ const catalogPages: DocPage[] = catalogFamilies.map((family) => ({
     source: "registry/rules/index.yaml",
     sections: [
         { id: "scope", title: "Scope and organization", body: family.focus },
+        ...catalogDocuments.filter(rule => family.rules.includes(rule.id)).map(rule => ({
+            id: `reference-${rule.id.replace(/[^a-z0-9-]/g, "-")}`,
+            title: rule.name,
+            body: rule.adaptations || rule.description,
+            callout: rule.reference ? `Source reference: ${rule.reference}. This is a structural adaptation, not a complete application installer.` : undefined,
+            links: [{ label: "Source evidence, adaptations and adoption limits", href: rule.notesUrl }],
+        })),
         {
             id: "variants",
             title: "Available architecture rules",
@@ -1012,13 +1033,13 @@ const simple: Record<string, {
         ],
     },
     catalog: {
-        description: "Fourteen public architecture rules across nine stack families.",
+        description: `${catalogStats.patterns} patterns, ${catalogStats.rules} architecture rules and ${catalogStats.examples} examples across ${catalogStats.variants} independent family and variant entries.`,
         source: "registry/rules/index.yaml",
         sections: [
             {
                 id: "scope",
                 title: "Catalog scope",
-                body: "The official catalog contains patterns and architecture references—not complete applications or product boilerplates.",
+                body: `The offline catalog contains ${catalogStats.patterns} patterns, ${catalogStats.rules} rules and ${catalogStats.examples} source examples across ${catalogStats.variants} family and variant entries. Browse by technology, then select a compatible architecture. Patterns describe code structure; rules describe responsibilities and dependency boundaries.`,
             },
             {
                 id: "selection",
@@ -1246,6 +1267,7 @@ const concepts = merge("concepts", "Patterns, rules & scopes", "Guides", "docs/w
     "workspace-layout",
     "typed-markdown",
 ]);
+concepts.description = "Understand patterns, architecture rules, directory scopes and local typed examples.";
 concepts.sections = [
     {
         id: "patterns",
@@ -1281,6 +1303,13 @@ concepts.sections = [
             { label: "Workspace contract", href: sourceRoot + "docs/workspace.md" },
         ],
     },
+    {
+        id: "languages",
+        title: "Typed source languages",
+        body: "Preserve the original code extension and use exactly one matching fenced block. Installation keeps the Markdown document; MCP returns extracted code and its language. PHP uses php, R/r uses r, Rust uses rust and Swift uses swift. Flutter references contain Dart source only. Dependency manifests, generated files and platform assets are consumer setup.",
+        code: "Item.php.md → php\nanalysis.R.md → r\ncommand.rs.md → rust\nItem.swift.md → swift\nitems_screen.dart.md → dart\nFeed.tsx.md → tsx",
+        language: "text",
+    },
 ];
 const cli = merge("cli", "CLI & registries", "Guides", "docs/terminal-ui.md", [
     "terminal-ui",
@@ -1288,17 +1317,41 @@ const cli = merge("cli", "CLI & registries", "Guides", "docs/terminal-ui.md", [
     "rule-commands",
     "registry-configuration",
 ]);
+cli.description = "Manage patterns, rules and registries, diagnose configuration, verify checks and plan migrations.";
 cli.sections = [
-    { id: "doctor", title: "Read-only configuration diagnostics", body: "arc doctor checks workspace scopes, local bundles, owned rules and active agent indices offline. It reports an unconfigured workspace as a warning and identifies blocked checks.", code: "arc doctor\narc doctor --json\narc doctor --project-root /absolute/path/to/project --json", language: "bash", links: [{ label: "Doctor checks, safety and exit codes", href: sourceRoot + "docs/doctor.md" }] },
+    { id: "doctor", title: "Read-only configuration diagnostics", body: "arc doctor checks workspace scopes, local bundles, origins, owned rules and active agent indices offline without repairs or registry fetches. A missing workspace is a warning. Use --verbose (or -v) for IDs, reasons and recommendations; --json takes priority. Blocked reads and budgets can produce partial results. Exit codes: 0 complete without errors (warnings allowed), 1 configuration errors, 2 invalid invocation/root, 3 partial inspection, 130 cancelled.", code: "arc doctor\narc doctor --verbose\narc doctor -v\narc doctor --project-root /absolute/path/to/project --json", language: "bash", links: [{ label: "Doctor checks, safety and exit codes", href: sourceRoot + "docs/doctor.md" }] },
     {
         id: "verify",
-        title: "Architecture verification and migration",
-        body: "arc verify checks explicit rules offline and reports conformity and coverage separately. Complete scans save local history by default. Use --no-history to disable it. arc migrate plan proposes steps against a selected architecture without editing the project.",
-        code: "arc verify\narc verify --list\narc verify --file internal/domain/order.go --json\narc verify --history\narc migrate plan --target current",
+        title: "Verify architecture offline",
+        body: "arc verify applies explicit executable checks to files selected by scopes, active patterns and matching rules. --list shows individual violations; --debug explains rule selection, exclusions and budgets. Use --file for one project-relative file and --include/--ignore to filter a scan. Both diagnostics default to the invocation directory; --project-root selects another workspace.",
+        code: "arc verify\narc verify --list\narc verify --debug\narc verify --file internal/domain/order.go --json\narc verify --include 'internal/**' --ignore '**/*_test.go' --no-history",
         language: "bash",
         links: [{ label: "Checks, history and migration planning", href: sourceRoot + "docs/verify.md" }],
     },
-
+    {
+        id: "checks",
+        title: "Executable checks and measurable coverage",
+        body: "Textual architecture rules guide agents; they do not become automatic checks. Add checks to a version 1 rule: path matches a project-relative path glob, name matches a filename glob, required-file requires an exact project-relative file and go-import forbids a Go package and its subpackages. Each check needs a unique ID, severity and files glob. Coverage is fully evaluated files divided by discovered files after exclusions. Conformity is fully conforming files divided by fully evaluated files. A zero denominator is null, not a perfect score. Partial files retain confirmed findings but stay outside the conformity denominator.",
+        code: "checks:\n  - id: no-storage\n    kind: go-import\n    severity: high\n    files: internal/domain/**/*.go\n    value: example.com/app/storage",
+        language: "yaml",
+        callout: "This is a checks fragment for an existing valid rule. If nothing is evaluated, use --debug to inspect scopes, matching rules with checks, file exclusions and read limits. Unsupported syntax or languages can be unassessed.",
+        links: [{ label: "Complete rule and executable check contract", href: sourceRoot + "docs/verify.md" }],
+    },
+    {
+        id: "history",
+        title: "History, JSON and exit codes",
+        body: "Completed project scans save up to 100 records in .archbase/.verify/. Add that generated directory to your Git ignore file. --no-history disables saving and comparisons; single-file scans, partial scans and plans do not save history. --history reads previous scans separately from scan options. Criteria changes can reset the compatible baseline. Verification and migration exit codes: 0 complete without violations or no applicable checks, 1 complete with violations, 2 invalid invocation/root/configuration, 3 partial, 130 cancelled. JSON goes to stdout and warnings to stderr.",
+        code: "arc verify --history\narc verify --history --json\narc verify --no-history --json",
+        language: "bash",
+    },
+    {
+        id: "migration",
+        title: "Plan an architecture migration",
+        body: "arc migrate plan proposes steps without editing the project. The default target is current and requires an unambiguous workspace. --target can select another local project root supplying the target architecture. The plan records evidence, dependencies, risks, checkpoints and validation steps; review these before changing source. Target selection is separate from downloading a catalog or applying changes.",
+        code: "arc migrate plan\narc migrate plan --target current\narc migrate plan --target /projects/target-project --json\narc migrate plan --project-root /projects/source-project --target /projects/target-project --json",
+        language: "bash",
+        links: [{ label: "Migration and result contract", href: sourceRoot + "docs/verify.md" }],
+    },
     {
         id: "terminal",
         title: "Interactive or plain",
@@ -1323,8 +1376,8 @@ cli.sections = [
     {
         id: "registry",
         title: "Embedded and public Git catalogs",
-        body: "The embedded catalog works offline. To use a public Git registry, set --registry-ref to a branch or a reviewed tag. Archbase caches the checkout and reports invalid catalogs.",
-        code: "arc --registry-url https://github.com/EnzoCaetano015/Archbase.git --registry-ref v0.12.4 --registry-subdir registry rules list",
+        body: "The embedded catalog works offline. For the v0.13.0 catalog, pin that reviewed tag; main follows repository changes. Public Git registries support --registry-url, --registry-ref, --registry-subdir, --registry-cache-dir (absolute path) and --registry-ttl (default 15m). Cached checkouts are validated, and refresh failures can report stale-cache warnings. Local customizations keep precedence. Registry authentication remains outside the supported workflow.",
+        code: "arc --registry-url https://github.com/EnzoCaetano015/Archbase.git --registry-ref v0.13.0 --registry-subdir registry rules list\narc --registry-url https://github.com/EnzoCaetano015/Archbase.git --registry-ref main --registry-subdir registry --registry-ttl 30m rules list",
         language: "bash",
         links: [
             {
@@ -1336,7 +1389,10 @@ cli.sections = [
     {
         id: "help",
         title: "Version-specific help",
-        body: "Use --help in your installed release for exact flags. Source builds include arc doctor, arc verify and arc migrate plan. Updates are covered under Installation & updates.",
+        body: "Use the help shipped with your installed release for exact flags and command availability. The Cursor Agent uses the dedicated arc mcp cursor server; the standard arc mcp serve server stays read-only. Installation & updates covers arc update and arc version.",
+        code: "arc --help\narc doctor --help\narc verify --help\narc migrate plan --help\narc mcp cursor --help",
+        language: "bash",
+        links: [{ label: "Cursor Agent installation and reviewed changes", href: "/docs/cursor-agent" }],
     },
 ];
 const agents = merge("agents", "Agent instructions", "Guides", "docs/rules.md", ["agent-integrations"]);
@@ -1358,6 +1414,7 @@ agents.sections = [
         title: "Preservation and compatibility",
         body: "Identical owned documents are reused; changed owned documents require --overwrite. Foreign files and collisions are refused. Removal preserves external content and native entry files. Native rule export support does not certify every skill in that host.",
     },
+    { id: "cursor-plugin", title: "Cursor plugin installation", body: "Exporting a Cursor rules index does not install Archbase Agent. To use reviewed project changes from chat, install the dedicated plugin: search the marketplace first, import the GitHub marketplace if absent, and use the release ZIP only if needed.", links: [{ label: "Cursor Agent installation and confirmation workflow", href: "/docs/cursor-agent" }] },
 ];
 const installation = originalMap.get("installation")!;
 installation.title = "Installation & updates";
@@ -1376,17 +1433,37 @@ installation.sections.push({
 });
 installation.sections[1].callout =
     "macOS and Windows remain unsigned previews. Verify checksums and respect OS protections; do not bypass them.";
+installation.sections.push({ id: "cursor-plugin", title: "Install the Cursor plugin", body: "Archbase Agent uses a pinned runtime and does not require a separate CLI installation. Search for Archbase Agent in Cursor, fall back to GitHub marketplace import, then use the release ZIP if import fails.", links: [{ label: "Step-by-step Cursor Agent installation", href: "/docs/cursor-agent" }] });
 const mcp = merge("mcp-setup", "Read-only MCP", "Guides", "docs/mcp.md", [
     "mcp-setup",
     "mcp-tools",
 ]);
 mcp.sections = mcp.sections.filter((section) => section.id !== "mcp-tools-boundaries");
+mcp.sections.push({ id: "cursor-agent", title: "Dedicated Cursor Agent", body: "arc mcp serve remains read-only. The separate arc mcp cursor server supports staged changes only through an explicit single-use Cursor confirmation tied to the reviewed diff and unchanged workspace. Exporting Cursor rule instructions does not install that plugin.", links: [{ label: "Install and use Archbase Agent for Cursor", href: "/docs/cursor-agent" }] });
+const cursorAgent: DocPage = {
+    slug: "cursor-agent",
+    title: "Archbase Agent for Cursor",
+    description: "Install the Cursor plugin, inspect architecture and review explicit project changes through the dedicated MCP server.",
+    group: "Guides",
+    source: "docs/cursor-agent.md",
+    sections: [
+        { id: "requirements", title: "Requirements and scope", body: "Use one local project with Node.js 22+ on PATH, system tar, local stdio MCP and Cursor confirmation forms. Git is needed for the optional pre-push guard. Linux is the official platform; macOS and Windows are unsigned previews. The launcher downloads the pinned runtime on first use and verifies its digest and executable version; cached use works offline." },
+        { id: "search", title: "1. Search the plugin marketplace", body: "Open Cursor's plugin marketplace and search for Archbase Agent. If an installable result is available, select it and install. Archbase Agent does not currently have an approved public marketplace listing; do not depend on finding it in search. If it does not appear, import the GitHub marketplace using the next steps.", code: "Ctrl + Shift + P\nOpen Customize\nPlugins\nBrowse Marketplace\nSearch: Archbase Agent", language: "text" },
+        { id: "github", title: "2. Fallback: import the GitHub marketplace", body: "If search does not show the plugin, use Add Marketplace and import the repository below with User scope. After importing, open Personal, select Archbase Agent and choose Install. This imports the repository marketplace; it does not imply public marketplace approval.", code: "Ctrl + Shift + P\nOpen Customize\nPlugins\nBrowse Marketplace\nAdd Marketplace\nImport from GitHub\nRepository URL: https://github.com/EnzoCaetano015/Archbase\nScope: User\nImport\nPersonal → Archbase Agent → Install", language: "text", links: [{ label: "Archbase GitHub repository", href: "https://github.com/EnzoCaetano015/Archbase" }] },
+        { id: "zip", title: "3. Last fallback: install the release ZIP", body: "If GitHub marketplace import or installation fails, download archbase-agent_<tag>_cursor.zip and its .zip.sha256 file from the same GitHub release. Verify SHA-256, then extract the package into the local Cursor plugins directory. The resulting manifest must be archbase-agent/.cursor-plugin/plugin.json below that directory. Reload Cursor after extraction.", code: "macOS/Linux: ~/.cursor/plugins/local/\nWindows: %USERPROFILE%\\.cursor\\plugins\\local\\\nManifest: archbase-agent/.cursor-plugin/plugin.json", language: "text", links: [{ label: "Release ZIPs and matching checksums", href: "https://github.com/EnzoCaetano015/Archbase/releases/latest" }] },
+        { id: "connect", title: "Connect one project", body: "Reload Cursor and open one local project. Under Customize → MCPs, check that exactly one archbase-agent source is active; disable duplicate test servers. Compare list_project_scopes with the root .archbase/scopes.yaml, then ask the agent to propose a setup. Remote or multi-root workspaces require choosing a separate local folder.", code: "arc mcp cursor --project-root /absolute/path/to/project\narc mcp cursor --project-root /absolute/path/to/project --plugin", language: "bash", callout: "These commands identify the dedicated server. The installed plugin starts its pinned runtime for you. --plugin requires the Cursor workspace hook on each tool call and enables local alerts; do not replace it with the standard read-only server." },
+        { id: "review", title: "Preview, confirm and apply", body: "preview_change stages a diff in a temporary workspace. Review the project, paths and complete diff, then approve through the trusted Cursor confirmation form. apply_change accepts only the review ID: it is session-bound, single-use and expires after five minutes; refusal consumes it. The server rechecks workspace inputs under the project lock. Changed inputs, missing forms, timeout or cancellation block the write. Chat approval alone cannot authorize it. Read the verification result separately from the write result.", code: '{"action":"setup","scope":"src/pages","pattern":"next/page@1234","rule":"architecture/next-modular@1","name":"pages-standard"}', language: "json", callout: "This is an example preview_change request, not an automatically applied setup. No project change is authorized by installing the plugin." },
+        { id: "operations", title: "Available operations", body: "Read tools include architecture_catalog, search_patterns, get_pattern, list_project_scopes, resolve_pattern, get_pattern_files and get_scope_rules. verify_architecture, latest_diagnostics and plan_migration inspect and explain. Reviewed preview actions include setup; install/create/edit/remove_pattern; set/remove_scope; install/create/edit/remove_rule; correct; migrate; install_guard; and remove_guard. correct and migrate use one file with a unique exact before text and an after replacement. Ambiguous matches fail. Removing a scope preserves its bundle; removing an active pattern requires clearing references." },
+        { id: "monitoring", title: "Monitoring and optional Git guard", body: "While connected, the server checks metadata every two seconds. New violations after the first scan can trigger alerts; latest_diagnostics returns the latest in-memory result. Monitoring skips history. ARCHBASE_NOTIFY=0 silences desktop alerts; ARCHBASE_WATCH=0 disables background checks and hooks. Restart Cursor after environment changes. The optional pre-push guard inspects the local working tree and blocks violations or incomplete scans. Review install_guard/remove_guard through Cursor. Uninstall the guard before removing the plugin, and reinstall it against the pinned runtime after updating.", links: [{ label: "Guard behavior and deliberate exceptions", href: sourceRoot + "docs/cursor-agent.md#monitoring-and-git-guard" }] },
+        { id: "troubleshooting", title: "Troubleshooting and updates", body: "For missing tools or workspace_mismatch, reopen the intended local folder and reload archbase-agent under Customize → MCPs. A missing confirmation form requires a client with form support. An expired or changed review needs a new preview. For checksum or download failures, check runtime.json, release availability and permissions; discard failed downloads. If verification evaluates nothing, inspect scopes and executable checks. Install the newer plugin package to update it; restarting an old pinned plugin does not update its runtime automatically.", links: [{ label: "Full Cursor Agent guide", href: sourceRoot + "docs/cursor-agent.md" }, { label: "Verification and check coverage", href: "/docs/cli#checks" }] },
+    ],
+};
 const project = merge("project", "Project & privacy", "Reference", "docs/privacy.md", ["privacy", "release-integrity", "contributing", "releases"]);
 project.sections = [
     {
         id: "privacy-local-first",
         title: "Local data and privacy",
-        body: "Archbase has no accounts, telemetry, analytics, crash-report collection or background update requests. It contacts the network only for explicit installer/update or configured registry operations. Hosting providers have their own logs and policies. Your agent/provider processes supplied context separately.",
+        body: "Archbase has no accounts, telemetry, analytics, crash-report collection or background update checks. Network access is used for installer/update operations, configured Git registries and the Cursor plugin's first-use pinned runtime download. Cursor monitoring checks local project metadata while connected. Hosting providers have their own logs and policies. Your agent/provider processes supplied context separately.",
         links: [{ label: "Privacy policy", href: sourceRoot + "docs/privacy.md" }],
     },
     {
@@ -1425,6 +1502,7 @@ export const pages: DocPage[] = [
     cli,
     agents,
     mcp,
+    cursorAgent,
     originalMap.get("catalog")!,
     ...catalogPages,
     originalMap.get("skills")!,

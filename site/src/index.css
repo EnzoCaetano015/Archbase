@@ -379,3 +379,5 @@ footer a:hover { color: var(--accent-text); }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+.catalog-groups { display: grid; gap: 2rem; }
+.catalog-group > h3 { margin: 0 0 1rem; }

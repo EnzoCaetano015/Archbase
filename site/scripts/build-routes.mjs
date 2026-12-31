@@ -1,5 +1,5 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises"
-import { pages, skills, docAliases, catalogRules } from "../src/content.ts"
+import { pages, skills, docAliases, catalogRules, catalogFamilies } from "../src/content.ts"
 
 const output = new URL("../dist/", import.meta.url)
 const template = await readFile(new URL("index.html", output), "utf8")
@@ -15,7 +15,7 @@ const escape = (text) =>
 const sectionHTML = (section) =>
   `<section id="${escape(section.id)}"><h2>${escape(section.title)}</h2><p>${escape(section.body)}</p>${
     section.code ? `<pre><code>${escape(section.code)}</code></pre>` : ""
-  }${(section.links ?? []).map((link) => `<a href="${escape(link.href)}">${escape(link.label)}</a>`).join(" ")}</section>`
+  }${section.callout ? `<aside>${escape(section.callout)}</aside>` : ""}${(section.links ?? []).map((link) => `<a href="${escape(link.href)}">${escape(link.label)}</a>`).join(" ")}</section>`
 async function emit(route, title, description, content, canonical = route) {
   const directory = new URL(`${route.replace(/^\//, "")}/`, output)
   await mkdir(directory, { recursive: true })
@@ -40,23 +40,12 @@ async function emit(route, title, description, content, canonical = route) {
 }
 for (const page of pages) {
   let content = page.sections.map(sectionHTML).join("")
+  if (page.slug === "catalog") {
+    content += `<section><h2>Browse every family and variant</h2><ul>${catalogFamilies.map(family => `<li><a href="/docs/catalog-${escape(family.slug)}">${escape(family.name)}</a><p>${escape(family.focus)}</p></li>`).join("")}</ul></section>`
+  }
   if (page.slug.startsWith("catalog-")) {
-    const family = page.slug.slice(8)
-    const related = catalogRules.filter((rule) =>
-      (
-        ({
-          nextjs: ["next-"],
-          react: ["react-"],
-          nestjs: ["nestjs-"],
-          flutter: ["flutter-"],
-          "spring-boot": ["spring-boot-"],
-          dotnet: ["dotnet-"],
-          fastapi: ["python-"],
-          astro: ["astro-"],
-          discordjs: ["discordjs-"],
-        })[family] ?? []
-      ).some((prefix) => rule.id.startsWith(`architecture/${prefix}`)),
-    )
+    const family = catalogFamilies.find(family => page.slug === `catalog-${family.slug}`)
+    const related = catalogRules.filter(rule => family.rules.includes(rule.id))
     content += related
       .map(
         (rule) =>

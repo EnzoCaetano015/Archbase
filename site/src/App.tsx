@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { catalogFamilies, catalogRules, docAliases, navGroups, pageMap, pages, skills, sourceUrl, type DocPage, type Section, } from "./content";
+import { catalogFamilies, catalogGroups, catalogStats, catalogRules, docAliases, navGroups, pageMap, pages, skills, sourceUrl, type DocPage, type Section, } from "./content";
 const GITHUB = "https://github.com/EnzoCaetano015/Archbase";
 const INSTALL = "curl -fsSL https://archbase.caetanodev.com/install.sh | sh";
 type IconName = "search" | "sun" | "moon" | "menu" | "close" | "github" | "copy" | "check" | "arrow" | "external" | "terminal" | "book" | "layers";
@@ -412,7 +412,7 @@ function DocContent({ page }: {
           Edit this page on GitHub
           <Icon name="external" size={13}/>
         </a>
-        <span>Last reviewed November 4, 2026</span>
+        <span>Canonical sources linked above</span>
       </div>
       <PrevNext page={page}/>
     </article>);
@@ -522,8 +522,11 @@ function DocsPage({ slug, menuOpen, closeMenu, }: {
 function CatalogGrid({ compact = false }: {
     compact?: boolean;
 }) {
-    return (<div className={`catalog-grid ${compact ? "compact" : ""}`}>
-      {catalogFamilies.map((family) => (<Link href={`/docs/catalog-${family.slug}`} className="catalog-card" key={family.slug}>
+    return (<div className="catalog-groups">
+      {catalogGroups.map(group => <section className="catalog-group" key={group.title}>
+      <h3>{group.title}</h3>
+      <div className={`catalog-grid ${compact ? "compact" : ""}`}>
+      {group.slugs.map(slug => catalogFamilies.find(family => family.slug === slug)!).map((family) => (<Link href={`/docs/catalog-${family.slug}`} className="catalog-card" key={family.slug}>
           <div className="catalog-card-top">
             <span className="stack-mark">{family.name.slice(0, 2)}</span>
             <span>
@@ -538,6 +541,7 @@ function CatalogGrid({ compact = false }: {
             View architecture <Icon name="arrow" size={14}/>
           </span>
         </Link>))}
+      </div></section>)}
     </div>);
 }
 function Home() {
@@ -696,10 +700,10 @@ function Home() {
         <div className="section-heading">
           <div>
             <span className="section-index">03 / PUBLIC CATALOG</span>
-            <h2>Nine stack families. Fourteen rules.</h2>
+            <h2>{catalogStats.patterns} patterns. {catalogStats.rules} architecture rules.</h2>
           </div>
           <p>
-            Choose the architecture variant that fits. Variants are
+            Browse {catalogStats.variants} family and variant entries with {catalogStats.examples} source examples. Choose the architecture that fits. Variants are
             alternatives, never a cumulative checklist.
           </p>
         </div>

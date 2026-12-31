@@ -14,7 +14,7 @@ The embedded catalog works offline. Use the live indexes to find supported stack
 Pass global flags to the command that needs the remote. This example pins the public catalog to a release tag.
 
 ```sh
-arc --registry-url https://github.com/EnzoCaetano015/Archbase.git --registry-ref v0.12.4 --registry-subdir registry rules list
+arc --registry-url https://github.com/EnzoCaetano015/Archbase.git --registry-ref v0.13.0 --registry-subdir registry rules list
 ```
 
 | Flag | Value |
