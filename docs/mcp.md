@@ -1,18 +1,10 @@
-# Archbase MCP server
+# Read-only MCP
 
-This guide covers the six read-only tools of `arc mcp serve`. For the separate, explicitly authorized Cursor integration, see [Archbase Agent for Cursor](cursor-agent.md).
+Use `arc mcp serve` to give an agent access to a project's patterns and rules over stdio. For reviewed writes, use the separate [Cursor Agent](cursor-agent.md).
 
-The standard server uses stdio and starts from the `arc` binary:
+## Connect a client
 
-```bash
-arc mcp serve --project-root .
-```
-
-The global `--registry-*` flags apply to MCP exactly as they do to the other commands. A configured public Git registry has precedence over the embedded catalog, and a valid stale cache is reported through tool output warnings.
-
-## Client configuration
-
-Register the server in a compatible MCP client:
+Replace the project path with an absolute directory. The client starts `arc` and uses stdout for protocol messages.
 
 ```json
 {
@@ -25,22 +17,19 @@ Register the server in a compatible MCP client:
 }
 ```
 
-Use your project's absolute path, including a Windows path when applicable. The client launches `arc` and communicates over stdio; stdout is reserved for protocol messages. For a complete example with a public Git registry, see [Getting started](getting-started.md#5-connect-an-mcp-client).
-
-## Project boundary
-
-`--project-root` defaults to the current directory and must identify an existing regular directory. Relative tool paths are resolved from this root. Absolute paths are accepted only when they remain inside it. Traversal and symlinks in existing path components are rejected.
-
-All tools are read-only. They may refresh the existing Git registry cache, but they never install patterns, change scopes, export rules, or write generated code. Stdout is reserved for MCP protocol messages.
+The root defaults to the launch directory. Use a real directory and keep tool paths inside it. Traversal and symlinks are rejected. Add [registry flags](registry.md#git-sources) to the arguments for a public Git catalog.
 
 ## Tools
 
-- `search_patterns` searches ID, name, and description case-insensitively and returns deterministic pattern summaries.
-- `get_pattern` returns the validated manifest for a registry PatternID.
-- `resolve_pattern` selects the most specific directory scope from the root `.archbase/scopes.yaml`.
-- `get_pattern_files` accepts exactly one of `patternId` or `path` and returns every declared bundle file. UTF-8 content is returned as text; other bytes use base64.
-- `get_scope_rules` returns registry rules whose pattern association and glob match the resolved project path. A local pattern's recorded origin is considered.
-- `list_project_scopes` validates and lists every scope registered in the configured root's index.
+| Tool | Example arguments | Result |
+| --- | --- | --- |
+| `search_patterns` | `{"query":"page"}` | Case-insensitive matches by ID, name or description |
+| `get_pattern` | `{"patternId":"next/page@1234"}` | Validated registry manifest |
+| `resolve_pattern` | `{"path":"src/pages/Home.tsx"}` | Nearest active scope and pattern |
+| `get_pattern_files` | `{"path":"src/pages/Home.tsx"}` | Files from the resolved bundle |
+| `get_scope_rules` | `{"path":"src/pages/Home.tsx"}` | Rules matching the path and pattern or its origin |
+| `list_project_scopes` | `{}` | Validated scopes from the root index |
 
-Normal results use typed structured content and include `stale` and `warnings` where registry access is involved. Invalid arguments, missing IDs, missing scopes, corrupt bundles, and paths outside the project are returned as visible MCP tool errors so an agent can correct its request.
-`get_pattern_files` returns extracted source code, without Markdown fences, for `markdown-code` files. Its optional `language` field identifies the fence language; `source` retains the `.ts.md`/`.tsx.md`/`.cs.md` storage name and `destination` retains the logical source path. Raw binary files still use base64. Project-local customizations take precedence.
+For `get_pattern_files`, supply exactly one of `patternId` or `path`. Use a path for local edits. Typed Markdown returns code without fences and includes the language. Binary content uses base64.
+
+Tool errors identify invalid inputs, missing scopes or corrupt bundles. Registry results can include `stale` and `warnings`. A Git lookup may refresh the local cache. The tools leave project files untouched.

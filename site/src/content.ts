@@ -215,7 +215,7 @@ const basePages: DocPage[] = [
         title: "Patterns",
         description: "Patterns define how one type of code is structured.",
         group: "Core concepts",
-        source: "docs/concepts.md",
+        source: "docs/workspace.md",
         sections: [
             {
                 id: "definition",
@@ -320,7 +320,7 @@ const basePages: DocPage[] = [
         title: "Typed Markdown examples",
         description: "Keep compilable-looking references outside normal project compilation entries.",
         group: "Core concepts",
-        source: "docs/concepts.md",
+        source: "docs/workspace.md",
         sections: [
             {
                 id: "files",
@@ -610,7 +610,7 @@ const skillPages: DocPage[] = skills.map((skill) => ({
     title: skill.name,
     description: skill.summary,
     group: "Skills",
-    source: skill.slug === "architecture-starter" ? "docs/skills.md" : "docs/premium-skills.md",
+    source: "docs/skills.md",
     sections: [
         { id: "purpose", title: "Purpose", body: skill.summary },
         {
@@ -858,7 +858,7 @@ const simple: Record<string, {
     },
     skills: {
         description: "Compare open-source orientation with premium audit, planning, and review workflows.",
-        source: "docs/premium-skills.md",
+        source: "docs/skills.md",
         sections: [
             {
                 id: "open-source",
@@ -1038,7 +1038,7 @@ const merge = (slug: string, title: string, group: string, source: string, input
         .get(input)!
         .sections.map((item) => ({ ...item, id: `${input}-${item.id}` }))),
 });
-const concepts = merge("concepts", "Patterns, rules & scopes", "Guides", "docs/concepts.md", [
+const concepts = merge("concepts", "Patterns, rules & scopes", "Guides", "docs/workspace.md", [
     "patterns",
     "architecture-rules",
     "scopes-and-resolution",
@@ -1123,8 +1123,8 @@ cli.sections = [
     {
         id: "registry",
         title: "Embedded and public Git catalogs",
-        body: "The embedded catalog works offline. Explicit public Git registries can refresh a local cache. Pin --registry-ref to a reviewed tag/commit for reproducibility. Invalid registries fail visibly. Authentication remains outside the current scope.",
-        code: "arc --registry-url https://github.com/EnzoCaetano015/Archbase.git --registry-ref v0.8.0 --registry-subdir registry rules list",
+        body: "The embedded catalog works offline. To use a public Git registry, set --registry-ref to a branch or a reviewed tag. Archbase caches the checkout and reports invalid catalogs.",
+        code: "arc --registry-url https://github.com/EnzoCaetano015/Archbase.git --registry-ref v0.12.4 --registry-subdir registry rules list",
         language: "bash",
         links: [
             {
