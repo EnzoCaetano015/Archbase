@@ -1,7 +1,7 @@
 {
   "name": "archbase-agent",
   "displayName": "Archbase Agent",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Configure, verify and migrate local project architecture in Cursor.",
   "author": { "name": "Archbase contributors" },
   "homepage": "https://archbase.caetanodev.com",

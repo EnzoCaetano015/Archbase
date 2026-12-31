@@ -1,5 +1,6 @@
 {
   "tag": "v0.12.3",
+  "requiresProjectRoot": true,
   "assets": {
     "arc_v0.12.3_linux_amd64.tar.gz": "4c565442139fc72c0d1c610a2745358d913bf1ade6e5307cf6ef4f048d09f289",
     "arc_v0.12.3_linux_arm64.tar.gz": "3a1805b56e53fde2914fe5720e612f2b3d81df1aa31ff9377b219d204d227f74",

@@ -152,7 +152,10 @@ export async function workspaceRoot(value) {
   return root
 }
 
+export async function runtimeLock() {
+  return JSON.parse(await readFile(new URL("../runtime.json", import.meta.url), "utf8"))
+}
+
 export async function runtime(offline = false) {
-  const lock = JSON.parse(await readFile(new URL("../runtime.json", import.meta.url), "utf8"))
-  return provision(lock, { offline })
+  return provision(await runtimeLock(), { offline })
 }

@@ -1,6 +1,8 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { spawnSync } from "node:child_process"
+import { mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises"
+import { fileURLToPath } from "node:url"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { pack, runtimeLock } from "../package.mjs"
@@ -61,6 +63,22 @@ test("package pins all six release archives and refuses an incomplete manifest",
     assert.equal(await workspaceRoot(parent.slice(0, 3) + parent), parent)
     await assert.rejects(workspaceRoot("//server/share"))
   }
+})
+
+test("the workspace hook requires a single local root and replaces supplied arguments", async t => {
+  const root = await realpath(await directory(t))
+  function hook(workspace_roots) {
+    const result = spawnSync(process.execPath, [fileURLToPath(new URL("../scripts/workspace.mjs", import.meta.url))], {
+      input: JSON.stringify({ workspace_roots, tool_input: { _archbaseWorkspace: "other", ruleId: "demo" } }),
+      encoding: "utf8",
+    })
+    assert.equal(result.status, 0, result.stderr)
+    return JSON.parse(result.stdout)
+  }
+  for (const roots of [undefined, [], [root, root], ["."]]) {
+    assert.equal(hook(roots).permission, "deny")
+  }
+  assert.deepEqual(hook([root]).updated_input, { _archbaseWorkspace: root, ruleId: "demo" })
 })
 
 test("first use rejects a mismatched archive and offline use cannot download", async t => {

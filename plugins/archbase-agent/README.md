@@ -6,9 +6,9 @@ Configure project architecture from chat, inspect the active patterns and rules,
 
 1. Search for **Archbase Agent** in Cursor's plugin marketplace. If it is absent, use **Ctrl + Shift + P → Open Customize → Plugins → Browse Marketplace → Add Marketplace → Import from GitHub**, enter `https://github.com/EnzoCaetano015/Archbase`, select **Scope: User**, then **Import → Personal → Archbase Agent → Install**. The public marketplace listing is not currently approved. If repository import fails, use the [release ZIP and matching checksum](https://github.com/EnzoCaetano015/Archbase/releases/latest). Follow the [installation guide](https://github.com/EnzoCaetano015/Archbase/blob/main/docs/cursor-agent.md) for extraction and connection steps.
 2. Ensure Node.js 22 or later and `tar` are available. Linux is the official platform. Windows and macOS are unsigned previews. The optional pre-push guard requires Git.
-3. Open **Customize → MCPs** and check that `archbase-agent` is connected. Start a new chat and ask “Show the patterns and rules available for this project.”
+3. Open **Customize → MCPs** and check that `archbase-agent` is connected. The server can start before a project is selected. Choose one local folder in **Open Workspace** and ask “Show the patterns and rules available for this project.”
 
-Try “Configure this project with Archbase” or “Verify this project and explain the violations.” To plan a migration, ask for a comparison with a target pattern and rule. Review the diff and the project path in the confirmation form before approving a change. If the server points to another folder, cancel and reload it in the intended window.
+Try “Configure this project with Archbase” or “Verify this project and explain the violations.” To plan a migration, ask for a comparison with a target pattern and rule. Review the diff and the project path in the confirmation form before approving a change. After switching projects, request a new preview.
 
 ## Runtime and permissions
 

@@ -37,17 +37,13 @@ The ZIP should place the manifest at `archbase-agent/.cursor-plugin/plugin.json`
 
 ### Connect the plugin
 
-In the Agent Window, use **Open Workspace** to select one local project. If the chat shows **Start from scratch**, select the project before checking the MCP connection.
+The Archbase Agent 0.2 release ZIP connects and lists its tools even when the Agent Window shows **Start from scratch**. Use **Open Workspace** to select one local project. The first tool call picks up that folder automatically. Switching projects takes effect on the next call and invalidates pending reviews.
 
 1. Check **Customize → MCPs** for one active `archbase-agent` source. Disable duplicate test servers.
 2. Allow the first runtime download. The launcher verifies the pinned digest and executable version from `runtime.json` and caches the binary under `~/.archbase-cursor/<tag>-<os>-<arch>/`. Later use works offline.
 3. Start a chat and compare `list_project_scopes` with the project's `.archbase/scopes.yaml`. Ask the agent to propose a setup for your project.
 
-If the output says `Open a single local workspace in Cursor`, the launcher could not resolve the project directory. Select the folder and reload `archbase-agent` in that window. If the Windows Agent Window still passes a literal `${workspaceFolder}`, fully exit Cursor and run this command in PowerShell 7.4 or later from the project directory. The variable applies only to the child process. Restart Cursor for a different project.
-
-```powershell
-Start-Process -FilePath "$env:LOCALAPPDATA\Programs\cursor\Cursor.exe" -ArgumentList '--glass' -Environment @{ workspaceFolder = (Get-Location).Path }
-```
+If an older plugin reports `Open a single local workspace in Cursor`, update the plugin and its bundled runtime together. Use the release ZIP for the matching version.
 
 Linux is official. macOS and Windows use [unsigned previews](installation.md).
 
@@ -66,7 +62,7 @@ flowchart LR
   Guard[Optional Git pre-push] --> Audit
 ```
 
-- The workspace hook supplies the active window's root. The server rejects a missing or mismatched root before processing a call.
+- The workspace hook supplies the active window's root on every call. Missing, remote and multi-root workspaces block project operations. With an explicit `--project-root`, the server also rejects a different root.
 - `preview_change` prepares a diff in a temporary workspace. Check the project, paths and complete diff.
 - `apply_change` takes only the review ID. The ID is single-use, tied to the session and expires after five minutes. A refusal consumes it.
 - Approve only through the trusted Cursor form. Chat text and tool settings cannot authorize a write. Use the plugin's server with a trusted client.
@@ -116,8 +112,8 @@ For a deliberate exception, use `ARCHBASE_SKIP_VERIFY=1 git push` in a POSIX she
 
 | Symptom | Action |
 | --- | --- |
-| Workspace unavailable | Use **Agents Window → Customize**, then reopen the project in the editor. |
-| `workspace_mismatch` or missing tools | Open the intended folder and reload `archbase-agent` under **Customize → MCPs**. |
+| Workspace unavailable or `workspace_mismatch` | Select one local folder in **Open Workspace** and retry the tool. |
+| Missing tools | Check the connection under **Customize → MCPs** and reload `archbase-agent`. |
 | Missing runtime or failed checksum | Check the package's `runtime.json`, release availability and permissions. Discard failed downloads. |
 | No approval form | Check client form support and reopen the project. |
 | Stale review | Request a new preview after edits or restart. |

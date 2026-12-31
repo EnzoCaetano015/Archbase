@@ -79,18 +79,18 @@ test("packaged agent, confirmation, restart, verification and pre-push", {
     }
   }
   async function start() {
-    server = spawn(process.execPath, [join(plugin, "scripts", "launch.mjs"), root], {
-      cwd: root, env, stdio: ["pipe", "pipe", "inherit"], windowsHide: true,
+    server = spawn(process.execPath, [join(plugin, "scripts", "launch.mjs"), "${workspaceFolder}"], {
+      cwd: parent, env, stdio: ["pipe", "pipe", "inherit"], windowsHide: true,
     })
     lines = createInterface({ input: server.stdout })[Symbol.asyncIterator]()
     await request("initialize", { protocolVersion: "2025-06-18", capabilities: { elicitation: { form: {} } }, clientInfo: { name: "test", version: "1" } })
     send({ method: "notifications/initialized" })
   }
-  async function tool(name, args, approve = false) {
+  async function tool(name, args, approve = false, workspace = root) {
     const hook = spawnSync(process.execPath, [join(plugin, "scripts", "workspace.mjs")], {
       cwd: root, env, encoding: "utf8", timeout: 10000,
       input: JSON.stringify({
-        workspace_roots: [process.platform === "win32" ? root.slice(0, 3) + root : root],
+        workspace_roots: [process.platform === "win32" ? workspace.slice(0, 3) + workspace : workspace],
         tool_name: `MCP:${name}`,
         tool_input: Object.keys(args).length ? args : undefined,
       }),
@@ -122,11 +122,21 @@ test("packaged agent, confirmation, restart, verification and pre-push", {
   }
   const edit = { hook_event_name: "postToolUse", tool_name: "Write", tool_input: { file_path: source } }
   await start()
-  for (const args of [{}, { _archbaseWorkspace: remote }]) {
+  const available = await request("tools/list", {})
+  assert.ok(available.tools.some(tool => tool.name === "list_project_scopes"))
+  for (const args of [{}, { _archbaseWorkspace: "." }, { _archbaseWorkspace: join(root, "missing") }]) {
     const rejected = await request("tools/call", { name: "list_project_scopes", arguments: args })
     assert.equal(rejected.isError, true)
     assert.equal(JSON.parse(rejected.content[0].text).code, "workspace_mismatch")
   }
+  const scopes = await tool("list_project_scopes", { _archbaseWorkspace: remote })
+  assert.deepEqual(scopes.structuredContent.scopes, [])
+  const previous = await tool("preview_change", { action: "create_pattern", name: "demo", scope: "." })
+  const other = await tool("list_project_scopes", {}, false, remote)
+  assert.deepEqual(other.structuredContent.scopes, [])
+  const expired = await tool("apply_change", { reviewId: previous.structuredContent.reviewId }, true)
+  assert.equal(JSON.parse(expired.content[0].text).code, "approval_required")
+  await assert.rejects(readFile(join(root, ".archbase", "scopes.yaml")), /ENOENT/)
   await change({ action: "create_pattern", name: "demo", scope: "." }, false)
   await assert.rejects(readFile(join(root, ".archbase", "scopes.yaml")), /ENOENT/)
   await change({ action: "create_pattern", name: "demo", scope: "." })

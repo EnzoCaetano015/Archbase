@@ -55,6 +55,8 @@ go test ./internal/providers/cursor ./internal/mcp ./internal/diagnostics
 
 Before publishing a plugin update, compare the committed `runtime.json` with the release ZIP, update the manifest version and test approval and refusal in Cursor.
 
+The marketplace pin for v0.12.3 requires a project at startup. After publishing a runtime with deferred workspace selection, replace the marketplace `runtime.json` with the verified copy from the release ZIP. This removes `requiresProjectRoot` and enables startup without a project.
+
 ## Publish a stable release
 
 1. Open **Actions → Release → Run workflow** on `main`.

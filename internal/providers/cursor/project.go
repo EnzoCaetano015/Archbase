@@ -27,11 +27,20 @@ type Project struct {
 	rules    *rules.Resolver
 	version  string
 	plugin   bool
+	reviews  reviews
 	mu       sync.RWMutex
 	latest   *diagnostics.Verification
 }
 
 func New(ctx context.Context, root, version string) (*Project, error) {
+	project, err := newProject(version)
+	if err != nil {
+		return nil, err
+	}
+	return project.bind(ctx, root)
+}
+
+func (p *Project) bind(ctx context.Context, root string) (*Project, error) {
 	if root == "" || strings.HasPrefix(root, "\\\\") || strings.HasPrefix(root, "//") {
 		return nil, errors.New("select a single local workspace root")
 	}
@@ -49,6 +58,10 @@ func New(ctx context.Context, root, version string) (*Project, error) {
 		return nil, err
 	}
 	reader.Close()
+	return &Project{root: root, patterns: p.patterns, rules: p.rules, version: p.version, plugin: p.plugin}, nil
+}
+
+func newProject(version string) (*Project, error) {
 	catalog, err := registry.NewEmbeddedSource()
 	if err != nil {
 		return nil, err
@@ -65,7 +78,7 @@ func New(ctx context.Context, root, version string) (*Project, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Project{root: root, patterns: patterns, rules: resolver, version: version}, nil
+	return &Project{patterns: patterns, rules: resolver, version: version}, nil
 }
 
 func (p *Project) workspace(root string) (*workspace.Service, error) {
