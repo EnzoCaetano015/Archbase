@@ -209,7 +209,7 @@ func (s *workspaceState) selectProject(parent, callCtx context.Context, start *P
 		}
 		s.active = binding{}
 		if root == "" {
-			return nil, nil, errors.New("Select one local project in Cursor and retry.")
+			return nil, nil, errors.New("select one local project in Cursor and retry")
 		}
 		project, err := start.bind(callCtx, root)
 		if err != nil {
@@ -256,7 +256,7 @@ func (p *Project) Server(ctx context.Context) (*mcp.Server, error) {
 			if method == "tools/call" {
 				call, ok := req.(*mcp.CallToolRequest)
 				if !ok {
-					return toolFailure("workspace_mismatch", errors.New("Invalid tool request")), nil
+					return toolFailure("workspace_mismatch", errors.New("invalid tool request")), nil
 				}
 				if p.root == "" {
 					bound, done, err := state.selectProject(ctx, callCtx, p, call)
