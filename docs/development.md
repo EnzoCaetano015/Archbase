@@ -1,38 +1,6 @@
-# Development and contributions
+# Development
 
-Building Archbase requires Go 1.26 or newer. Start with
-[CONTRIBUTING.md](../CONTRIBUTING.md) and keep Go packages under `internal/`
-until a public API is intentionally designed.
-
-## Build and validate
-
-```bash
-git clone https://github.com/EnzoCaetano015/Archbase.git
-cd Archbase
-go test ./...
-go vet ./...
-go build -trimpath ./cmd/arc
-./arc help
-```
-
-On Windows, run the binary with `.\arc.exe help`. Source builds report `arc dev` by default. Installation options are documented in the [installation guide](installation.md).
-
-### Checks in CI
-
-The [CI matrix](../.github/workflows/ci.yml) runs tests, vet and a native
-build on Linux, macOS, and Windows with Go 1.26 and 1.27. One Linux matrix
-entry also checks formatting, runs Staticcheck, and runs the race detector:
-
-```sh
-gofmt -l cmd internal registry schemas
-go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
-go test -race ./... -timeout 20m
-```
-
-Run the formatting check in a checkout with LF line endings. Staticcheck
-uses Go 1.27 in CI; the race detector requires cgo and a supported C compiler.
-For cross-platform release artifacts, the release packager builds amd64 and
-arm64 binaries for all three systems (see below).
+Start with [CONTRIBUTING.md](../CONTRIBUTING.md) for setup, build and tests. Keep Go packages under `internal/` and follow the [project rules](../AGENTS.md).
 
 ## Package map
 
@@ -47,67 +15,59 @@ arm64 binaries for all three systems (see below).
 | `internal/install`, `internal/update`, `internal/release`, `internal/version` | Installation paths, explicit updates, packaging, and version metadata |
 | `internal/skillbundle`, `internal/e2e` | Skill delivery tooling and cross-package flow tests |
 
-## Contribute
+## Change checklist
 
-See [architecture verification and migration](verify.md) and [configuration diagnostics](doctor.md)
-for the runtime interfaces. The public schemas live in `schemas/`. The proposals
-under `docs/proposals/` preserve the original design and example contracts.
+| Area | What to check |
+| --- | --- |
+| CLI and TUI | Keep typed operations in `internal/app` and shared rendering in `internal/cli`. Check 60, 80 and 120 columns, cancellation and terminal restoration. |
+| Catalog | Keep IDs sorted, validate required files and preserve local customization. |
+| Public YAML | Update [schemas](schemas.md), tests and docs together. |
+| Provider | Keep editor-specific behavior in `internal/providers/<name>`. Register its entry point in `internal/cli`. |
+| Portal | Use Node.js 24+ and run `npm run build` then `npm run check` in `site/`. |
+| Skills | Follow the [package and evaluation guide](skills.md#build-and-verify-starter). |
 
-Skill delivery tooling lives under `internal/skillbundle`, separately from `arc`.
-See [Architecture Starter and skill delivery](skills.md) for versioned JSON
-contracts, catalog locking, deterministic ZIPs and local evaluation records.
+The CLI and TUI share one backend. The TUI uses the CLI theme and result renderer, so keeping them together avoids a dependency cycle.
 
-Run the built binary without arguments in a terminal to test the interactive UI. `--plain` keeps the non-interactive presentation. CLI and TUI share typed operations under `internal/app`; rendering must never parse command output or launch another `arc` process. The UI uses the pinned Bubble Tea, Bubbles, and Lip Gloss v2 dependencies.
+A second provider can reuse the six read tools through `NewServerWithOptions` in `internal/mcp`. Keep editor hooks, consent forms and session handling provider-specific. Only the dedicated Cursor server can write after review.
 
-## Provider integrations
+## CI checks
 
-The core (`internal/app`, `internal/workspace`, `internal/registry`, `internal/contracts`, `internal/rules`, `internal/diagnostics`, and `internal/mcp`) stays independent of any editor or agent provider. Provider-specific integrations live under `internal/providers/<name>`; the existing Cursor integration is `internal/providers/cursor`, wired explicitly by `internal/cli/cursor.go`.
+The [matrix](../.github/workflows/ci.yml) tests, builds and runs vet on Linux, macOS and Windows with Go 1.26 and 1.27. Linux with Go 1.27 also runs these checks.
 
-To add a provider:
-
-1. Put its implementation in `internal/providers/<name>` and reuse the shared core services instead of importing another provider.
-2. Wire its commands or entry points explicitly in `internal/cli` and add release/plugin packaging only when the provider needs it.
-3. Keep shared MCP, skillbundle/Tool Index, and core behavior provider-neutral; do not add placeholder providers or empty capability interfaces.
-
-The [Cursor Agent guide](cursor-agent.md) documents the reference integration.
-Exercise the provider from its wired entry point, including protocol output
-and any confirmation or cancellation paths. For Cursor, start with
-`go test ./internal/providers/cursor ./internal/mcp ./internal/cli`.
-
-When changing the terminal UI, check navigation, forms, and scrolling at 60, 80, and 120 columns. Verify terminal restoration after exit and failure on Linux and Windows, along with the existing build matrix. Automated model tests cover state transitions, cancellation, stale results, review-before-write, content preservation, and layout bounds.
-
-Create a branch, make the change, and run the validation commands above. Open a pull request describing the problem, resulting behavior, relevant tests, and documentation changes.
-
-Follow the repository's [contribution rules](../AGENTS.md). In particular:
-
-- Keep public YAML contracts, [schemas](schemas.md), tests, and documentation synchronized.
-- Keep registry entries sorted by ID and validate every declared required file.
-- Keep patterns focused on code structure and rules focused on architecture.
-- Preserve local customization and require explicit opt-in before overwriting existing files.
-
-## Release builds
-
-To inject a version into a local build:
-
-```bash
-go build \
-  -ldflags "-X github.com/EnzoCaetano015/Archbase/internal/version.Value=0.3.2" \
-  ./cmd/arc
+```sh
+gofmt -l cmd internal registry schemas
+go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+go test -race ./... -timeout 20m
 ```
 
-Official release archives are produced by the [release workflow](../.github/workflows/release.yml). A local versioned build alone does not produce the complete release assets.
+Use LF line endings for the formatting check. Race detection requires CGO and a supported C compiler.
+
+## Cursor packaging
+
+Use Node.js 24+ for plugin tests. Build the fixture in a fresh directory from a clean checkout.
+
+```sh
+go run ./internal/release/cmd/package -tag v9.8.7 -source-epoch "$(git show -s --format=%ct HEAD)" -output dist
+python3 .github/scripts/package_cursor.py v9.8.7 dist
+ARCHBASE_TEST_TAG=v9.8.7 ARCHBASE_TEST_RELEASE="$PWD/dist" node --test plugins/archbase-agent/test/*.test.mjs
+go test ./internal/providers/cursor ./internal/mcp ./internal/diagnostics
+```
+
+Before publishing a plugin update, compare the committed `runtime.json` with the release ZIP, update the manifest version and test approval and refusal in Cursor.
 
 ## Publish a stable release
 
-Stable versions use `vMAJOR.MINOR.PATCH` tags. Open **Actions > Release > Run workflow** on GitHub, select `main`, and provide:
+1. Open **Actions → Release → Run workflow** on `main`.
+2. Provide a stable `vMAJOR.MINOR.PATCH` tag and a release message.
+3. The [workflow](../.github/workflows/release.yml) verifies the platform matrix, version metadata, installers, checksums and reproducibility. It creates a missing tag after validation. An existing tag must match the selected commit.
+4. Confirm the published archives and checksums. See [release integrity](code-signing-policy.md).
 
-- `version`: the semantic tag, such as `v0.3.2`.
-- `message`: the annotated tag message and introduction to the generated release notes.
+## Historical records
 
-The workflow runs tests, static analysis, and builds across its platform matrix. Before publication, it also checks Windows version metadata, target archives, checksums, reproducibility, the injected CLI version, and the installer contract.
+The [planning check](proposals/verify-contracts.ps1) still validates historical examples and schemas. For runtime behavior use [doctor](doctor.md) and [verify](verify.md).
 
-An existing release is rejected. An existing tag is accepted only when it points to the selected commit; otherwise the workflow fails. If the tag is absent, the workflow creates it after verification. Publication requires the verified tag.
-
-Unsigned archives and checksums must be byte-for-byte reproducible for identical source, version, and timestamp inputs. Public checksums must describe the final delivered artifacts.
-
-Linux is the official distribution channel. macOS and Windows artifacts remain unsigned previews. Signing preparation is inactive; see the [code signing policy](code-signing-policy.md).
+| Work | Evidence |
+| --- | --- |
+| Architecture refactor | [PR #54](https://github.com/EnzoCaetano015/Archbase/pull/54) · [Baseline](https://github.com/EnzoCaetano015/Archbase/blob/3156bdbbf359869261949a16590cf8db332385dd/docs/refactoring-baseline.md) · [Performance](https://github.com/EnzoCaetano015/Archbase/blob/3156bdbbf359869261949a16590cf8db332385dd/docs/refactoring-performance.md) · [Results](https://github.com/EnzoCaetano015/Archbase/blob/3156bdbbf359869261949a16590cf8db332385dd/docs/refactoring-results.md) |
+| Core workflows | [PR #61](https://github.com/EnzoCaetano015/Archbase/pull/61) · [Comparison](https://github.com/EnzoCaetano015/Archbase/blob/3156bdbbf359869261949a16590cf8db332385dd/docs/refactoring-follow-up.md) |
+| Catalog and TUI | [PR #69](https://github.com/EnzoCaetano015/Archbase/pull/69) · [Validation](https://github.com/EnzoCaetano015/Archbase/blob/3156bdbbf359869261949a16590cf8db332385dd/docs/refactoring-simplification.md) |

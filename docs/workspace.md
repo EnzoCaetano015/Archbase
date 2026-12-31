@@ -1,83 +1,97 @@
-# Central workspace
+# Workspace and scopes
 
-Run `arc add` and `arc create` from the project root. They use the invocation directory, without Git-root detection. Pass `--project-root /path/to/project` to select a different root; CLI positional paths remain relative to the invocation directory. The terminal UI resolves paths relative to its displayed project directory. MCP inputs are relative to `mcp serve --project-root` (default `.`).
+| Concept | Purpose | Example |
+| --- | --- | --- |
+| Pattern | Structure of one code type | `next/page@1234` |
+| Scope | Active pattern for a directory | `src/pages/admin` |
+| [Rule](rules.md) | Responsibilities, paths and dependencies | `architecture/next-modular@1` |
+
+## Scope selection
+
+```sh
+arc add next/page@1234 src/pages
+arc create pages-standard src/pages/admin --from next/page@1234
+arc resolve src/pages/admin/Dashboard.tsx
+```
+
+Archbase selects the deepest matching directory. Here, `Dashboard.tsx` uses `local/pages-standard@1`. The parent still uses `next/page@1234`.
+
+- Targets can be future paths. `src/pages` matches `src/pages/admin` but excludes `src/pages-old`.
+- The entire index must be valid. An invalid child stops resolution.
+- Each scope has an independent copy. Switching patterns keeps the previous bundle. Reinstalling a stored ID in the same scope reports a collision.
+
+| Command | Project root |
+| --- | --- |
+| `add`, `create` | Invocation directory, unless `--project-root` is set |
+| `resolve`, local `inspect` | Nearest ancestor with `.archbase`, unless `--project-root` is set |
+| Terminal UI | Displayed project directory |
+| MCP | Configured server root, default `.` |
+
+CLI positional paths are relative to the invocation directory. When working from outside the project, pass the root and target as absolute paths.
+
+## Storage
 
 ```text
 project/
-├── .archbase/
-│   ├── scopes.yaml
-│   ├── rules/
-│   │   └── architecture-next-modular-1.md
-│   └── patterns/
-│       └── features--storefront--application/
-│           └── next-feature--application-service--3527/
-│               ├── manifest.yaml
-│               └── application.ts.md
-└── features/
-    └── storefront/
-        ├── application/
-        └── components/
+└── .archbase/
+    ├── scopes.yaml
+    ├── rules/
+    │   └── architecture-next-modular-1.md
+    └── patterns/
+        ├── src--pages/next--page--1234/
+        └── src--pages--admin/local--pages-standard--1/
+            ├── manifest.yaml
+            └── Example/Example.tsx.md
 ```
 
-New installations use readable names: scope `features/storefront/application` becomes `features--storefront--application`, and PatternID `next-feature/application-service@3527` becomes `next-feature--application-service--3527`. The project-wide scope uses `_root`; for example, `.archbase/patterns/_root/next--page--1234`.
+The [workspace index](../schemas/workspace.schema.json) stores sorted, unique directory scopes. The root uses `.` and the storage label `_root`. A derived pattern records its original registry, ID and version in `origin`.
 
-Names use `--` between segments. Ordinary lowercase letters, digits, isolated internal hyphens, underscores and dots remain readable. Ambiguous boundary/repeated hyphens, uppercase letters, unsafe/Unicode UTF-8 bytes and literal `~` use lowercase `~xx` escapes. Reserved Windows device names and the literal scope name `_root` escape their first byte. This avoids separator, root-sentinel and case-insensitive aliases without silently changing logical paths or IDs. Labels longer than 120 bytes retain a 96-byte readable prefix plus `~h` and 16 SHA-256 hex digits; colliding scope labels or occupied bundle destinations are refused, never merged or overwritten.
+Use the **Root** printed by `arc resolve` to locate a bundle. Existing hashed directories remain readable. Legacy per-directory `scope.yaml` files require manual setup in the central workspace. Back up customized examples first.
 
-Existing hashed roots continue to resolve through `scopes.yaml`, preserving customizations and inactive bundles. They are not renamed automatically, and reinstalling a stored ID in the same scope is still refused. Names apply to new installations; there is no migration command or YAML schema change. Use `arc resolve`/`arc inspect` to locate the authoritative stored root.
+<details>
+<summary>How storage names are encoded</summary>
 
-The index has `schemaVersion: 1`, optional `metadata`, and a `scopes` array. Each entry uses the scope contract: `schemaVersion: 1`, `scope.path`, `pattern`, `origin` when applicable, `behavior`, and optional `metadata`. Entries are sorted lexicographically by path. `scope.path` is `.` or a normalized relative directory without globs. Local `pattern.root` is relative to the central `.archbase`.
+- `--` separates segments. Uppercase, unsafe bytes, literal `~` and ambiguous hyphens use lowercase `~xx` escapes.
+- Reserved Windows device names and a literal `_root` scope escape the first byte.
+- Labels over 120 bytes use a readable prefix and `~h` plus 16 SHA-256 hex digits. Collisions stop installation.
 
-The most specific ancestral directory wins: `src/pages/admin` overrides `src/pages`, and `src/pages` does not match `src/pages-old`. Targets may be files, directories, or paths not created yet. Without an explicit root, read commands find the nearest ancestor containing `.archbase` and then consult its index. The full index must be valid. An invalid selected bundle raises an error; it is never hidden by a parent scope.
-
-Each scope keeps an independent copy of a pattern. Editing one scope's Markdown example does not change another scope. Activating a new pattern preserves previously stored bundles; installing the same ID again in the same scope reports a collision. Only the manifest and declared sources are installed, without registry READMEs.
-
-Writes are serialized by an exclusive `.archbase.lock` file at the project root and staged before promotion. Waiting honors context cancellation. Normal completion or failure removes the lock and staging files. After a process crash, verify that no writer is running before manually removing a leftover lock. Failed index updates roll back the newly promoted bundle and preserve the previous index.
-
-This release does not load the old per-directory `scope.yaml` layout and does not provide a migration command. Existing projects must be set up again using the central workspace. Preserve customized legacy files before replacing them.
+</details>
 
 ## Typed Markdown examples
 
-An example such as `application.ts.md` is a Markdown document containing exactly one typed code fence. Its manifest declares:
-
-```yaml
-- source: application.ts.md
-  destination: "{{Name}}/{{Name}}.ts"
-  required: true
-  format: markdown-code
-```
+Edit the code inside a single UTF-8 fence. Preserve the language and matching delimiters. Keep the rest of the document empty.
 
 ````markdown
 ```typescript
-export function example(): string {
-  return "example"
-}
+export const label = "Example"
 ```
 ````
 
-Edit the code inside the fence and preserve its language and delimiters. The document must be UTF-8 and contain no non-whitespace text outside the fence. Longer backtick fences allow backticks inside examples. Exactly matching standalone delimiters close the block. Unterminated blocks, multiple blocks, and incompatible languages are errors with manifest, field, and file context.
+| Manifest field | Example |
+| --- | --- |
+| `source` | `label.ts.md` |
+| `destination` | `{{Name}}/label.ts` |
+| `format` | `markdown-code` |
+| `required` | `true` |
 
-| Logical extension | Language | Accepted aliases |
-| --- | --- | --- |
-| `.ts` | `typescript` | `ts` |
-| `.tsx` | `tsx` | — |
-| `.js`, `.mjs`, `.cjs` | `javascript` | `js` |
-| `.jsx` | `jsx` | — |
-| `.cs` | `csharp` | `cs` |
-| `.py` | `python` | — |
-| `.java` | `java` | — |
-| `.dart` | `dart` | — |
-| `.astro` | `astro` | — |
-| `.yaml`, `.yml` | `yaml` | `yml` |
-| `.json` | `json` | — |
-| `.md` | `markdown` | `md` |
-| `.go`, `.html`, `.css`, `.sql` | extension without dot | — |
-| `.sh` | `bash` | `sh` |
-| other | `text` | `plaintext` |
+Installation preserves the Markdown document. [MCP](mcp.md) returns the extracted code and language. Raw UTF-8 text without NUL bytes becomes typed Markdown with LF endings and one final newline. Binary files stay raw.
 
-The final `.md` is storage-only: `.ts.md` identifies TypeScript; the destination retains `.ts`. The loader keeps both original document bytes and extracted code. MCP `get_pattern_files` returns the code and `language`, without the delimiters. Installation copies the original document.
+<details>
+<summary>Language names and aliases</summary>
 
-Raw registry files remain supported with omitted `format` or `format: raw`. Installation converts UTF-8 text without NUL bytes into typed Markdown. Binary sources remain raw and MCP returns base64. The minimal local pattern uses `Example.txt.md` with language `text`.
+| Files | Fence |
+| --- | --- |
+| `.ts` | `typescript` or `ts` |
+| `.js`, `.mjs`, `.cjs` | `javascript` or `js` |
+| `.cs` | `csharp` or `cs` |
+| `.py` | `python` |
+| `.yaml`, `.yml` | `yaml` or `yml` |
+| `.md`, `.sh` | `markdown` or `md`, `bash` or `sh` |
+| `.tsx`, `.jsx`, `.java`, `.dart`, `.astro`, `.json`, `.go`, `.html`, `.css`, `.sql` | Extension without the dot |
+| Other | `text` or `plaintext` |
 
-During conversion, CRLF becomes LF and trailing newlines are normalized to one final newline. Interior content remains intact. Existing Markdown documents retain their stored bytes; reading extracts LF code with its final newline. Keep manifests, indexes, and READMEs in their native formats.
+</details>
 
-Rules use the same workspace: a first installation initializes an empty scopes index and stores shared documents in `.archbase/rules`. Native agent files contain only synchronized indices; see [rules](rules.md). Pattern and rule writes use the same cancellable `.archbase.lock` at the project root. Normal exits release it; after an abrupt interruption, verify no writer remains before manually removing a leftover lock.
+## Write safety
+
+Pattern and rule writes share the cancellable project lock `.archbase.lock`. Failed writes roll back the staged changes. After a crash, confirm that no writer is running before clearing a stale lock.
