@@ -519,12 +519,17 @@ function DocsPage({ slug, menuOpen, closeMenu, }: {
       <TableOfContents page={page}/>
     </div>);
 }
-function CatalogGrid({ compact = false }: {
+function CatalogGrid({ compact = false, featured = false }: {
     compact?: boolean;
+    featured?: boolean;
 }) {
+    const groups = featured ? [{
+        title: "",
+        slugs: ["nextjs", "react", "flutter", "go-feature-clean", "laravel-hexagonal", "r-shiny-quarto", "tauri-v2-desktop", "rn-obytes-expo", "swiftui-service-mvvm"],
+    }] : catalogGroups;
     return (<div className="catalog-groups">
-      {catalogGroups.map(group => <section className="catalog-group" key={group.title}>
-      <h3>{group.title}</h3>
+      {groups.map(group => <section className="catalog-group" key={group.title || "featured"}>
+      {group.title && <h3>{group.title}</h3>}
       <div className={`catalog-grid ${compact ? "compact" : ""}`}>
       {group.slugs.map(slug => catalogFamilies.find(family => family.slug === slug)!).map((family) => (<Link href={`/docs/catalog-${family.slug}`} className="catalog-card" key={family.slug}>
           <div className="catalog-card-top">
@@ -703,11 +708,10 @@ function Home() {
             <h2>{catalogStats.patterns} patterns. {catalogStats.rules} architecture rules.</h2>
           </div>
           <p>
-            Browse {catalogStats.variants} family and variant entries with {catalogStats.examples} source examples. Choose the architecture that fits. Variants are
-            alternatives, never a cumulative checklist.
+            Explore nine technology highlights below. The documentation includes all {catalogStats.variants} family and variant entries with {catalogStats.examples} source examples.
           </p>
         </div>
-        <CatalogGrid />
+        <CatalogGrid featured/>
         <div className="section-action">
           <Link href="/docs/catalog" className="button">
             Browse the full catalog <Icon name="arrow" size={16}/>
